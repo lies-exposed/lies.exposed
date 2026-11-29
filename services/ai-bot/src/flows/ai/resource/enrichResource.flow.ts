@@ -39,32 +39,34 @@ const OUTPUT_SCHEMAS = {
   media: UpdateMediaAgentOutput,
 } as const;
 
-export const enrichResourceFlow: JobProcessRTE<EnrichResourceTypeData, unknown> =
-  (job) => {
-    const key = resourceKeyOf(job.resource);
-    if (!key) {
-      return fp.RTE.left(
-        toAIBotError(
-          new Error(
-            `openai-enrich-resource does not support the "${job.resource}" resource`,
-          ),
+export const enrichResourceFlow: JobProcessRTE<
+  EnrichResourceTypeData,
+  unknown
+> = (job) => {
+  const key = resourceKeyOf(job.resource);
+  if (!key) {
+    return fp.RTE.left(
+      toAIBotError(
+        new Error(
+          `openai-enrich-resource does not support the "${job.resource}" resource`,
         ),
-      );
-    }
-
-    const message = job.prompt
-      ? `${job.prompt}${job.question ? `\n\n${job.question}` : ""}`
-      : `${ENRICH_RESOURCE_PROMPT({
-          vars: { resource: key, id: job.data.id },
-        })}${job.question ? `\n\n${job.question}` : ""}`;
-
-    return pipe(
-      AgentChatService.getStructuredOutput<ClientContext, unknown>({
-        message,
-        conversationId: null,
-        model: job.model ?? undefined,
-        schema: OUTPUT_SCHEMAS[key],
-      }),
-      fp.RTE.mapLeft(toAIBotError),
+      ),
     );
-  };
+  }
+
+  const message = job.prompt
+    ? `${job.prompt}${job.question ? `\n\n${job.question}` : ""}`
+    : `${ENRICH_RESOURCE_PROMPT({
+        vars: { resource: key, id: job.data.id },
+      })}${job.question ? `\n\n${job.question}` : ""}`;
+
+  return pipe(
+    AgentChatService.getStructuredOutput<ClientContext, unknown>({
+      message,
+      conversationId: null,
+      model: job.model ?? undefined,
+      schema: OUTPUT_SCHEMAS[key],
+    }),
+    fp.RTE.mapLeft(toAIBotError),
+  );
+};

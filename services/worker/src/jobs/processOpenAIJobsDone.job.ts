@@ -17,11 +17,11 @@ import {
 import { LoggerService } from "@liexp/backend/lib/services/logger/logger.service.js";
 import { fp, pipe } from "@liexp/core/lib/fp/index.js";
 import { ACTORS } from "@liexp/io/lib/http/Actor.js";
-import { GROUPS } from "@liexp/io/lib/http/Group.js";
 import { UUID, uuid } from "@liexp/io/lib/http/Common/UUID.js";
 import { DecodeError } from "@liexp/io/lib/http/Error/DecodeError.js";
 import { SCIENTIFIC_STUDY } from "@liexp/io/lib/http/Events/EventType.js";
 import { Event } from "@liexp/io/lib/http/Events/index.js";
+import { GROUPS } from "@liexp/io/lib/http/Group.js";
 import { APPROVED, LINKS } from "@liexp/io/lib/http/Link.js";
 import { MEDIA } from "@liexp/io/lib/http/Media/Media.js";
 import type * as Queue from "@liexp/io/lib/http/Queue/index.js";
@@ -263,10 +263,17 @@ const isEmptyText = (value: unknown): boolean =>
   (Array.isArray(value) && value.length === 0);
 
 /** Existing relation ids plus the new ones, without duplicates. */
-const mergeIds = (existing: readonly unknown[], added: readonly UUID[]): UUID[] => {
+const mergeIds = (
+  existing: readonly unknown[],
+  added: readonly UUID[],
+): UUID[] => {
   const ids = [...existing.map((v) => String(v)), ...added.map(String)];
   return [...new Set(ids)] as UUID[];
 };
+
+/** Text a proposal may fill a field with: null and non-strings are skipped. */
+const toTextOrNull = (value: unknown): string | null =>
+  typeof value === "string" && value.trim() !== "" ? value : null;
 
 /**
  * Applies a reviewed `openai-enrich-resource` proposal. Every field is filled
@@ -275,6 +282,9 @@ const mergeIds = (existing: readonly unknown[], added: readonly UUID[]): UUID[] 
  */
 const processDoneJobEnrichedResource = (job: Queue.Queue): RTE<Queue.Queue> => {
   const result = (job.result ?? {}) as Record<string, unknown>;
+  const title = toTextOrNull(result.title);
+  const description = toTextOrNull(result.description);
+  const label = toTextOrNull(result.label);
 
   if (Schema.is(LINKS)(job.resource)) {
     return pipe(
@@ -294,11 +304,9 @@ const processDoneJobEnrichedResource = (job: Queue.Queue): RTE<Queue.Queue> => {
         return LinkRepository.save([
           {
             ...link,
-            ...(result.title && !link.title
-              ? { title: String(result.title) }
-              : {}),
-            ...(result.description && isEmptyText(link.description)
-              ? { description: String(result.description) }
+            ...(title && !link.title ? { title } : {}),
+            ...(description && isEmptyText(link.description)
+              ? { description }
               : {}),
             ...(publishDate && !link.publishDate ? { publishDate } : {}),
             keywords: mergeIds(link.keywords ?? [], keywordIds).map((id) => ({
@@ -328,11 +336,9 @@ const processDoneJobEnrichedResource = (job: Queue.Queue): RTE<Queue.Queue> => {
         MediaRepository.save([
           {
             ...media,
-            ...(result.label && isEmptyText(media.label)
-              ? { label: String(result.label) }
-              : {}),
-            ...(result.description && isEmptyText(media.description)
-              ? { description: String(result.description) }
+            ...(label && isEmptyText(media.label) ? { label } : {}),
+            ...(description && isEmptyText(media.description)
+              ? { description }
               : {}),
             keywords: mergeIds(media.keywords ?? [], keywordIds).map((id) => ({
               id,
@@ -351,8 +357,8 @@ const processDoneJobEnrichedResource = (job: Queue.Queue): RTE<Queue.Queue> => {
         ActorRepository.save([
           {
             ...actor,
-            ...(result.description && isEmptyText(actor.excerpt)
-              ? { excerpt: toInitialValue(String(result.description)) }
+            ...(description && isEmptyText(actor.excerpt)
+              ? { excerpt: toInitialValue(description) }
               : {}),
             ...(toISODateOrNull(result.bornOn) && !actor.bornOn
               ? { bornOn: toISODateOrNull(result.bornOn) }
@@ -374,8 +380,8 @@ const processDoneJobEnrichedResource = (job: Queue.Queue): RTE<Queue.Queue> => {
         GroupRepository.save([
           {
             ...group,
-            ...(result.description && isEmptyText(group.excerpt)
-              ? { excerpt: toInitialValue(String(result.description)) }
+            ...(description && isEmptyText(group.excerpt)
+              ? { excerpt: toInitialValue(description) }
               : {}),
             ...(toISODateOrNull(result.startDate) && !group.startDate
               ? { startDate: toISODateOrNull(result.startDate) }

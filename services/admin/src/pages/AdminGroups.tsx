@@ -22,7 +22,6 @@ import { MediaField } from "@liexp/ui/lib/components/admin/media/MediaField.js";
 import { OpenAIEmbeddingJobButton } from "@liexp/ui/lib/components/admin/media/OpenAIJobButton.js";
 import { ReferenceMediaInputWithUpload } from "@liexp/ui/lib/components/admin/media/input/ReferenceMediaInputWithUpload.js";
 import GroupPreview from "@liexp/ui/lib/components/admin/previews/GroupPreview.js";
-import { EnrichResourceQueueButton } from "@liexp/ui/lib/components/admin/resource/EnrichResourceQueueButton.js";
 import {
   ArrayInput,
   AutocompleteArrayInput,
@@ -46,6 +45,7 @@ import {
   type RaRecord,
   type SelectInputProps,
 } from "@liexp/ui/lib/components/admin/react-admin.js";
+import { EnrichResourceQueueButton } from "@liexp/ui/lib/components/admin/resource/EnrichResourceQueueButton.js";
 import { LazyFormTabContent } from "@liexp/ui/lib/components/admin/tabs/LazyFormTabContent.js";
 import { EditToolbar } from "@liexp/ui/lib/components/admin/toolbar/index.js";
 import {

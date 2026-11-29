@@ -28,7 +28,6 @@ import { MediaField } from "../media/MediaField.js";
 import { OpenAIEmbeddingJobButton } from "../media/OpenAIJobButton.js";
 import ReferenceMediaInput from "../media/input/ReferenceMediaInput.js";
 import LinkPreview from "../previews/LinkPreview.js";
-import { EnrichResourceQueueButton } from "../resource/EnrichResourceQueueButton.js";
 import {
   Datagrid,
   DateInput,
@@ -45,6 +44,7 @@ import {
   useRefresh,
   useUpdate,
 } from "../react-admin.js";
+import { EnrichResourceQueueButton } from "../resource/EnrichResourceQueueButton.js";
 import { EditToolbar } from "../toolbar/index.js";
 import ReferenceUserInput from "../user/ReferenceUserInput.js";
 import { EditTitle } from "./EditTitle.js";
