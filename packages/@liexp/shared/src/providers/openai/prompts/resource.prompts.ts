@@ -9,12 +9,12 @@ import { type PromptFn } from "./prompt.type.js";
  * over the identifiers — the output schema is enforced separately by ai-bot.
  */
 
-export const ENRICH_RESOURCES: readonly [
+export const ENRICH_RESOURCES: readonly ["link", "actor", "group", "media"] = [
   "link",
   "actor",
   "group",
   "media",
-] = ["link", "actor", "group", "media"];
+];
 
 export type EnrichResourceKind = (typeof ENRICH_RESOURCES)[number];
 

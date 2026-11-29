@@ -249,8 +249,10 @@ const processDoneJobEventResult =
  * or malformed UUID is dropped rather than created, so enrichment never spawns
  * junk keywords.
  */
-const toExistingKeywordIds = (values: unknown[]): RTE<UUID[]> => {
-  const ids = values.filter((v): v is UUID => Schema.is(UUID)(v));
+const toExistingKeywordIds = (values: unknown): RTE<UUID[]> => {
+  const ids = Array.isArray(values)
+    ? values.filter((v): v is UUID => Schema.is(UUID)(v))
+    : [];
   return fp.RTE.of([...new Set(ids.map(String))] as UUID[]);
 };
 
@@ -299,7 +301,9 @@ const processDoneJobEnrichedResource = (job: Queue.Queue): RTE<Queue.Queue> => {
               ? { description: String(result.description) }
               : {}),
             ...(publishDate && !link.publishDate ? { publishDate } : {}),
-            keywords: mergeIds(link.keywords ?? [], keywordIds),
+            keywords: mergeIds(link.keywords ?? [], keywordIds).map((id) => ({
+              id,
+            })),
           },
         ]);
       }),
@@ -330,7 +334,9 @@ const processDoneJobEnrichedResource = (job: Queue.Queue): RTE<Queue.Queue> => {
             ...(result.description && isEmptyText(media.description)
               ? { description: String(result.description) }
               : {}),
-            keywords: mergeIds(media.keywords ?? [], keywordIds),
+            keywords: mergeIds(media.keywords ?? [], keywordIds).map((id) => ({
+              id,
+            })),
           },
         ]),
       ),
