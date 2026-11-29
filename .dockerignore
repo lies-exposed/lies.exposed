@@ -7,6 +7,8 @@ _data
 **/coverage
 **/dump
 deploy
+# local Helm values, env files, certificates and tunnel credentials
+helm
 **/temp
 models
 node_modules
@@ -16,6 +18,8 @@ node_modules
 !services/ai-bot/build
 public
 .env*
+# production env files hold secrets; admin and web need theirs at build time
+**/.env*.prod
 !services/admin/.env.prod
 !services/web/.env.prod
 !.env
