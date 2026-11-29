@@ -5,6 +5,8 @@ metadata:
   name: agent
   namespace: {{ .Release.Namespace }}
 {{ tuple . "agent" | include "agent.labels" | indent 2 }}
+  annotations:
+    reloader.stakater.com/auto: "true"
 spec:
   replicas: 1
   revisionHistoryLimit: 3
@@ -14,8 +16,6 @@ spec:
   template:
     metadata:
 {{ tuple . "agent" | include "agent.labels" | indent 6 }}
-      annotations:
-        reloader.stakater.com/auto: "true"
     spec:
       imagePullSecrets:
         - name: ghcr-io-registry-auth
