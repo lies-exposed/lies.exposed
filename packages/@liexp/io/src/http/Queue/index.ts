@@ -47,7 +47,6 @@ export {
 
 export {
   EnrichResourceQueueData,
-  EnrichResourceQueueResources,
   OpenAIEnrichResourceQueueType,
   UpdateActorAgentOutput,
   UpdateGroupAgentOutput,

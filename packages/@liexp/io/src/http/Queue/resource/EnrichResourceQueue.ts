@@ -1,9 +1,5 @@
 import { Schema } from "effect";
-import { ACTORS } from "../../Actor.js";
 import { UUID } from "../../Common/UUID.js";
-import { GROUPS } from "../../Group.js";
-import { LINKS } from "../../Link.js";
-import { MEDIA } from "../../Media/Media.js";
 
 export const OpenAIEnrichResourceQueueType = Schema.Literal(
   "openai-enrich-resource",
@@ -17,20 +13,6 @@ export const EnrichResourceQueueData = Schema.Struct({
 });
 
 export type EnrichResourceQueueData = typeof EnrichResourceQueueData.Type;
-
-/**
- * Resources `openai-enrich-resource` knows how to enrich. The api queue routes
- * are keyed by (type, resource), so an unsupported resource is a 422 on params.
- */
-export const EnrichResourceQueueResources = Schema.Union(
-  LINKS,
-  ACTORS,
-  GROUPS,
-  MEDIA,
-).annotations({ title: "EnrichResourceQueueResources" });
-
-export type EnrichResourceQueueResources =
-  typeof EnrichResourceQueueResources.Type;
 
 /**
  * Proposal for an existing link. Nulls mean "not extracted" (leave the field
