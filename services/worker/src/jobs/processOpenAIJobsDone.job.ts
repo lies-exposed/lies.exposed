@@ -21,6 +21,7 @@ import { UUID, uuid } from "@liexp/io/lib/http/Common/UUID.js";
 import { DecodeError } from "@liexp/io/lib/http/Error/DecodeError.js";
 import { SCIENTIFIC_STUDY } from "@liexp/io/lib/http/Events/EventType.js";
 import { Event } from "@liexp/io/lib/http/Events/index.js";
+import { GROUPS } from "@liexp/io/lib/http/Group.js";
 import { APPROVED, LINKS } from "@liexp/io/lib/http/Link.js";
 import { MEDIA } from "@liexp/io/lib/http/Media/Media.js";
 import type * as Queue from "@liexp/io/lib/http/Queue/index.js";
@@ -29,6 +30,7 @@ import {
   OpenAIUpdateEntitiesFromURLType,
   OpenAIUpdateEventQueueType,
 } from "@liexp/io/lib/http/Queue/index.js";
+import { OpenAIEnrichResourceQueueType } from "@liexp/io/lib/http/Queue/resource/EnrichResourceQueue.js";
 import { toInitialValue } from "@liexp/shared/lib/providers/blocknote/utils.js";
 import { Schema } from "effect";
 import { Equal, In, Not, type FindOptionsWhere } from "typeorm";
@@ -242,10 +244,169 @@ const processDoneJobEventResult =
       fp.RTE.map(() => job),
     );
 
+/**
+ * Keeps only the keyword identifiers the agent actually resolved: an invented
+ * or malformed UUID is dropped rather than created, so enrichment never spawns
+ * junk keywords.
+ */
+const toExistingKeywordIds = (values: unknown): RTE<UUID[]> => {
+  const ids = Array.isArray(values)
+    ? values.filter((v): v is UUID => Schema.is(UUID)(v))
+    : [];
+  return fp.RTE.of([...new Set(ids.map(String))] as UUID[]);
+};
+
+const isEmptyText = (value: unknown): boolean =>
+  value === null ||
+  value === undefined ||
+  (typeof value === "string" && value.trim() === "") ||
+  (Array.isArray(value) && value.length === 0);
+
+/** Existing relation ids plus the new ones, without duplicates. */
+const mergeIds = (
+  existing: readonly unknown[],
+  added: readonly UUID[],
+): UUID[] => {
+  const ids = [...existing.map((v) => String(v)), ...added.map(String)];
+  return [...new Set(ids)] as UUID[];
+};
+
+/** Text a proposal may fill a field with: null and non-strings are skipped. */
+const toTextOrNull = (value: unknown): string | null =>
+  typeof value === "string" && value.trim() !== "" ? value : null;
+
+/**
+ * Applies a reviewed `openai-enrich-resource` proposal. Every field is filled
+ * only when the record has nothing there yet: an admin's value is never
+ * overwritten, and relation lists are merged, never replaced.
+ */
+const processDoneJobEnrichedResource = (job: Queue.Queue): RTE<Queue.Queue> => {
+  const result = (job.result ?? {}) as Record<string, unknown>;
+  const title = toTextOrNull(result.title);
+  const description = toTextOrNull(result.description);
+  const label = toTextOrNull(result.label);
+
+  if (Schema.is(LINKS)(job.resource)) {
+    return pipe(
+      fp.RTE.Do,
+      fp.RTE.apS(
+        "link",
+        LinkRepository.findOneOrFail({
+          where: { id: Equal(job.id) },
+          loadRelationIds: { relations: ["keywords"] },
+        }),
+      ),
+      fp.RTE.bind("keywordIds", () =>
+        toExistingKeywordIds(result.keywords ?? []),
+      ),
+      fp.RTE.chain(({ link, keywordIds }) => {
+        const publishDate = toISODateOrNull(result.publishDate);
+        return LinkRepository.save([
+          {
+            ...link,
+            ...(title && !link.title ? { title } : {}),
+            ...(description && isEmptyText(link.description)
+              ? { description }
+              : {}),
+            ...(publishDate && !link.publishDate ? { publishDate } : {}),
+            keywords: mergeIds(link.keywords ?? [], keywordIds).map((id) => ({
+              id,
+            })),
+          },
+        ]);
+      }),
+      fp.RTE.map(() => job),
+    );
+  }
+
+  if (Schema.is(MEDIA)(job.resource)) {
+    return pipe(
+      fp.RTE.Do,
+      fp.RTE.apS(
+        "media",
+        MediaRepository.findOneOrFail({
+          where: { id: Equal(job.id) },
+          loadRelationIds: { relations: ["keywords"] },
+        }),
+      ),
+      fp.RTE.bind("keywordIds", () =>
+        toExistingKeywordIds(result.keywords ?? []),
+      ),
+      fp.RTE.chain(({ media, keywordIds }) =>
+        MediaRepository.save([
+          {
+            ...media,
+            ...(label && isEmptyText(media.label) ? { label } : {}),
+            ...(description && isEmptyText(media.description)
+              ? { description }
+              : {}),
+            keywords: mergeIds(media.keywords ?? [], keywordIds).map((id) => ({
+              id,
+            })),
+          },
+        ]),
+      ),
+      fp.RTE.map(() => job),
+    );
+  }
+
+  if (job.resource === ACTORS.literals[0]) {
+    return pipe(
+      ActorRepository.findOneOrFail({ where: { id: Equal(job.id) } }),
+      fp.RTE.chain((actor) =>
+        ActorRepository.save([
+          {
+            ...actor,
+            ...(description && isEmptyText(actor.excerpt)
+              ? { excerpt: toInitialValue(description) }
+              : {}),
+            ...(toISODateOrNull(result.bornOn) && !actor.bornOn
+              ? { bornOn: toISODateOrNull(result.bornOn) }
+              : {}),
+            ...(toISODateOrNull(result.diedOn) && !actor.diedOn
+              ? { diedOn: toISODateOrNull(result.diedOn) }
+              : {}),
+          },
+        ]),
+      ),
+      fp.RTE.map(() => job),
+    );
+  }
+
+  if (job.resource === GROUPS.literals[0]) {
+    return pipe(
+      GroupRepository.findOneOrFail({ where: { id: Equal(job.id) } }),
+      fp.RTE.chain((group) =>
+        GroupRepository.save([
+          {
+            ...group,
+            ...(description && isEmptyText(group.excerpt)
+              ? { excerpt: toInitialValue(description) }
+              : {}),
+            ...(toISODateOrNull(result.startDate) && !group.startDate
+              ? { startDate: toISODateOrNull(result.startDate) }
+              : {}),
+            ...(toISODateOrNull(result.endDate) && !group.endDate
+              ? { endDate: toISODateOrNull(result.endDate) }
+              : {}),
+          },
+        ]),
+      ),
+      fp.RTE.map(() => job),
+    );
+  }
+
+  return fp.RTE.of(job);
+};
+
 export const processDoneJob = (job: Queue.Queue): RTE<Queue.Queue> => {
   return pipe(
     fp.RTE.right(job),
     fp.RTE.chain((job) => {
+      if (Schema.is(OpenAIEnrichResourceQueueType)(job.type)) {
+        return processDoneJobEnrichedResource(job);
+      }
+
       if (Schema.is(OpenAIUpdateEntitiesFromURLType)(job.type)) {
         const linkId = (job.data as { linkId?: string }).linkId as
           UUID | undefined;
@@ -397,12 +558,18 @@ export const processOpenAIJobsDone: CronJobTE = () => {
     fp.RTE.apS(
       "doneJobs",
       pipe(
-        // `openai-update-event` jobs stay in `done` until an admin reviews the
-        // agent result and triggers the manual process action.
+        // `openai-update-event` and `openai-enrich-resource` jobs stay in
+        // `done` until an admin reviews the agent result and triggers the
+        // manual process action.
         QueueRepository.find({
           where: {
             status: In([DoneStatus.literals[0]]),
-            type: Not(OpenAIUpdateEventQueueType.literals[0]),
+            type: Not(
+              In([
+                OpenAIUpdateEventQueueType.literals[0],
+                OpenAIEnrichResourceQueueType.literals[0],
+              ]),
+            ),
           },
         }),
         fp.RTE.chainEitherK(QueueIO.decodeMany),

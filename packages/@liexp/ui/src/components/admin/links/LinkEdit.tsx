@@ -44,6 +44,7 @@ import {
   useRefresh,
   useUpdate,
 } from "../react-admin.js";
+import { EnrichResourceQueueButton } from "../resource/EnrichResourceQueueButton.js";
 import { EditToolbar } from "../toolbar/index.js";
 import ReferenceUserInput from "../user/ReferenceUserInput.js";
 import { EditTitle } from "./EditTitle.js";
@@ -191,6 +192,7 @@ export const LinkEdit: React.FC = () => {
                     type: "link",
                   })}
                 />
+                <EnrichResourceQueueButton resource="links" />
                 <TextInput source="description" fullWidth multiline />
               </Stack>
               <ReferenceGroupInput source="provider" />

@@ -94,8 +94,12 @@ describe("LinkEdit", () => {
           expect(screen.getAllByLabelText(/title/i).length).toBeGreaterThan(0);
           // SelectInput for status
           expect(screen.getByLabelText(/status/i)).toBeInTheDocument();
-          // URLMetadataInput renders a real TextInput labelled "Url"
-          expect(screen.getByLabelText(/url/i)).toBeInTheDocument();
+          // URLMetadataInput renders a real TextInput labelled "Url" — use the
+          // name attribute to disambiguate from the AI Enrich button whose
+          // aria-label also mentions the link's URL
+          expect(
+            document.querySelector('input[name="url"]'),
+          ).toBeInTheDocument();
           // DateInput for publishDate — use name attribute to disambiguate from
           // the OpenAI button whose aria-label also contains "publish date"
           expect(

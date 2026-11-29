@@ -37,6 +37,7 @@ import {
   useRecordContext,
   type EditProps,
 } from "@liexp/ui/lib/components/admin/react-admin.js";
+import { EnrichResourceQueueButton } from "@liexp/ui/lib/components/admin/resource/EnrichResourceQueueButton.js";
 import { LazyFormTabContent } from "@liexp/ui/lib/components/admin/tabs/LazyFormTabContent.js";
 import { EditToolbar } from "@liexp/ui/lib/components/admin/toolbar/index.js";
 import { Grid, Stack } from "@liexp/ui/lib/components/mui/index.js";
@@ -119,6 +120,7 @@ const ActorEdit: React.FC<EditProps> = (props) => {
                   )
                 }
               />
+              <EnrichResourceQueueButton resource="actors" />
             </Grid>
             <Grid
               size={{ xs: 12, md: 4 }}

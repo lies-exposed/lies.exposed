@@ -45,6 +45,7 @@ import {
   type RaRecord,
   type SelectInputProps,
 } from "@liexp/ui/lib/components/admin/react-admin.js";
+import { EnrichResourceQueueButton } from "@liexp/ui/lib/components/admin/resource/EnrichResourceQueueButton.js";
 import { LazyFormTabContent } from "@liexp/ui/lib/components/admin/tabs/LazyFormTabContent.js";
 import { EditToolbar } from "@liexp/ui/lib/components/admin/toolbar/index.js";
 import {
@@ -287,6 +288,7 @@ export const GroupEdit: React.FC<EditProps> = (props: EditProps) => {
                     )
                   }
                 />
+                <EnrichResourceQueueButton resource="groups" />
                 <BlockNoteInput source="excerpt" />
               </Stack>
             </Grid>

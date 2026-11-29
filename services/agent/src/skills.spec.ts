@@ -42,6 +42,7 @@ describe("agent skills catalog", () => {
     ["event-from-sources", "build one event from several articles"],
     ["event-update-from-source", "update event with new source"],
     ["event-enrich", "enrich event extract relations"],
+    ["resource-enrich", "enrich link fill missing fields"],
     ["fact-check-claim", "is it true this claim, fact check"],
     ["dossier", "dossier on this person"],
     ["money-trail", "follow the money who funded"],

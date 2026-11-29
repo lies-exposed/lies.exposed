@@ -38,6 +38,7 @@ import ReferenceArrayEventInput from "../events/ReferenceArrayEventInput.js";
 import ReferenceManyEventField from "../events/ReferenceManyEventField.js";
 import ReferenceArrayKeywordInput from "../keywords/ReferenceArrayKeywordInput.js";
 import MediaPreview from "../previews/MediaPreview.js";
+import { EnrichResourceQueueButton } from "../resource/EnrichResourceQueueButton.js";
 import { ReferenceLinkTab } from "../tabs/ReferenceLinkTab.js";
 import ReferenceUserInput from "../user/ReferenceUserInput.js";
 import { MediaField } from "./MediaField.js";
@@ -224,6 +225,7 @@ const MediaEditFormContent: React.FC<{
                 };
               }}
             />
+            <EnrichResourceQueueButton resource="media" />
             <Box>
               <Box>
                 <DateField
