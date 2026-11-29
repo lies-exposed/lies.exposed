@@ -4,6 +4,8 @@ metadata:
   name: ai-bot
   namespace: {{ .Release.Namespace }}
 {{ tuple . "ai-bot" | include "aiBot.labels" | indent 2 }}
+  annotations:
+    reloader.stakater.com/auto: "true"
 spec:
   replicas: 1
   revisionHistoryLimit: 3
@@ -13,8 +15,6 @@ spec:
   template:
     metadata:
 {{ tuple . "ai-bot" | include "aiBot.labels" | indent 6 }}
-      annotations:
-        reloader.stakater.com/auto: "true"
     spec:
       imagePullSecrets:
         - name: ghcr-io-registry-auth
