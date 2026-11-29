@@ -28,6 +28,7 @@ import { MediaField } from "../media/MediaField.js";
 import { OpenAIEmbeddingJobButton } from "../media/OpenAIJobButton.js";
 import ReferenceMediaInput from "../media/input/ReferenceMediaInput.js";
 import LinkPreview from "../previews/LinkPreview.js";
+import { EnrichResourceQueueButton } from "../resource/EnrichResourceQueueButton.js";
 import {
   Datagrid,
   DateInput,
@@ -191,6 +192,7 @@ export const LinkEdit: React.FC = () => {
                     type: "link",
                   })}
                 />
+                <EnrichResourceQueueButton resource="links" />
                 <TextInput source="description" fullWidth multiline />
               </Stack>
               <ReferenceGroupInput source="provider" />

@@ -26,6 +26,11 @@ import {
   UpdateEventQueueData,
 } from "./event/UpdateEventQueue.js";
 import { EventQueue } from "./event/index.js";
+import {
+  EnrichResourceQueueData,
+  OpenAIEnrichResourceQueueType,
+} from "./resource/EnrichResourceQueue.js";
+import { EnrichResourceTypeData } from "./resource/index.js";
 
 export {
   OpenAIUpdateEntitiesFromURLType,
@@ -39,6 +44,18 @@ export {
   UpdateEventAgentOutputMissing,
   UpdateEventQueueData,
 } from "./event/UpdateEventQueue.js";
+
+export {
+  EnrichResourceQueueData,
+  EnrichResourceQueueResources,
+  OpenAIEnrichResourceQueueType,
+  UpdateActorAgentOutput,
+  UpdateGroupAgentOutput,
+  UpdateLinkAgentOutput,
+  UpdateMediaAgentOutput,
+} from "./resource/EnrichResourceQueue.js";
+
+export type { EnrichResourceTypeData } from "./resource/index.js";
 
 export const QueueResourceNames = ResourcesNames;
 export type QueueResourceNames = typeof QueueResourceNames.Type;
@@ -57,6 +74,7 @@ export const QueueTypes = Schema.Union(
   OpenAICreateEventFromLinksType,
   OpenAIUpdateEventQueueType,
   OpenAIUpdateEntitiesFromURLType,
+  OpenAIEnrichResourceQueueType,
 ).annotations({
   title: "QueueTypes",
 });
@@ -152,6 +170,7 @@ const CreateQueueData = Schema.Union(
   CreateEventFromLinksQueueData,
   UpdateEventQueueData,
   UpdateEntitiesFromURLQueueData,
+  EnrichResourceQueueData,
 ).annotations({
   title: "CreateQueueData",
 });
@@ -180,6 +199,7 @@ export const CreateQueueTypeData = Schema.Union(
   CreateQueueEmbeddingTypeData,
   CreateQueueTextTypeData,
   UpdateEntitiesFromURLTypeData,
+  EnrichResourceTypeData,
 );
 export type CreateQueueTypeData = typeof CreateQueueTypeData.Type;
 

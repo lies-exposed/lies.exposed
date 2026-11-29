@@ -7,11 +7,13 @@ import {
   OpenAISummarizeQueueType,
   OpenAIUpdateEntitiesFromURLType,
 } from "@liexp/io/lib/http/Queue/index.js";
+import { OpenAIEnrichResourceQueueType } from "@liexp/io/lib/http/Queue/resource/EnrichResourceQueue.js";
 import { embedAndQuestionFlow } from "./embedAndQuestion.js";
 import { createEventFromLinksFlow } from "./event/createEventFromLinks.flow.js";
 import { createEventFromTextFlow } from "./event/createEventFromText.flow.js";
 import { createEventFromURLFlow } from "./event/createEventFromURL.flow.js";
 import { updateEventFlow } from "./event/updateEvent.flow.js";
+import { enrichResourceFlow } from "./resource/enrichResource.flow.js";
 import { summarizeTextFlow } from "./summarizeTexFlow.js";
 import { updateEntitiesFromURLFlow } from "./updateEntitiesFromURL.flow.js";
 import { GetJobProcessor } from "#services/job-processor/job-processor.service.js";
@@ -24,4 +26,5 @@ export const JobProcessor = GetJobProcessor({
   [OpenAICreateEventFromLinksType.literals[0]]: createEventFromLinksFlow,
   [OpenAIUpdateEventQueueType.literals[0]]: updateEventFlow,
   [OpenAIUpdateEntitiesFromURLType.literals[0]]: updateEntitiesFromURLFlow,
+  [OpenAIEnrichResourceQueueType.literals[0]]: enrichResourceFlow,
 });

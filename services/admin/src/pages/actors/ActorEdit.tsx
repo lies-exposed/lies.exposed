@@ -24,6 +24,7 @@ import { OpenAIEmbeddingJobButton } from "@liexp/ui/lib/components/admin/media/O
 import { ReferenceMediaInputWithUpload } from "@liexp/ui/lib/components/admin/media/input/ReferenceMediaInputWithUpload.js";
 import { ReferenceArrayNationInput } from "@liexp/ui/lib/components/admin/nations/ReferenceArrayNationInput.js";
 import ActorPreview from "@liexp/ui/lib/components/admin/previews/ActorPreview.js";
+import { EnrichResourceQueueButton } from "@liexp/ui/lib/components/admin/resource/EnrichResourceQueueButton.js";
 import {
   ArrayInput,
   Datagrid,
@@ -115,10 +116,11 @@ const ActorEdit: React.FC<EditProps> = (props) => {
                     excerpt && isValidValue(excerpt)
                       ? getTextContents(excerpt)
                       : fullName,
-                    (text) => ({ text }),
+                      (text) => ({ text }),
                   )
                 }
               />
+              <EnrichResourceQueueButton resource="actors" />
             </Grid>
             <Grid
               size={{ xs: 12, md: 4 }}

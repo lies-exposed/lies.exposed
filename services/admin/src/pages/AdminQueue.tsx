@@ -461,7 +461,8 @@ export const QueueEdit: React.FC<Omit<EditProps, "children">> = (props) => {
               Schema.is(OpenAICreateEventFromTextType)(formData.type) ||
               Schema.is(OpenAICreateEventFromURLType)(formData.type) ||
               Schema.is(Queue.OpenAIEmbeddingQueueType)(formData.type) ||
-              Schema.is(Queue.OpenAIUpdateEventQueueType)(formData.type)
+              Schema.is(Queue.OpenAIUpdateEventQueueType)(formData.type) ||
+              Schema.is(Queue.OpenAIEnrichResourceQueueType)(formData.type)
             ) {
               return (
                 <JSONInput
