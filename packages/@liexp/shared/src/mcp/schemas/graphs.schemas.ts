@@ -1,5 +1,6 @@
 import { UUID } from "@liexp/io/lib/http/Common/UUID.js";
 import { Schema } from "effect";
+import { PageIndexSchema } from "./pagination.schemas.js";
 
 export const GraphType = Schema.Union(
   Schema.Literal("reactflow"),
@@ -27,10 +28,10 @@ export const FindGraphsInputSchema = Schema.Struct({
   ).annotations({
     description: 'Sort order: "ASC" for ascending or "DESC" for descending',
   }),
-  start: Schema.UndefinedOr(Schema.NumberFromString).annotations({
+  start: Schema.UndefinedOr(PageIndexSchema).annotations({
     description: "Pagination start index",
   }),
-  end: Schema.UndefinedOr(Schema.NumberFromString).annotations({
+  end: Schema.UndefinedOr(PageIndexSchema).annotations({
     description: "Pagination end index",
   }),
 });

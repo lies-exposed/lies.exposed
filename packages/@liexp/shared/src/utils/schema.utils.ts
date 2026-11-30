@@ -204,9 +204,18 @@ export const effectToZod = <A>(schema: Schema.Schema<A>): z.ZodType<A> => {
             );
           }
           case "Transformation": {
-            return convert(ast.from).transform((v) =>
-              convert(ast.to).transform(v),
-            );
+            // The Zod struct describes the *encoded* side of a transformation:
+            // MCP input is JSON, so it is validated against `from` and passed
+            // through untouched. Decoding to the Effect Type happens once, in
+            // the tool handler (`Schema.decodeUnknownSync`), against the
+            // original schema — which is also what rejects values that merely
+            // look valid at the JSON level (e.g. "abc" for a page index).
+            // Composing `convert(ast.to).transform(v)` was wrong twice over:
+            // it validated the already-decoded side (so JSON-encoded strings
+            // were rejected) and `.transform` returned the ZodType instance
+            // rather than a value, so handlers received an unparsed schema
+            // object for every transformed field.
+            return convert(ast.from);
           }
           case "Declaration": {
             // Declaration schemas represent custom/recursive schemas with typeParameters

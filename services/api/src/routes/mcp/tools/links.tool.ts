@@ -10,6 +10,7 @@ import { fetchLinks } from "@liexp/backend/lib/queries/links/fetchLinks.query.js
 import { fp, pipe } from "@liexp/core/lib/fp/index.js";
 import { uuid, type UUID } from "@liexp/io/lib/http/Common/UUID.js";
 import { URL } from "@liexp/io/lib/http/Common/index.js";
+import { PageIndexSchema } from "@liexp/shared/lib/mcp/schemas/pagination.schemas.js";
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { Schema } from "effect";
 import * as O from "effect/Option";
@@ -63,10 +64,10 @@ export const registerLinksTools = (server: McpServer, ctx: ServerContext) => {
       ).annotations({
         description: 'Sort order: "ASC" or "DESC"',
       }),
-      start: Schema.UndefinedOr(Schema.NumberFromString).annotations({
+      start: Schema.UndefinedOr(PageIndexSchema).annotations({
         description: "Pagination offset (default: 0)",
       }),
-      end: Schema.UndefinedOr(Schema.NumberFromString).annotations({
+      end: Schema.UndefinedOr(PageIndexSchema).annotations({
         description: "Pagination limit (default: 20)",
       }),
     }),
