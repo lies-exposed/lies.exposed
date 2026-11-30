@@ -10,6 +10,7 @@ import { searchEventV2Query } from "@liexp/backend/lib/queries/events/searchEven
 import { fp, pipe } from "@liexp/core/lib/fp/index.js";
 import type { UUID } from "@liexp/io/lib/http/Common/index.js";
 import type * as Events from "@liexp/io/lib/http/Events/index.js";
+import { PageIndexSchema } from "@liexp/shared/lib/mcp/schemas/pagination.schemas.js";
 import { toInitialValue } from "@liexp/shared/lib/providers/blocknote/utils.js";
 import { type McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { Schema } from "effect";
@@ -71,10 +72,10 @@ export const registerEventsTools = (server: McpServer, ctx: ServerContext) => {
       endDate: Schema.UndefinedOr(Schema.String).annotations({
         description: "Filter events on or before this date (YYYY-MM-DD)",
       }),
-      start: Schema.UndefinedOr(Schema.NumberFromString).annotations({
+      start: Schema.UndefinedOr(PageIndexSchema).annotations({
         description: "Pagination offset (default: 0)",
       }),
-      end: Schema.UndefinedOr(Schema.NumberFromString).annotations({
+      end: Schema.UndefinedOr(PageIndexSchema).annotations({
         description: "Pagination limit (default: 20)",
       }),
     }),

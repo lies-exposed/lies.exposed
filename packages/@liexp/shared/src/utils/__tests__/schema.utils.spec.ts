@@ -3,6 +3,7 @@ import { ctxHelper } from "@liexp/test";
 import { Schema } from "effect";
 import { describe, expect, test } from "vitest";
 import type { z } from "zod/v3";
+import { PageIndexSchema } from "../../mcp/schemas/pagination.schemas.js";
 import { effectToZod, effectToZodStruct } from "../schema.utils.js";
 
 describe("effectToZod", () => {
@@ -536,6 +537,76 @@ describe("effectToZodStruct", () => {
       // Settings properties
       expect(objectSchema.shape.settings.shape.theme.description).toBe(
         "UI theme preference",
+      );
+    });
+  });
+
+  describe("Transformation Types", () => {
+    test("should validate the encoded side and pass the value through", () => {
+      const schema = Schema.Struct({
+        start: Schema.UndefinedOr(Schema.NumberFromString).annotations({
+          description: "Pagination offset (default: 0)",
+        }),
+      });
+      const zodSchema = effectToZodStruct(schema);
+
+      // JSON-encoded input is accepted and kept as-is: the Effect schema does
+      // the decoding in the handler, not the MCP-facing Zod struct.
+      expect(zodSchema.start.safeParse("0").success).toBe(true);
+      expect(zodSchema.start.safeParse("0").data).toBe("0");
+      expect(zodSchema.start.safeParse(undefined).success).toBe(true);
+
+      // Number is accepted only because the pagination field accepts both sides
+      expect(zodSchema.start.safeParse(123).success).toBe(false);
+    });
+
+    test("should accept both sides of a tolerant page index", () => {
+      const zodSchema = effectToZodStruct(
+        Schema.Struct({
+          start: Schema.UndefinedOr(PageIndexSchema),
+          end: Schema.UndefinedOr(PageIndexSchema),
+        }),
+      );
+
+      for (const value of ["0", 1, "7"]) {
+        expect(zodSchema.start.safeParse(value).success).toBe(true);
+      }
+      // Unparseable or nonsensical offsets are rejected when decoded
+      expect(Schema.decodeUnknownSync(PageIndexSchema)("0")).toBe(0);
+      expect(Schema.decodeUnknownSync(PageIndexSchema)(2)).toBe(2);
+      expect(() => Schema.decodeUnknownSync(PageIndexSchema)("abc")).toThrow();
+      expect(() => Schema.decodeUnknownSync(PageIndexSchema)(-1)).toThrow();
+    });
+
+    test("should describe the transformed field from its annotation", () => {
+      const zodSchema = effectToZodStruct(
+        Schema.Struct({
+          start: Schema.UndefinedOr(PageIndexSchema).annotations({
+            description: "Pagination offset (default: 0)",
+          }),
+        }),
+      );
+      expect(zodSchema.start.description).toBe(
+        "Pagination offset (default: 0)",
+      );
+    });
+
+    test("should keep boolean and date transformations on their encoded side", () => {
+      const zodSchema = effectToZodStruct(
+        Schema.Struct({
+          draft: Schema.UndefinedOr(Schema.BooleanFromString),
+          since: Schema.UndefinedOr(Schema.DateFromString),
+        }),
+      );
+
+      expect(zodSchema.draft.safeParse("true").success).toBe(true);
+      expect(zodSchema.draft.safeParse(true).success).toBe(false);
+      expect(zodSchema.since.safeParse("2026-01-01").success).toBe(true);
+      expect(zodSchema.since.safeParse(new Date()).success).toBe(false);
+
+      // The handler-side decode is what turns them into real values
+      expect(Schema.decodeUnknownSync(Schema.BooleanFromString)("true")).toBe(
+        true,
       );
     });
   });

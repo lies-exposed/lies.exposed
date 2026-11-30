@@ -6,6 +6,7 @@ import {
 } from "@liexp/backend/lib/providers/ai/toolNames.constants.js";
 import { fp, pipe } from "@liexp/core/lib/fp/index.js";
 import { UUID } from "@liexp/io/lib/http/Common/UUID.js";
+import { PageIndexSchema } from "@liexp/shared/lib/mcp/schemas/pagination.schemas.js";
 import { toInitialValue } from "@liexp/shared/lib/providers/blocknote/utils.js";
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { Schema } from "effect";
@@ -71,10 +72,10 @@ export const registerStoriesTools = (server: McpServer, ctx: ServerContext) => {
       creator: Schema.UndefinedOr(UUID).annotations({
         description: "Filter by creator UUID",
       }),
-      start: Schema.UndefinedOr(Schema.NumberFromString).annotations({
+      start: Schema.UndefinedOr(PageIndexSchema).annotations({
         description: "Pagination offset (default: 0)",
       }),
-      end: Schema.UndefinedOr(Schema.NumberFromString).annotations({
+      end: Schema.UndefinedOr(PageIndexSchema).annotations({
         description: "Pagination limit (default: 20)",
       }),
     }),

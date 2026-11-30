@@ -5,6 +5,7 @@ import {
   SocialPlatform,
 } from "@liexp/io/lib/http/SocialPost.js";
 import { Schema } from "effect";
+import { PageIndexSchema } from "./pagination.schemas.js";
 
 export const FindSocialPostsInputSchema = Schema.Struct({
   q: Schema.UndefinedOr(Schema.String).annotations({
@@ -34,10 +35,10 @@ export const FindSocialPostsInputSchema = Schema.Struct({
   ).annotations({
     description: 'Sort order: "ASC" for ascending or "DESC" for descending',
   }),
-  start: Schema.UndefinedOr(Schema.NumberFromString).annotations({
+  start: Schema.UndefinedOr(PageIndexSchema).annotations({
     description: "Pagination start index",
   }),
-  end: Schema.UndefinedOr(Schema.NumberFromString).annotations({
+  end: Schema.UndefinedOr(PageIndexSchema).annotations({
     description: "Pagination end index",
   }),
 });

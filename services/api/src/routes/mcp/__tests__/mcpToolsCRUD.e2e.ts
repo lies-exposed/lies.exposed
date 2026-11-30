@@ -226,6 +226,142 @@ describe("MCP CRUD Tools E2E Tests", () => {
       expect(result.total).toBe(0);
     });
 
+    test("findGroups - pages with start/end as JSON numbers", async () => {
+      const suffix = Math.random().toString(36).slice(2, 8);
+      const ids = await Promise.all(
+        ["a", "b"].map(async (tag) => {
+          const created = (await callMcpTool(
+            Test,
+            serviceClientToken,
+            "createGroup",
+            {
+              name: `MCP Paging ${tag} ${suffix}`,
+              username: `mcp-paging-${tag}-${suffix}`,
+              color: "00ff00",
+              kind: "Public",
+            },
+          )) as { group: { id: string } };
+          return created.group.id;
+        }),
+      );
+
+      const first = (await callMcpTool(Test, serviceClientToken, "findGroups", {
+        ids,
+        sort: "id",
+        order: "ASC",
+        start: 0,
+        end: 1,
+      })) as { groups: { id: string }[]; total: number };
+
+      expect(first.groups.length).toBe(1);
+      expect(first.total).toBe(ids.length);
+
+      const second = (await callMcpTool(
+        Test,
+        serviceClientToken,
+        "findGroups",
+        {
+          ids,
+          sort: "id",
+          order: "ASC",
+          start: 1,
+          end: 1,
+        },
+      )) as { groups: { id: string }[] };
+
+      expect(second.groups.length).toBe(1);
+      expect(second.groups[0].id).not.toBe(first.groups[0].id);
+    });
+
+    test("findGroups - pages with start/end as strings", async () => {
+      const suffix = Math.random().toString(36).slice(2, 8);
+      const ids = await Promise.all(
+        ["a", "b"].map(async (tag) => {
+          const created = (await callMcpTool(
+            Test,
+            serviceClientToken,
+            "createGroup",
+            {
+              name: `MCP PagingStr ${tag} ${suffix}`,
+              username: `mcp-pagingstr-${tag}-${suffix}`,
+              color: "0000ff",
+              kind: "Public",
+            },
+          )) as { group: { id: string } };
+          return created.group.id;
+        }),
+      );
+
+      const first = (await callMcpTool(Test, serviceClientToken, "findGroups", {
+        ids,
+        sort: "id",
+        order: "ASC",
+        start: "0",
+        end: "1",
+      })) as { groups: { id: string }[] };
+
+      expect(first.groups.length).toBe(1);
+
+      const second = (await callMcpTool(
+        Test,
+        serviceClientToken,
+        "findGroups",
+        {
+          ids,
+          sort: "id",
+          order: "ASC",
+          start: "1",
+          end: "1",
+        },
+      )) as { groups: { id: string }[] };
+
+      expect(second.groups.length).toBe(1);
+      expect(second.groups[0].id).not.toBe(first.groups[0].id);
+
+      // unparsable offsets are rejected instead of silently paging with NaN
+      await expect(
+        callMcpTool(Test, serviceClientToken, "findGroups", {
+          ids,
+          start: "abc",
+        }),
+      ).rejects.toThrow();
+    });
+
+    test("findLinks - accepts paging arguments", async () => {
+      const result = await callMcpTool(Test, serviceClientToken, "findLinks", {
+        start: 0,
+        end: 5,
+      });
+      expect(Array.isArray(result.links)).toBe(true);
+
+      const asStrings = await callMcpTool(
+        Test,
+        serviceClientToken,
+        "findLinks",
+        {
+          start: "0",
+          end: "5",
+        },
+      );
+      expect(Array.isArray(asStrings.links)).toBe(true);
+    });
+
+    test("findEvents - accepts paging arguments", async () => {
+      const result = await callMcpTool(Test, serviceClientToken, "findEvents", {
+        start: 0,
+        end: 5,
+      });
+      expect(Array.isArray(result.events)).toBe(true);
+
+      const asStrings = await callMcpTool(
+        Test,
+        serviceClientToken,
+        "findEvents",
+        { start: "0", end: "5" },
+      );
+      expect(Array.isArray(asStrings.events)).toBe(true);
+    });
+
     test("findGroups - validates input schema (invalid sort field)", async () => {
       await expect(
         callMcpTool(Test, serviceClientToken, "findGroups", {

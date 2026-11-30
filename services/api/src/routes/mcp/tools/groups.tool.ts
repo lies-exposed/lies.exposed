@@ -15,6 +15,7 @@ import {
   type CreateGroupBody,
   type Group,
 } from "@liexp/io/lib/http/Group.js";
+import { PageIndexSchema } from "@liexp/shared/lib/mcp/schemas/pagination.schemas.js";
 import { toInitialValue } from "@liexp/shared/lib/providers/blocknote/utils.js";
 import { throwRTE } from "@liexp/shared/lib/utils/fp.utils.js";
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
@@ -70,10 +71,10 @@ export const registerGroupsTools = (server: McpServer, ctx: ServerContext) => {
       ).annotations({
         description: 'Sort order: "ASC" or "DESC"',
       }),
-      start: Schema.UndefinedOr(Schema.NumberFromString).annotations({
+      start: Schema.UndefinedOr(PageIndexSchema).annotations({
         description: "Pagination offset (default: 0)",
       }),
-      end: Schema.UndefinedOr(Schema.NumberFromString).annotations({
+      end: Schema.UndefinedOr(PageIndexSchema).annotations({
         description: "Pagination limit (default: 20)",
       }),
     }),
