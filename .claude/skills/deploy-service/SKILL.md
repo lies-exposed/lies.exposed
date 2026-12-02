@@ -40,6 +40,7 @@ CI (`.github/workflows/release-please.yml`) builds every service image on each p
 - Run from the main checkout (`~/Workspace/lies-exposed`), **not** a `.worktrees/*` checkout: the pipeline needs git-ignored files that only exist there — `deploy/gh-token.txt` (GHCR PAT), `helm/values.prod.yaml`, and `services/*/.env.prod` (+ `services/admin/.env.server.prod`) which `helm/upgrade.sh` copies into `helm/config/env/`.
 - Check out the commit to ship first (usually up-to-date `main`); the image is built from the working tree.
 - Docker daemon running; kubectl context `home-server` available.
+- **ai-bot**: the Dockerfile copies the prebuilt bundle `services/ai-bot/build/run-esbuild.cjs` from the host, so run `pnpm packages build && pnpm ai-bot build` before `--build` (CI does the same). `build.sh` has no `set -e`: a failed `docker build` still exits 0 and the pipeline goes on to push, so check the build output for `ERROR`.
 - Services using puppeteer/ffmpeg (`agent`, `ai-bot`, `worker`) build `FROM liexp-base:<NODE_VERSION>-latest`; rebuild/push `--base` only when node/pnpm versions or system deps change.
 
 ## scripts/docker/ reference
