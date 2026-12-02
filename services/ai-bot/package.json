@@ -32,7 +32,7 @@
   "dependencies": {
     "@aws-sdk/client-sso-oidc": "^3.1179.0",
     "@aws-sdk/client-sts": "^3.1179.0",
-    "@langchain/core": "^1.4.1",
+    "@langchain/core": "^1.5.1",
     "@langchain/langgraph": "^1.7.5",
     "@langchain/mcp-adapters": "^2.0.3",
     "@liexp/backend": "workspace:*",
