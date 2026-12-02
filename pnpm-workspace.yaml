@@ -78,3 +78,12 @@ allowBuilds:
   protobufjs: false
   ssh2: false
   unrs-resolver: false
+permissions:
+  dotenv:
+    skills: [dotenv]
+skills:
+  dirs:
+    - .agent/skills
+    - .agents/skills
+    - .claude/skills
+    - .opencode/skills
