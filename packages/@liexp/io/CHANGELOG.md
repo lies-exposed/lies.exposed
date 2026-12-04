@@ -1,5 +1,23 @@
 # Changelog
 
+## [0.10.0](https://github.com/lies-exposed/lies.exposed/compare/lies.exposed@0.9.0...@liexp/io@0.10.0) (2026-12-04)
+
+
+### Features
+
+* **admin:** AI Enrich button for links, actors, groups and media ([#4231](https://github.com/lies-exposed/lies.exposed/issues/4231)) ([dba615d](https://github.com/lies-exposed/lies.exposed/commit/dba615d50f6f68256a421e39deb08846fd1e70a0))
+* **io,shared:** event extraction output schema and merge helper ([#4221](https://github.com/lies-exposed/lies.exposed/issues/4221)) ([4b9c989](https://github.com/lies-exposed/lies.exposed/commit/4b9c989d10daf1c4ca0dde8157dcb65d9233a32c))
+* **worker:** gate openai-update-event jobs behind manual review ([#4222](https://github.com/lies-exposed/lies.exposed/issues/4222)) ([554b57e](https://github.com/lies-exposed/lies.exposed/commit/554b57ea0551c69a0c8746e3d0a29494331f0940))
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * dependencies
+    * @liexp/core bumped to 0.10.0
+  * devDependencies
+    * @liexp/eslint-config bumped to 0.10.0
+
 ## [0.9.0](https://github.com/lies-exposed/lies.exposed/compare/lies.exposed@0.8.0...@liexp/io@0.9.0) (2026-11-23)
 
 
