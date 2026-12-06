@@ -26,6 +26,9 @@ interface ChatHeaderProps {
   activeConversationId?: string | null;
   onNewConversation?: () => void;
   onDeleteConversation?: (conversationId: string) => void;
+  conversationsLoading?: boolean;
+  conversationsError?: string | null;
+  onRetryConversations?: () => void;
 }
 
 export const ChatHeader: React.FC<ChatHeaderProps> = ({
@@ -40,6 +43,9 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
   activeConversationId,
   onNewConversation,
   onDeleteConversation,
+  conversationsLoading = false,
+  conversationsError = null,
+  onRetryConversations,
 }) => {
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
 
@@ -84,16 +90,22 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
               <Icons.AddIcon />
             </IconButton>
           )}
-          {conversations.length > 0 && (
+          {onSelectConversation && (
             <>
               <IconButton
                 size="small"
                 color="inherit"
                 onClick={handleOpenMenu}
-                title="History"
+                title={
+                  conversationsError
+                    ? `History unavailable: ${conversationsError}`
+                    : "History"
+                }
                 sx={{ ml: 1 }}
               >
-                <Icons.HistoryIcon />
+                <Icons.HistoryIcon
+                  color={conversationsError ? "error" : "inherit"}
+                />
               </IconButton>
               <Menu
                 anchorEl={anchorEl}
@@ -103,6 +115,30 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
                   sx: { maxHeight: 300, width: 250 },
                 }}
               >
+                {conversationsError && (
+                  <MenuItem
+                    onClick={() => {
+                      handleCloseMenu();
+                      onRetryConversations?.();
+                    }}
+                  >
+                    <ListItemText
+                      primary="Failed to load history"
+                      secondary={`${conversationsError} — click to retry`}
+                    />
+                  </MenuItem>
+                )}
+                {!conversationsError && conversations.length === 0 && (
+                  <MenuItem disabled>
+                    <ListItemText
+                      primary={
+                        conversationsLoading
+                          ? "Loading..."
+                          : "No conversations yet"
+                      }
+                    />
+                  </MenuItem>
+                )}
                 {conversations.map((conv) => (
                   <MenuItem
                     key={conv.id}
