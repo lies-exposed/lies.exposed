@@ -10,12 +10,8 @@
     "#context/*": "./build/context/*",
     "#flows/*": "./build/flows/*",
     "#io/*": "./build/io/*",
-    "#jobs/*": "./build/jobs/*",
-    "#providers/*": "./build/providers/*",
     "#queries/*": "./build/queries/*",
     "#routes/*": "./build/routes/*",
-    "#services/*": "./build/services/*",
-    "#types/*": "./build/types/*",
     "#utils/*": "./build/utils/*"
   },
   "files": [
@@ -29,7 +25,6 @@
     "typecheck": "tsc --noEmit",
     "build": "tsc -b tsconfig.build.json",
     "clean": "rm -rf build deploy",
-    "db:diagram": "node -r tsx/cjs -T ./node_modules/.bin/typeorm-uml ormconfig.js -D LR -d ./data/media/docs/diagrams/typeorm-uml.png",
     "db:dump": "tsx ./src/scripts/database.dump.ts",
     "db:dump:alpha": "DOTENV_CONFIG_PATH=.env.prod pnpm db:dump -p alpha",
     "generate-service-token": "tsx ./src/bin/generate-service-token.ts",

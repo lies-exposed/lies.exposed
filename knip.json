@@ -70,8 +70,7 @@
       ],
       "ignoreDependencies": [
         "@aws-sdk/client-sso-oidc",
-        "@aws-sdk/client-sts",
-        "@esbuild/aix-ppc64"
+        "@aws-sdk/client-sts"
       ]
     },
     "services/api": {
@@ -101,8 +100,7 @@
     },
     "services/agent": {
       "entry": [
-        "**/*.{spec,e2e,eval}.ts",
-        "test/AppTest.ts"
+        "**/*.{spec,e2e,eval}.ts"
       ],
       "includeEntryExports": false,
       "project": [

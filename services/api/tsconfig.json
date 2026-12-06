@@ -38,23 +38,11 @@
       "#io/*": [
         "./src/io/*"
       ],
-      "#jobs/*": [
-        "./src/jobs/*"
-      ],
-      "#providers/*": [
-        "./src/providers/*"
-      ],
       "#queries/*": [
         "./src/queries/*"
       ],
       "#routes/*": [
         "./src/routes/*"
-      ],
-      "#services/*": [
-        "./src/services/*"
-      ],
-      "#types/*": [
-        "./src/types/*"
       ],
       "#utils/*": [
         "./src/utils/*"
