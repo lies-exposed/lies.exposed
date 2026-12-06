@@ -8,7 +8,6 @@
   "imports": {
     "#context/*": "./build/context/*",
     "#flows/*": "./build/flows/*",
-    "#jobs/*": "./build/jobs/*",
     "#io/*": "./build/io/*",
     "#providers/*": "./build/providers/*",
     "#services/*": "./build/services/*",

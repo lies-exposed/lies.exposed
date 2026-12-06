@@ -20,7 +20,6 @@
       "#context/*": ["./src/context/*"],
       "#flows/*": ["./src/flows/*"],
       "#io/*": ["./src/io/*"],
-      "#jobs/*": ["./src/jobs/*"],
       "#providers/*": ["./src/providers/*"],
       "#services/*": ["./src/services/*"],
       "#utils/*": ["./src/utils/*"]
