@@ -33,8 +33,15 @@ pnpm --filter @liexp/shared... build
 # Build all packages
 pnpm -r build
 
-# Run migrations
+# Run migrations (reads services/api/build/migrations: build api first)
 pnpm --filter api migration:run
+
+# Replace the local dev DB (compose db.liexp.dev) with a prod dump.
+# pg_dump runs in the prod db pod via kubectl (context home-server); no local
+# Postgres client needed. Dumps land in services/api/temp/db/dump (git-ignored).
+pnpm --filter api db:restore:prod          # dump + restore (asks first)
+pnpm --filter api db:dump:prod             # dump only
+pnpm --filter api db:restore:prod --from <file.sql.gz>
 
 # Lint / typecheck / test
 pnpm --filter api run lint
