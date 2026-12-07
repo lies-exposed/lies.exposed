@@ -117,6 +117,8 @@ export const AdminChat: React.FC<ChatProps> = ({
     conversations: chatConversations,
     refetch: refetchConversations,
     deleteConversation,
+    loading: conversationsLoading,
+    error: conversationsError,
   } = useChatConversations();
 
   // Refresh history once a turn completes so new/updated conversations show up
@@ -393,6 +395,9 @@ export const AdminChat: React.FC<ChatProps> = ({
       activeConversationId={conversationId}
       onNewConversation={handleNewConversation}
       onDeleteConversation={handleDeleteConversation}
+      conversationsLoading={conversationsLoading}
+      conversationsError={conversationsError}
+      onRetryConversations={() => void refetchConversations()}
       providerSelector={{
         selectedProvider,
         onProviderChange: (provider: string) => {

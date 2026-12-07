@@ -48,24 +48,38 @@ const FloatingButton = styled(Paper)(({ theme }) => ({
 }));
 
 const ChatModal = styled(Paper, {
-  shouldForwardProp: (prop) => prop !== "isFullSize" && prop !== "isPanel",
-})<{ isFullSize: boolean; isPanel: boolean }>(
-  ({ theme, isFullSize, isPanel }) => ({
-    position: isPanel ? "fixed" : isFullSize ? "fixed" : "fixed",
-    top: isPanel || isFullSize ? 0 : "auto",
-    right: isPanel ? 0 : isFullSize ? 0 : theme.spacing(3),
-    bottom: isPanel || isFullSize ? 0 : "auto",
-    left: isPanel ? "auto" : isFullSize ? 0 : "auto",
-    width: isPanel ? 420 : isFullSize ? "100vw" : 400,
-    height: isPanel || isFullSize ? "100vh" : 500,
-    zIndex: 1300,
-    borderRadius: isFullSize || isPanel ? 0 : theme.spacing(2),
-    display: "flex",
-    flexDirection: "column",
-    boxShadow: theme.shadows[8],
-    overflow: "hidden",
-    transition: "all 0.3s ease-in-out",
-  }),
+  shouldForwardProp: (prop) =>
+    prop !== "isFullSize" && prop !== "isPanel" && prop !== "isInline",
+})<{ isFullSize: boolean; isPanel: boolean; isInline?: boolean }>(
+  ({ theme, isFullSize, isPanel, isInline }) =>
+    isInline
+      ? {
+          // Fills the host layout slot (e.g. react-admin side panel) so it
+          // stays below the host app bar instead of overlaying the viewport.
+          position: "relative",
+          width: "100%",
+          height: "100%",
+          borderRadius: 0,
+          display: "flex",
+          flexDirection: "column",
+          overflow: "hidden",
+        }
+      : {
+          position: isPanel ? "fixed" : isFullSize ? "fixed" : "fixed",
+          top: isPanel || isFullSize ? 0 : "auto",
+          right: isPanel ? 0 : isFullSize ? 0 : theme.spacing(3),
+          bottom: isPanel || isFullSize ? 0 : "auto",
+          left: isPanel ? "auto" : isFullSize ? 0 : "auto",
+          width: isPanel ? 420 : isFullSize ? "100vw" : 400,
+          height: isPanel || isFullSize ? "100vh" : 500,
+          zIndex: 1300,
+          borderRadius: isFullSize || isPanel ? 0 : theme.spacing(2),
+          display: "flex",
+          flexDirection: "column",
+          boxShadow: theme.shadows[8],
+          overflow: "hidden",
+          transition: "all 0.3s ease-in-out",
+        },
 );
 
 const MessagesContainer = styled(Box)(({ theme }) => ({
@@ -198,6 +212,12 @@ export interface ChatUIProps {
   onNewConversation?: () => void;
   /** Callback to delete a conversation from history */
   onDeleteConversation?: (conversationId: string) => void;
+  /** History list is being fetched */
+  conversationsLoading?: boolean;
+  /** Error message if the history list failed to load */
+  conversationsError?: string | null;
+  /** Retry loading the history list */
+  onRetryConversations?: () => void;
 }
 
 const defaultFormatTime = (timestamp: string) => {
@@ -245,6 +265,9 @@ export const ChatUI: React.FC<ChatUIProps> = ({
   activeConversationId,
   onNewConversation,
   onDeleteConversation,
+  conversationsLoading,
+  conversationsError,
+  onRetryConversations,
 }) => {
   const {
     containerRef,
@@ -265,7 +288,7 @@ export const ChatUI: React.FC<ChatUIProps> = ({
 
   // Shared panel content (used in both inline and portal rendering)
   const panelContent = (
-    <ChatModal isFullSize={false} isPanel={true}>
+    <ChatModal isFullSize={false} isPanel={true} isInline={renderInline}>
       <ChatHeader
         title={title}
         isFullSize={false}
@@ -278,6 +301,9 @@ export const ChatUI: React.FC<ChatUIProps> = ({
         activeConversationId={activeConversationId}
         onNewConversation={onNewConversation}
         onDeleteConversation={onDeleteConversation}
+        conversationsLoading={conversationsLoading}
+        conversationsError={conversationsError}
+        onRetryConversations={onRetryConversations}
       />
 
       <MessagesContainer ref={containerRef} onScroll={onScroll}>
@@ -504,6 +530,9 @@ export const ChatUI: React.FC<ChatUIProps> = ({
               activeConversationId={activeConversationId}
               onNewConversation={onNewConversation}
               onDeleteConversation={onDeleteConversation}
+              conversationsLoading={conversationsLoading}
+              conversationsError={conversationsError}
+              onRetryConversations={onRetryConversations}
             />
 
             <MessagesContainer ref={containerRef} onScroll={onScroll}>
