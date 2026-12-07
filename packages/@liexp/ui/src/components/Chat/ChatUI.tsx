@@ -54,15 +54,30 @@ const ChatModal = styled(Paper, {
   ({ theme, isFullSize, isPanel, isInline }) =>
     isInline
       ? {
-          // Fills the host layout slot (e.g. react-admin side panel) so it
-          // stays below the host app bar instead of overlaying the viewport.
-          position: "relative",
-          width: "100%",
-          height: "100%",
+          // Inline panel rendered inside the host layout slot (e.g.
+          // react-admin). Anchored below the host app bar using the same
+          // offsets react-admin applies to its own appFrame (marginTop), so
+          // it never overlaps the app bar. A viewport-derived definite height
+          // is required here: the react-admin layout chain only guarantees
+          // `minHeight: 100vh`, so a percentage height would collapse to
+          // `auto` and the panel would grow with its content instead of
+          // scrolling internally.
+          position: "fixed",
+          top: theme.spacing(6),
+          right: 0,
+          width: 420,
+          maxWidth: "100%",
+          height: `calc(100dvh - ${theme.spacing(6)})`,
+          zIndex: 1300,
           borderRadius: 0,
           display: "flex",
           flexDirection: "column",
           overflow: "hidden",
+          boxShadow: theme.shadows[8],
+          [theme.breakpoints.down("sm")]: {
+            top: theme.spacing(7),
+            height: `calc(100dvh - ${theme.spacing(7)})`,
+          },
         }
       : {
           position: isPanel ? "fixed" : isFullSize ? "fixed" : "fixed",
@@ -84,6 +99,10 @@ const ChatModal = styled(Paper, {
 
 const MessagesContainer = styled(Box)(({ theme }) => ({
   flex: 1,
+  // `minHeight: 0` lets this flex item shrink below its content's intrinsic
+  // size so `overflowY: auto` actually scrolls instead of the container
+  // growing to fit the messages.
+  minHeight: 0,
   padding: theme.spacing(1),
   overflowY: "auto",
   display: "flex",
