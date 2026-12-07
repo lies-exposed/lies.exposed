@@ -138,6 +138,18 @@ export const ToolResponse = Schema.Struct({
 
 export type ToolResponse = typeof ToolResponse.Type;
 
+// Resource context for react-admin integration
+export const ResourceContext = Schema.Struct({
+  resource: Schema.String, // e.g., "actors", "events", "links"
+  recordId: Schema.NullOr(Schema.String), // ID of the current record being edited
+  action: Schema.optional(Schema.String), // e.g., "edit", "create", "list", "show"
+}).annotations({
+  title: "ResourceContext",
+  description: "React-admin resource context for context-aware assistance",
+});
+
+export type ResourceContext = typeof ResourceContext.Type;
+
 export const ChatMessage = Schema.Struct({
   id: Schema.String,
   role: ChatRole,
@@ -146,6 +158,8 @@ export const ChatMessage = Schema.Struct({
   // Optional fields for structured responses (mimicking LangChain's AIMessage)
   tool_calls: Schema.optional(Schema.Array(ToolCall)),
   tool_call_id: Schema.optional(Schema.String), // For tool response messages
+  // Record the user was on when sending this message (user messages only)
+  resource_context: Schema.optional(ResourceContext),
   // Structured response data when using function calling / structured output
   structured_output: Schema.optional(Schema.Unknown),
   // Additional metadata
@@ -169,24 +183,15 @@ export const ChatMessage = Schema.Struct({
 
 export type ChatMessage = typeof ChatMessage.Type;
 
-// Resource context for react-admin integration
-export const ResourceContext = Schema.Struct({
-  resource: Schema.String, // e.g., "actors", "events", "links"
-  recordId: Schema.NullOr(Schema.String), // ID of the current record being edited
-  action: Schema.optional(Schema.String), // e.g., "edit", "create", "list", "show"
-}).annotations({
-  title: "ResourceContext",
-  description: "React-admin resource context for context-aware assistance",
-});
-
-export type ResourceContext = typeof ResourceContext.Type;
-
 // Chat request/response types
 export const ChatRequest = Schema.Struct({
   message: Schema.String,
   conversation_id: Schema.NullOr(Schema.String),
   model: Schema.optional(Schema.String),
   resource_context: Schema.optional(ResourceContext),
+  // Page the user is on, sent even when context injection is off: only used to
+  // link the conversation to the record, never added to the prompt.
+  resource_link: Schema.optional(ResourceContext),
   // AI provider configuration override
   aiConfig: Schema.optional(AIConfig),
   // Which specialized agent to use
@@ -223,9 +228,32 @@ export const ChatResponse = Schema.Struct({
 export type ChatResponse = typeof ChatResponse.Type;
 
 // Chat conversation types
+// A platform record a conversation is linked to: either the record the user
+// was on while chatting ("context") or one the agent created/edited through
+// an MCP tool ("modified").
+export const ConversationResourceRelation = Schema.Literal(
+  "context",
+  "modified",
+);
+export type ConversationResourceRelation =
+  typeof ConversationResourceRelation.Type;
+
+export const ConversationResource = Schema.Struct({
+  resource: Schema.String, // react-admin resource name, e.g. "events"
+  recordId: Schema.String,
+  relation: ConversationResourceRelation,
+  lastSeenAt: Schema.String, // ISO date string
+}).annotations({
+  title: "ConversationResource",
+  description: "A platform record linked to a chat conversation",
+});
+
+export type ConversationResource = typeof ConversationResource.Type;
+
 export const ChatConversation = Schema.Struct({
   id: Schema.String,
   messages: Schema.Array(ChatMessage),
+  resources: Schema.optional(Schema.Array(ConversationResource)),
   created_at: Schema.String,
   updated_at: Schema.String,
 }).annotations({

@@ -1,4 +1,8 @@
-import { type AgentType, type ChatMessage } from "@liexp/io/lib/http/Chat.js";
+import {
+  type AgentType,
+  type ChatMessage,
+  type ConversationResource,
+} from "@liexp/io/lib/http/Chat.js";
 import { type UUID } from "@liexp/io/lib/http/Common/index.js";
 import { Column, Entity, Index } from "typeorm";
 import { DeletableEntity } from "./abstract/deletable.entity.js";
@@ -26,4 +30,8 @@ export class ChatConversationEntity extends DeletableEntity {
 
   @Column({ type: "jsonb", default: () => "'[]'" })
   messages: ChatMessage[];
+
+  /** Platform records this conversation is linked to (GIN-indexed). */
+  @Column({ type: "jsonb", default: () => "'[]'" })
+  resources: ConversationResource[];
 }

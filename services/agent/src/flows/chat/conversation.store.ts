@@ -1,11 +1,16 @@
 import { ChatConversationEntity } from "@liexp/backend/lib/entities/ChatConversation.entity.js";
 import { pipe } from "@liexp/core/lib/fp/index.js";
-import { type AgentType, type ChatMessage } from "@liexp/io/lib/http/Chat.js";
+import {
+  type AgentType,
+  type ChatMessage,
+  type ConversationResource,
+} from "@liexp/io/lib/http/Chat.js";
 import { type UUID } from "@liexp/io/lib/http/Common/UUID.js";
 import * as O from "fp-ts/lib/Option.js";
 import * as TE from "fp-ts/lib/TaskEither.js";
-import { Equal, IsNull } from "typeorm";
+import { Equal, IsNull, Raw } from "typeorm";
 import { type AgentContext } from "../../context/context.type.js";
+import { mergeResources } from "./conversation.resources.js";
 
 /**
  * Postgres-backed chat conversation store (table `chat_conversation`).
@@ -36,6 +41,7 @@ const makeTitle = (messages: ChatMessage[]): string => {
 export interface StoredConversation {
   id: string;
   messages: ChatMessage[];
+  resources: ConversationResource[];
   created_at: string;
   updated_at: string;
 }
@@ -43,6 +49,7 @@ export interface StoredConversation {
 const toStored = (e: ChatConversationEntity): StoredConversation => ({
   id: e.id,
   messages: e.messages,
+  resources: e.resources ?? [],
   created_at: new Date(e.createdAt).toISOString(),
   updated_at: new Date(e.updatedAt).toISOString(),
 });
@@ -61,13 +68,26 @@ export const getConversation =
         );
 
 export const listConversations =
-  (userId: string | null, query: { limit?: number; offset?: number }) =>
+  (
+    userId: string | null,
+    query: { limit?: number; offset?: number; recordId?: string },
+  ) =>
   (
     ctx: AgentContext,
   ): TE.TaskEither<Error, { total: number; data: StoredConversation[] }> =>
     pipe(
       ctx.db.findAndCount(ChatConversationEntity, {
-        where: ownerWhere(userId),
+        // Per-record history spans all users (the admin is effectively one
+        // person, and service identities chat on their behalf); the plain
+        // list stays scoped to the caller.
+        where:
+          query.recordId !== undefined
+            ? {
+                resources: Raw((alias) => `${alias} @> CAST(:match AS jsonb)`, {
+                  match: JSON.stringify([{ recordId: query.recordId }]),
+                }),
+              }
+            : ownerWhere(userId),
         order: { updatedAt: "DESC" },
         ...(query.limit !== undefined ? { take: query.limit } : {}),
         ...(query.offset !== undefined ? { skip: query.offset } : {}),
@@ -98,6 +118,7 @@ export const appendTurn =
       conversationId: string;
       agentType?: AgentType;
       messages: ChatMessage[];
+      resources?: ConversationResource[];
     },
   ) =>
   (ctx: AgentContext): TE.TaskEither<Error, void> =>
@@ -114,6 +135,11 @@ export const appendTurn =
           O.map((e) => e.messages),
           O.getOrElse((): ChatMessage[] => []),
         );
+        const previousResources = pipe(
+          existing,
+          O.map((e) => e.resources ?? []),
+          O.getOrElse((): ConversationResource[] => []),
+        );
         const messages = [...previous, ...turn.messages];
         return ctx.db.save(ChatConversationEntity, [
           {
@@ -122,6 +148,7 @@ export const appendTurn =
             agentType: turn.agentType ?? null,
             title: makeTitle(messages),
             messages,
+            resources: mergeResources(previousResources, turn.resources ?? []),
           },
         ]);
       }),

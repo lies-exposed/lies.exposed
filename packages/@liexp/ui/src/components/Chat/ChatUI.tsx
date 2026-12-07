@@ -212,6 +212,13 @@ export interface ChatUIProps {
   onNewConversation?: () => void;
   /** Callback to delete a conversation from history */
   onDeleteConversation?: (conversationId: string) => void;
+  /** Conversations linked to the record the user is currently on */
+  recordConversations?: {
+    id: string;
+    title: string;
+    updatedAt: string;
+    modified?: boolean;
+  }[];
   /** History list is being fetched */
   conversationsLoading?: boolean;
   /** Error message if the history list failed to load */
@@ -265,6 +272,7 @@ export const ChatUI: React.FC<ChatUIProps> = ({
   activeConversationId,
   onNewConversation,
   onDeleteConversation,
+  recordConversations,
   conversationsLoading,
   conversationsError,
   onRetryConversations,
@@ -301,6 +309,7 @@ export const ChatUI: React.FC<ChatUIProps> = ({
         activeConversationId={activeConversationId}
         onNewConversation={onNewConversation}
         onDeleteConversation={onDeleteConversation}
+        recordConversations={recordConversations}
         conversationsLoading={conversationsLoading}
         conversationsError={conversationsError}
         onRetryConversations={onRetryConversations}
@@ -530,6 +539,7 @@ export const ChatUI: React.FC<ChatUIProps> = ({
               activeConversationId={activeConversationId}
               onNewConversation={onNewConversation}
               onDeleteConversation={onDeleteConversation}
+              recordConversations={recordConversations}
               conversationsLoading={conversationsLoading}
               conversationsError={conversationsError}
               onRetryConversations={onRetryConversations}

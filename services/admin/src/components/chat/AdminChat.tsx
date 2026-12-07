@@ -1,3 +1,4 @@
+import { type ChatConversation } from "@liexp/io/lib/http/Chat.js";
 import { getAuthFromLocalStorage } from "@liexp/ui/lib/client/api.js";
 import { ChatUI } from "@liexp/ui/lib/components/Chat/ChatUI.js";
 import { type AIProvider } from "@liexp/ui/lib/components/Chat/ProviderSelector.js";
@@ -59,6 +60,24 @@ const saveSettings = (patch: Partial<ChatSettings>) => {
   } catch {
     // ignore write errors
   }
+};
+
+const toConversationItem = (recordId?: string) => (conv: ChatConversation) => {
+  const first = conv.messages.find((m) => m.role === "user")?.content;
+  return {
+    id: conv.id,
+    title: !first
+      ? "Untitled"
+      : first.length > 40
+        ? `${first.substring(0, 40)}...`
+        : first,
+    updatedAt: conv.updated_at,
+    modified:
+      !!recordId &&
+      (conv.resources ?? []).some(
+        (r) => r.recordId === recordId && r.relation === "modified",
+      ),
+  };
 };
 
 export const AdminChat: React.FC<ChatProps> = ({
@@ -158,16 +177,7 @@ export const AdminChat: React.FC<ChatProps> = ({
 
   // Map conversations to ChatUI format
   const mappedConversations = useMemo(
-    () =>
-      chatConversations.map((conv) => ({
-        id: conv.id,
-        title: (() => {
-          const first = conv.messages.find((m) => m.role === "user")?.content;
-          if (!first) return "Untitled";
-          return first.length > 40 ? `${first.substring(0, 40)}...` : first;
-        })(),
-        updatedAt: conv.updated_at,
-      })),
+    () => chatConversations.map(toConversationItem()),
     [chatConversations],
   );
 
@@ -186,6 +196,9 @@ export const AdminChat: React.FC<ChatProps> = ({
       if (ok && id === conversationId) {
         clearMessages();
       }
+      if (ok) {
+        void refetchRecordConversations();
+      }
     });
   };
 
@@ -193,16 +206,16 @@ export const AdminChat: React.FC<ChatProps> = ({
   const hookResource = useResourceContext();
   const hookRecord = useRecordContext();
 
-  // Extract resource context from hooks or fallback to URL parsing
-  const context = useMemo(():
+  // Extract resource context from hooks or fallback to URL parsing.
+  // Always computed: it links the conversation to the record even when
+  // context injection into the prompt (isContextEnabled) is off.
+  const pageContext = useMemo(():
     | {
         resource: string;
         recordId: string | null;
         action?: string;
       }
     | undefined => {
-    if (!isContextEnabled) return undefined;
-
     if (hookResource) {
       const pathParts = location.pathname.split("/").filter(Boolean);
       const recordId = hookRecord?.id ? String(hookRecord.id) : null;
@@ -244,7 +257,30 @@ export const AdminChat: React.FC<ChatProps> = ({
       recordId,
       action,
     };
-  }, [isContextEnabled, hookResource, hookRecord, location.pathname]);
+  }, [hookResource, hookRecord, location.pathname]);
+
+  const context = isContextEnabled ? pageContext : undefined;
+
+  // Conversations linked to the record currently open (any past session)
+  const currentRecordId = pageContext?.recordId ?? undefined;
+  const {
+    conversations: recordChatConversations,
+    refetch: refetchRecordConversations,
+  } = useChatConversations({
+    recordId: currentRecordId,
+    enabled: !!currentRecordId,
+  });
+
+  useEffect(() => {
+    if (!isLoading && conversationId && currentRecordId) {
+      void refetchRecordConversations();
+    }
+  }, [isLoading, conversationId, currentRecordId, refetchRecordConversations]);
+
+  const mappedRecordConversations = useMemo(
+    () => recordChatConversations.map(toConversationItem(currentRecordId)),
+    [recordChatConversations, currentRecordId],
+  );
 
   const handleToggleChat = () => {
     if (isControlled && onToggleChatProp) {
@@ -285,7 +321,8 @@ export const AdminChat: React.FC<ChatProps> = ({
     const request = {
       message: inputValue.trim(),
       conversation_id: conversationId,
-      resource_context: isContextEnabled ? context : undefined,
+      resource_context: context,
+      resource_link: pageContext,
     };
 
     // Create aiConfig if provider is selected
@@ -321,7 +358,8 @@ export const AdminChat: React.FC<ChatProps> = ({
       {
         message: lastUserMessage.content,
         conversation_id: conversationId,
-        resource_context: isContextEnabled ? context : undefined,
+        resource_context: context,
+        resource_link: pageContext,
       },
       aiConfig,
     );
@@ -395,6 +433,7 @@ export const AdminChat: React.FC<ChatProps> = ({
       activeConversationId={conversationId}
       onNewConversation={handleNewConversation}
       onDeleteConversation={handleDeleteConversation}
+      recordConversations={mappedRecordConversations}
       conversationsLoading={conversationsLoading}
       conversationsError={conversationsError}
       onRetryConversations={() => void refetchConversations()}

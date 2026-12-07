@@ -24,6 +24,11 @@ import {
   TOOL_LOOP_ERROR_CODE,
 } from "./chat.errors.js";
 import {
+  resourcesFromContext,
+  resourcesFromToolCalls,
+  type ToolCallTrace,
+} from "./conversation.resources.js";
+import {
   appendTurn,
   deleteConversation,
   getConversation,
@@ -749,16 +754,28 @@ const recordTurn = (
     agentType?: AgentType;
     userMessage: ChatMessage;
     assistantMessage: ChatMessage;
+    resourceContext?: ResourceContext;
+    toolCalls?: readonly ToolCallTrace[];
   },
 ): void => {
   const { userId, conversationId, agentType, userMessage, assistantMessage } =
     turn;
   warmConversations.add(conversationId);
+  const now = new Date().toISOString();
   void pipe(
     appendTurn(userId, {
       conversationId,
       agentType,
-      messages: [userMessage, assistantMessage],
+      messages: [
+        turn.resourceContext
+          ? { ...userMessage, resource_context: turn.resourceContext }
+          : userMessage,
+        assistantMessage,
+      ],
+      resources: [
+        ...resourcesFromContext(turn.resourceContext, now),
+        ...resourcesFromToolCalls(turn.toolCalls ?? [], now),
+      ],
     })(ctx),
     TE.mapLeft((e) => {
       ctx.logger.error.log(
@@ -935,12 +952,41 @@ const summarizeToolTrace = (
     return calls;
   });
 
+/**
+ * Pair the tool calls of a finished agent run (AI message `tool_calls`) with
+ * their ToolMessage results, for linking the records they touched.
+ */
+const toolCallTraces = (messages: readonly unknown[]): ToolCallTrace[] => {
+  const results = new Map<string, unknown>();
+  const calls: { id?: string; name: string; args: unknown }[] = [];
+  for (const m of messages) {
+    const msg = m as {
+      tool_calls?: { id?: string; name?: string; args?: unknown }[];
+      tool_call_id?: string;
+      content?: unknown;
+      _getType?: () => string;
+    };
+    for (const c of msg.tool_calls ?? []) {
+      calls.push({ id: c.id, name: c.name ?? "unknown", args: c.args });
+    }
+    if (msg._getType?.() === "tool" && msg.tool_call_id) {
+      results.set(msg.tool_call_id, msg.content);
+    }
+  }
+  return calls.map((c) => ({
+    name: c.name,
+    args: c.args,
+    result: c.id ? results.get(c.id) : undefined,
+  }));
+};
+
 export const sendChatMessage =
   (payload: {
     userId?: string | null;
     message: string;
     conversation_id: string | null;
     resource_context?: ResourceContext;
+    resource_link?: ResourceContext;
     aiConfig?: AIConfig;
     agent_type?: AgentType;
     output_schema?: Record<string, unknown>;
@@ -1000,7 +1046,12 @@ export const sendChatMessage =
                 : JSON.stringify(lastMessage?.content ?? "No response");
             const outputSchema = payload.output_schema;
             if (!outputSchema) {
-              return TE.right({ lastMessage, content, structured: undefined });
+              return TE.right({
+                lastMessage,
+                content,
+                structured: undefined,
+                toolCalls: toolCallTraces(messages),
+              });
             }
             return pipe(
               TE.tryCatch(
@@ -1013,10 +1064,15 @@ export const sendChatMessage =
                   ),
                 ServerError.fromUnknown,
               ),
-              TE.map((structured) => ({ lastMessage, content, structured })),
+              TE.map((structured) => ({
+                lastMessage,
+                content,
+                structured,
+                toolCalls: toolCallTraces(messages),
+              })),
             );
           }),
-          TE.map(({ lastMessage, content, structured }) => {
+          TE.map(({ lastMessage, content, structured, toolCalls }) => {
             const userMessage: ChatMessage = {
               id: uuid(),
               content: payload.message,
@@ -1039,6 +1095,9 @@ export const sendChatMessage =
               agentType: payload.agent_type,
               userMessage,
               assistantMessage,
+              resourceContext:
+                payload.resource_context ?? payload.resource_link,
+              toolCalls,
             });
 
             return {
@@ -1069,7 +1128,7 @@ export const getChatConversation = (
 
 export const listChatConversations = (
   userId: string | null,
-  query: { limit?: number; offset?: number },
+  query: { limit?: number; offset?: number; recordId?: string },
 ) => listConversations(userId, query);
 
 export const deleteChatConversation =
@@ -1088,6 +1147,7 @@ export const sendChatMessageStream = (payload: {
   message: string;
   conversation_id: string | null;
   resource_context?: ResourceContext;
+  resource_link?: ResourceContext;
   aiConfig?: AIConfig;
   agent_type?: AgentType;
   /** Optional hook called with every raw LangGraph streamEvent before processing. */
@@ -1157,6 +1217,8 @@ export const sendChatMessageStream = (payload: {
       // duplicates when LangGraph or the provider sends both per-token deltas
       // AND a final "summary" chunk that replays the full response.
       let visibleContent = "";
+      // Tool calls seen in this turn, keyed by run id (start args + end result)
+      const toolCalls = new Map<string, ToolCallTrace>();
 
       const history = await loadHistoryForRehydrate(
         ctx,
@@ -1270,6 +1332,17 @@ export const sendChatMessageStream = (payload: {
               if (e.type === "content_delta" && !e.thinking) {
                 visibleContent += e.content ?? "";
               }
+              if (
+                (e.type === "tool_call_start" || e.type === "tool_call_end") &&
+                e.tool_call
+              ) {
+                const prev = toolCalls.get(e.tool_call.id);
+                toolCalls.set(e.tool_call.id, {
+                  name: e.tool_call.name,
+                  args: prev?.args ?? e.tool_call.arguments,
+                  result: prev?.result ?? e.tool_call.result,
+                });
+              }
             }
           }
         } catch (error) {
@@ -1344,6 +1417,8 @@ export const sendChatMessageStream = (payload: {
           role: "assistant",
           timestamp: new Date().toISOString(),
         },
+        resourceContext: payload.resource_context ?? payload.resource_link,
+        toolCalls: [...toolCalls.values()],
       });
 
       const { promptTokens, completionTokens } = totalTokens(state);
