@@ -5,7 +5,7 @@ import { throwTE } from "@liexp/shared/lib/utils/fp.utils.js";
 import * as TE from "fp-ts/lib/TaskEither.js";
 import * as prompts from "prompts";
 import { type AgentContext } from "../context/context.type.js";
-import { sendChatMessageStream } from "../flows/chat/chat.flow.js";
+import { sendChatMessageStream } from "../flows/chat/chat.stream.flow.js";
 
 export const agentCommand = async (ctx: AgentContext, _args: string[]) => {
   const conversationId = uuid();

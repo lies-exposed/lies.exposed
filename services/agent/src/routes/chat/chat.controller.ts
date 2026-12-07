@@ -21,8 +21,8 @@ import {
   getChatConversation,
   listChatConversations,
   sendChatMessage,
-  sendChatMessageStream,
 } from "#flows/chat/chat.flow.js";
+import { sendChatMessageStream } from "#flows/chat/chat.stream.flow.js";
 import { compactConversation } from "#flows/chat/compact.flow.js";
 import { AddEndpoint } from "#routes/endpoint.subscriber.js";
 import { type Route } from "#routes/route.types.js";

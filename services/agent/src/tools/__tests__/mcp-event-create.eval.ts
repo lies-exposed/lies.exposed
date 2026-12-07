@@ -7,7 +7,7 @@ import {
 } from "../../../test/AgentEvalTest.js";
 import { cachedTest } from "../../../test/evalCache.js";
 import { debugEvents, debugRawEvents } from "../../../test/evalDebug.js";
-import { sendChatMessageStream } from "../../flows/chat/chat.flow.js";
+import { sendChatMessageStream } from "../../flows/chat/chat.stream.flow.js";
 
 // ---------------------------------------------------------------------------
 // Helpers (same shape as link-ingestion.eval.ts / agent-pipeline.eval.ts)

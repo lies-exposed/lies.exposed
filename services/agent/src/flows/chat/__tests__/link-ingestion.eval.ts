@@ -7,7 +7,7 @@ import {
 import { cachedTest } from "../../../../test/evalCache.js";
 import { debugEvents, debugRawEvents } from "../../../../test/evalDebug.js";
 import { type AgentContext } from "../../../context/context.type.js";
-import { sendChatMessageStream } from "../chat.flow.js";
+import { sendChatMessageStream } from "../chat.stream.flow.js";
 
 /**
  * Full round trip verified in Postgres, not just in the tool call output.

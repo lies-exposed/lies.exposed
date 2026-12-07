@@ -6,32 +6,38 @@ import * as TE from "fp-ts/lib/TaskEither.js";
 import { beforeEach, describe, expect, test, vi } from "vitest";
 import { createFakeDb } from "../../../../test/fakeDb.js";
 import { type AgentContext } from "../../../context/context.type.js";
+import { buildEnhancedMessage } from "../chat.agent.js";
 import {
-  buildEnhancedMessage,
   deleteChatConversation,
-  describeModelEnd,
-  emptyThinkState,
   getChatConversation,
+  listChatConversations,
+  sendChatMessage,
+} from "../chat.flow.js";
+import { sendChatMessageStream } from "../chat.stream.flow.js";
+import {
+  describeModelEnd,
+  isSupervisorEvent,
+  processStreamEvent,
+  totalTokens,
+} from "../chat.stream.js";
+import {
+  emptyThinkState,
+  parseThinkContent,
+  trailingPartialTag,
+} from "../chat.think.js";
+import {
   initialToolLoopTracker,
   initialWrapUpState,
-  isSupervisorEvent,
-  listChatConversations,
   LOOP_ARG_SIMILARITY,
   LOOP_REPEAT_THRESHOLD,
   nudgeStepThreshold,
   observeWrapUp,
-  parseThinkContent,
-  processStreamEvent,
-  sendChatMessage,
-  sendChatMessageStream,
   toolArgSimilarity,
-  totalTokens,
   trackToolCall,
-  trailingPartialTag,
   type ToolCallVerdict,
   WRAP_UP_FRACTION,
   WRAP_UP_HINT_MESSAGE,
-} from "../chat.flow.js";
+} from "../chat.tool-loop.js";
 
 vi.mock("@liexp/backend/lib/providers/sentry.provider.js", () => ({
   Sentry: { isInitialized: vi.fn(), captureException: vi.fn() },
