@@ -8,7 +8,17 @@ import {
   Menu,
   MenuItem,
   ListItemText,
+  ListSubheader,
+  Divider,
 } from "../mui/index.js";
+
+interface ConversationItem {
+  id: string;
+  title: string;
+  updatedAt: string;
+  /** The agent created/edited the record in this conversation */
+  modified?: boolean;
+}
 
 interface ChatHeaderProps {
   title: string;
@@ -17,15 +27,13 @@ interface ChatHeaderProps {
   onToggleFullSize?: () => void;
   onCompact?: () => void;
   isCompacting?: boolean;
-  conversations?: {
-    id: string;
-    title: string;
-    updatedAt: string;
-  }[];
+  conversations?: ConversationItem[];
   onSelectConversation?: (conversationId: string) => void;
   activeConversationId?: string | null;
   onNewConversation?: () => void;
   onDeleteConversation?: (conversationId: string) => void;
+  /** Conversations linked to the record the user is currently on */
+  recordConversations?: ConversationItem[];
   conversationsLoading?: boolean;
   conversationsError?: string | null;
   onRetryConversations?: () => void;
@@ -43,6 +51,7 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
   activeConversationId,
   onNewConversation,
   onDeleteConversation,
+  recordConversations = [],
   conversationsLoading = false,
   conversationsError = null,
   onRetryConversations,
@@ -61,6 +70,33 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
     handleCloseMenu();
     onSelectConversation?.(id);
   };
+
+  const renderItem = (section: string) => (conv: ConversationItem) => (
+    <MenuItem
+      key={`${section}-${conv.id}`}
+      selected={conv.id === activeConversationId}
+      onClick={() => handleSelectConversation(conv.id)}
+    >
+      <ListItemText
+        primary={conv.title || "Untitled"}
+        secondary={`${formatDate(conv.updatedAt)}${conv.modified ? " · edited by AI" : ""}`}
+        primaryTypographyProps={{ noWrap: true }}
+        secondaryTypographyProps={{ noWrap: true }}
+      />
+      {onDeleteConversation && (
+        <IconButton
+          size="small"
+          title="Delete conversation"
+          onClick={(e) => {
+            e.stopPropagation();
+            onDeleteConversation(conv.id);
+          }}
+        >
+          <Icons.DeleteIcon fontSize="small" />
+        </IconButton>
+      )}
+    </MenuItem>
+  );
 
   const formatDate = (timestamp: string) => {
     const date = new Date(timestamp);
@@ -139,32 +175,17 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
                     />
                   </MenuItem>
                 )}
-                {conversations.map((conv) => (
-                  <MenuItem
-                    key={conv.id}
-                    selected={conv.id === activeConversationId}
-                    onClick={() => handleSelectConversation(conv.id)}
-                  >
-                    <ListItemText
-                      primary={conv.title || "Untitled"}
-                      secondary={formatDate(conv.updatedAt)}
-                      primaryTypographyProps={{ noWrap: true }}
-                      secondaryTypographyProps={{ noWrap: true }}
-                    />
-                    {onDeleteConversation && (
-                      <IconButton
-                        size="small"
-                        title="Delete conversation"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          onDeleteConversation(conv.id);
-                        }}
-                      >
-                        <Icons.DeleteIcon fontSize="small" />
-                      </IconButton>
-                    )}
-                  </MenuItem>
-                ))}
+                {recordConversations.length > 0 && [
+                  <ListSubheader key="record-header">
+                    This record
+                  </ListSubheader>,
+                  ...recordConversations.map(renderItem("record")),
+                  <Divider key="record-divider" />,
+                  <ListSubheader key="all-header">
+                    All conversations
+                  </ListSubheader>,
+                ]}
+                {conversations.map(renderItem("all"))}
               </Menu>
             </>
           )}

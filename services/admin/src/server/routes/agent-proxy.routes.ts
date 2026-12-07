@@ -256,6 +256,7 @@ export const registerAgentProxyRoutes = (
               Query: {
                 limit: req.query.limit as string | undefined,
                 offset: req.query.offset as string | undefined,
+                recordId: req.query.recordId as string | undefined,
               },
             }),
             TE.mapLeft((error) => {

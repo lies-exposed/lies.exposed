@@ -23,6 +23,8 @@ export const ListConversations = Endpoint({
     Query: Schema.Struct({
       limit: Schema.optional(Schema.NumberFromString),
       offset: Schema.optional(Schema.NumberFromString),
+      // Only conversations linked to this record (any user)
+      recordId: Schema.optional(Schema.String),
     }),
   },
   Output: ListConversationsOutput,

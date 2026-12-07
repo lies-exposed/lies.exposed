@@ -17,7 +17,15 @@ const getBaseUrl = (): string => {
   return "/api/proxy/agent";
 };
 
-export const useChatConversations = () => {
+export const useChatConversations = (
+  options: {
+    /** Only conversations linked to this record */
+    recordId?: string;
+    /** Skip fetching (e.g. no record yet) */
+    enabled?: boolean;
+  } = {},
+) => {
+  const { recordId, enabled = true } = options;
   const [conversations, setConversations] = useState<ChatConversation[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -35,7 +43,10 @@ export const useChatConversations = () => {
       }
 
       const baseUrl = getBaseUrl();
-      const response = await fetch(`${baseUrl}/chat/conversations`, {
+      const query = recordId
+        ? `?${new URLSearchParams({ recordId }).toString()}`
+        : "";
+      const response = await fetch(`${baseUrl}/chat/conversations${query}`, {
         method: "GET",
         headers,
       });
@@ -53,7 +64,7 @@ export const useChatConversations = () => {
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [recordId]);
 
   const deleteConversation = useCallback(async (conversationId: string) => {
     try {
@@ -89,8 +100,12 @@ export const useChatConversations = () => {
   }, []);
 
   useEffect(() => {
-    void fetchConversations();
-  }, [fetchConversations]);
+    if (enabled) {
+      void fetchConversations();
+    } else {
+      setConversations([]);
+    }
+  }, [enabled, fetchConversations]);
 
   return {
     conversations,
