@@ -3,8 +3,12 @@ import { beforeEach, describe, expect, test, vi } from "vitest";
 import { type AgentContext } from "../../../context/context.type.js";
 import {
   captureChatError,
+  captureToolLoop,
   getErrorCode,
   toChatErrorEvent,
+  toToolLoopErrorEvent,
+  TOOL_LOOP_ERROR_CODE,
+  toolLoopMessage,
 } from "../chat.errors.js";
 
 vi.mock("@liexp/backend/lib/providers/sentry.provider.js", () => ({
@@ -129,5 +133,55 @@ describe("chat.errors", () => {
       agent_type: "platform",
     });
     expect(opts.extra).toEqual({ conversation_id: "c1", message_length: 12 });
+  });
+
+  // -------------------------------------------------------------------------
+  // Tool-loop early stop (HOM-1780)
+  // -------------------------------------------------------------------------
+
+  test("toToolLoopErrorEvent reports a distinct AGENT_TOOL_LOOP error", () => {
+    const e = toToolLoopErrorEvent("webSearch", 3);
+    expect(e).toMatchObject({
+      type: "error",
+      error_code: "AGENT_TOOL_LOOP",
+      error_name: "AgentToolLoop",
+    });
+    expect((e as { error: string }).error).toContain("webSearch");
+    expect((e as { error: string }).error).toContain("continue");
+    expect(TOOL_LOOP_ERROR_CODE).toBe("AGENT_TOOL_LOOP");
+    expect(toolLoopMessage("webSearch", 3)).toContain("3");
+  });
+
+  test("captureToolLoop fingerprints per tool with identifiers only", () => {
+    vi.mocked(Sentry.isInitialized).mockReturnValue(true);
+    captureToolLoop(new Error(TOOL_LOOP_ERROR_CODE), {
+      tool: "webSearch",
+      repeats: 3,
+      conversationId: "c1",
+      agentType: "platform",
+    });
+    const opts = (
+      vi.mocked(Sentry.captureException).mock.calls[0] as unknown[]
+    )[1] as Record<string, unknown>;
+    expect(opts.tags).toMatchObject({
+      feature: "ai-chat",
+      error_code: "AGENT_TOOL_LOOP",
+      failure_kind: "tool-loop",
+      agent_type: "platform",
+    });
+    expect(opts.extra).toEqual({
+      conversation_id: "c1",
+      tool: "webSearch",
+      repeats: 3,
+    });
+    expect(opts.fingerprint).toEqual(["ai-chat", "tool-loop", "webSearch"]);
+    // identifiers and counts only — never tool arguments or message text
+    expect(JSON.stringify(opts)).not.toContain("query");
+  });
+
+  test("captureToolLoop skips when Sentry not initialised", () => {
+    vi.mocked(Sentry.isInitialized).mockReturnValue(false);
+    captureToolLoop(new Error("x"), {});
+    expect(Sentry.captureException).not.toHaveBeenCalled();
   });
 });
