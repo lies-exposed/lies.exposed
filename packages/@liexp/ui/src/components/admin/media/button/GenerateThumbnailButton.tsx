@@ -1,7 +1,4 @@
-import {
-  type ThumbnailsExtra,
-  ThumbnailsExtraError,
-} from "@liexp/io/lib/http/Media/MediaExtra.js";
+import { ThumbnailsExtraError } from "@liexp/io/lib/http/Media/MediaExtra.js";
 import { Schema } from "effect";
 import * as React from "react";
 import {
@@ -13,105 +10,96 @@ import {
   NumberInput,
 } from "react-admin";
 import { useDataProvider } from "../../../../hooks/useDataProvider.js";
-import { useModal } from "../../../../hooks/useModal.js";
-import { Box, Stack, Typography } from "../../../mui/index.js";
+import {
+  Box,
+  Dialog,
+  DialogActions,
+  DialogContent,
+  DialogTitle,
+  Stack,
+  Typography,
+} from "../../../mui/index.js";
 
-const SelectThumbnailModalContent: React.FC<{
-  extra: ThumbnailsExtra;
-  defaultThumbnail?: string;
-  onClose: () => void;
-  onThumbnailSelect: (t: string) => void;
-}> = ({ extra, defaultThumbnail, onClose, onThumbnailSelect }) => {
-  const [thumbnail, setThumbnail] = React.useState(
-    defaultThumbnail ??
-      (Array.isArray(extra.thumbnails) ? extra.thumbnails[0] : undefined),
-  );
+const DEFAULT_ASPECT_RATIO = 9 / 16;
 
-  if (Schema.is(ThumbnailsExtraError)(extra.thumbnails)) {
-    return <Typography color="error">{extra.thumbnails.error}</Typography>;
-  }
+const ThumbnailTile: React.FC<{
+  src: string;
+  selected: boolean;
+  aspectRatio: number;
+  onSelect: () => void;
+}> = ({ src, selected, aspectRatio, onSelect }) => {
+  const [failed, setFailed] = React.useState(false);
 
   return (
-    <Stack
-      direction={"column"}
-      spacing={3}
-      sx={{ p: 2, height: "100%", display: "flex", flexDirection: "column" }}
+    <Box
+      role="button"
+      tabIndex={0}
+      aria-pressed={selected}
+      onClick={onSelect}
+      onKeyDown={(event) => {
+        if (event.key === "Enter" || event.key === " ") {
+          event.preventDefault();
+          onSelect();
+        }
+      }}
+      sx={{
+        cursor: "pointer",
+        border: selected ? "3px solid" : "2px solid",
+        borderColor: selected ? "primary.main" : "grey.300",
+        borderRadius: 1,
+        overflow: "hidden",
+        transition:
+          "border-color 0.2s ease-in-out, box-shadow 0.2s ease-in-out",
+        "&:hover": {
+          borderColor: "primary.light",
+          boxShadow: 2,
+        },
+        bgcolor: selected ? "action.selected" : "transparent",
+      }}
     >
       <Box
         sx={{
-          display: "grid",
-          gridTemplateColumns: "repeat(auto-fill, minmax(200px, 1fr))",
-          gap: 2,
-          maxHeight: "60vh",
-          overflowY: "auto",
-          p: 1,
-          flex: 1,
+          position: "relative",
+          paddingTop: `${aspectRatio * 100}%`,
+          width: "100%",
         }}
       >
-        {(extra.thumbnails ?? []).map((t) => (
+        {failed ? (
           <Box
-            key={t}
-            onClick={() => {
-              setThumbnail(t);
-            }}
             sx={{
-              cursor: "pointer",
-              border: thumbnail === t ? "3px solid" : "2px solid",
-              borderColor: thumbnail === t ? "primary.main" : "grey.300",
-              borderRadius: 1,
-              overflow: "hidden",
-              transition: "all 0.2s ease-in-out",
-              "&:hover": {
-                borderColor: "primary.light",
-                transform: "scale(1.02)",
-                boxShadow: 2,
-              },
-              backgroundColor:
-                thumbnail === t ? "primary.light" : "transparent",
-              opacity: thumbnail === t ? 1 : 0.8,
+              position: "absolute",
+              top: 0,
+              left: 0,
+              width: "100%",
+              height: "100%",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              bgcolor: "grey.100",
+              color: "text.secondary",
             }}
           >
-            <Box
-              sx={{
-                position: "relative",
-                paddingTop:
-                  extra.thumbnailHeight && extra.thumbnailWidth
-                    ? `${(extra.thumbnailHeight / extra.thumbnailWidth) * 100}%`
-                    : "56.25%", // 16:9 default aspect ratio
-                width: "100%",
-              }}
-            >
-              <img
-                src={t}
-                alt="Thumbnail option"
-                style={{
-                  position: "absolute",
-                  top: 0,
-                  left: 0,
-                  width: "100%",
-                  height: "100%",
-                  objectFit: "cover",
-                }}
-              />
-            </Box>
+            <Typography variant="caption">Unavailable</Typography>
           </Box>
-        ))}
+        ) : (
+          <img
+            src={src}
+            alt="Thumbnail option"
+            loading="lazy"
+            onError={() => setFailed(true)}
+            style={{
+              position: "absolute",
+              top: 0,
+              left: 0,
+              width: "100%",
+              height: "100%",
+              objectFit: "cover",
+              display: "block",
+            }}
+          />
+        )}
       </Box>
-      <Box sx={{ display: "flex", justifyContent: "flex-end" }}>
-        <Button
-          onClick={() => {
-            if (thumbnail) {
-              onThumbnailSelect(thumbnail);
-            }
-            onClose();
-          }}
-          variant="contained"
-          label="Use the thumbnail"
-          disabled={!thumbnail}
-          size="large"
-        />
-      </Box>
-    </Stack>
+    </Box>
   );
 };
 
@@ -120,8 +108,9 @@ export const GenerateThumbnailButton: React.FC<FieldProps> = (props) => {
   const refresh = useRefresh();
   const notify = useNotify();
   const apiProvider = useDataProvider();
-  const [modal, showModal] = useModal();
+  const [open, setOpen] = React.useState(false);
   const [generating, setGenerating] = React.useState(false);
+  const [selected, setSelected] = React.useState<string | undefined>(undefined);
 
   const handleThumbnailUpdate = React.useCallback(
     (thumbnail: string) => {
@@ -178,28 +167,48 @@ export const GenerateThumbnailButton: React.FC<FieldProps> = (props) => {
     }
   }, [record?.id]);
 
+  const thumbnails = React.useMemo<string[]>(() => {
+    const value = record?.extra?.thumbnails;
+    if (
+      Array.isArray(value) &&
+      !Schema.is(ThumbnailsExtraError)(value) &&
+      value.every((item) => typeof item === "string")
+    ) {
+      return value;
+    }
+    return [];
+  }, [record?.extra]);
+
+  const aspectRatio = React.useMemo(() => {
+    const { thumbnailHeight, thumbnailWidth } = record?.extra ?? {};
+    if (thumbnailHeight && thumbnailWidth) {
+      return thumbnailHeight / thumbnailWidth;
+    }
+    return DEFAULT_ASPECT_RATIO;
+  }, [record?.extra?.thumbnailWidth, record?.extra?.thumbnailHeight]);
+
   const thumbnailsError = Schema.is(ThumbnailsExtraError)(
     record?.extra?.thumbnails,
   )
     ? record?.extra?.thumbnails.error
     : undefined;
 
-  const handleThumbnailPick = React.useCallback(() => {
-    showModal("Pick the thumbnail", (onClose) => {
-      return (
-        <SelectThumbnailModalContent
-          extra={record?.extra}
-          defaultThumbnail={record?.thumbnail}
-          onClose={onClose}
-          onThumbnailSelect={handleThumbnailUpdate}
-        />
-      );
-    });
-  }, [record?.thumbnail, record?.extra?.thumbnails]);
+  const openPicker = React.useCallback(() => {
+    setSelected(record?.thumbnail ?? thumbnails[0]);
+    setOpen(true);
+  }, [record?.thumbnail, thumbnails]);
+
+  const closePicker = React.useCallback(() => setOpen(false), []);
+
+  const confirmSelection = React.useCallback(() => {
+    if (selected) {
+      handleThumbnailUpdate(selected);
+    }
+    setOpen(false);
+  }, [selected, handleThumbnailUpdate]);
 
   const thumbnailExtra = React.useMemo(() => {
     if (record?.extra) {
-      const thumbnails = record?.extra?.thumbnails ?? [];
       return (
         <Stack>
           <Stack direction="row" spacing={2}>
@@ -221,7 +230,7 @@ export const GenerateThumbnailButton: React.FC<FieldProps> = (props) => {
 
           {thumbnails.length > 0 ? (
             <Button
-              onClick={handleThumbnailPick}
+              onClick={openPicker}
               label={`Pick a thumbnail (${thumbnails.length})`}
               variant="outlined"
             />
@@ -231,7 +240,7 @@ export const GenerateThumbnailButton: React.FC<FieldProps> = (props) => {
     }
 
     return null;
-  }, [record?.extra]);
+  }, [record?.extra, thumbnails, openPicker]);
 
   return (
     <Stack direction="column" spacing={2}>
@@ -247,7 +256,40 @@ export const GenerateThumbnailButton: React.FC<FieldProps> = (props) => {
         variant="contained"
         disabled={generating}
       />
-      {modal}
+      <Dialog open={open} onClose={closePicker} fullWidth maxWidth="md">
+        <DialogTitle>Pick the thumbnail</DialogTitle>
+        <DialogContent
+          dividers
+          sx={{ maxHeight: "60vh", overflowY: "auto", p: 2 }}
+        >
+          <Box
+            sx={{
+              display: "grid",
+              gridTemplateColumns: "repeat(auto-fill, minmax(160px, 1fr))",
+              gap: 2,
+            }}
+          >
+            {thumbnails.map((thumbnail) => (
+              <ThumbnailTile
+                key={thumbnail}
+                src={thumbnail}
+                selected={selected === thumbnail}
+                aspectRatio={aspectRatio}
+                onSelect={() => setSelected(thumbnail)}
+              />
+            ))}
+          </Box>
+        </DialogContent>
+        <DialogActions sx={{ px: 3, py: 2 }}>
+          <Button onClick={closePicker} label="Cancel" />
+          <Button
+            onClick={confirmSelection}
+            label="Use the thumbnail"
+            variant="contained"
+            disabled={!selected}
+          />
+        </DialogActions>
+      </Dialog>
     </Stack>
   );
 };
