@@ -39,6 +39,24 @@
       "env": {
         "NODE_EXTRA_CA_CERTS": "./_data/certs/liexp.dev.crt"
       }
+    },
+    "hub-coding": {
+      "type": "http",
+      "url": "https://mcp.ascariandrea.it/mcp/coding",
+      "headers": {
+        "Authorization": "Bearer ${MCPHUB_LIES_EXPOSED_KEY}",
+        "CF-Access-Client-Id": "${CF_ACCESS_CLIENT_ID}",
+        "CF-Access-Client-Secret": "${CF_ACCESS_CLIENT_SECRET}"
+      }
+    },
+    "hub-ops": {
+      "type": "http",
+      "url": "https://mcp.ascariandrea.it/mcp/ops",
+      "headers": {
+        "Authorization": "Bearer ${MCPHUB_LIES_EXPOSED_KEY}",
+        "CF-Access-Client-Id": "${CF_ACCESS_CLIENT_ID}",
+        "CF-Access-Client-Secret": "${CF_ACCESS_CLIENT_SECRET}"
+      }
     }
   }
 }
