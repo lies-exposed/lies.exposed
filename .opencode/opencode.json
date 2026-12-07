@@ -1,14 +1,27 @@
 {
   "$schema": "https://opencode.ai/config.json",
   "mcp": {
-    "bugsink": {
-      "type": "local",
-      "command": ["npx", "-y", "bugsink-mcp"],
-      "environment": {
-        "BUGSINK_URL": "https://bugsink.ascariandrea.it",
-        "BUGSINK_TOKEN": "{env:BUGSINK_TOKEN}"
+    "servers": {
+      "hub-coding": {
+        "type": "remote",
+        "url": "https://mcp.ascariandrea.it/mcp/coding",
+        "oauth": false,
+        "headers": {
+          "Authorization": "Bearer {file:~/.config/opencode/secrets/mcphub-lies-exposed-key}",
+          "CF-Access-Client-Id": "{file:~/.config/opencode/secrets/mcphub-cf-access-client-id}",
+          "CF-Access-Client-Secret": "{file:~/.config/opencode/secrets/mcphub-cf-access-client-secret}"
+        }
       },
-      "enabled": true
+      "hub-ops": {
+        "type": "remote",
+        "url": "https://mcp.ascariandrea.it/mcp/ops",
+        "oauth": false,
+        "headers": {
+          "Authorization": "Bearer {file:~/.config/opencode/secrets/mcphub-lies-exposed-key}",
+          "CF-Access-Client-Id": "{file:~/.config/opencode/secrets/mcphub-cf-access-client-id}",
+          "CF-Access-Client-Secret": "{file:~/.config/opencode/secrets/mcphub-cf-access-client-secret}"
+        }
+      }
     },
     "codegraph": {
       "type": "local",
