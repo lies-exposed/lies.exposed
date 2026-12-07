@@ -87,6 +87,57 @@ export const captureChatError = (
 };
 
 /**
+ * Loop early-stop (HOM-1780): the chat flow detects the agent repeating the
+ * same tool call with near-identical arguments and stops the turn before the
+ * recursion budget is exhausted. Reported under its own code so looping turns
+ * no longer inflate the GRAPH_RECURSION_LIMIT incident (Bugsink AGENT-2).
+ */
+export const TOOL_LOOP_ERROR_CODE = "AGENT_TOOL_LOOP";
+
+export const toolLoopMessage = (tool: string, repeats: number): string =>
+  `Stopped early: the agent called the "${tool}" tool ${repeats} times with (near-)identical ` +
+  'arguments without making progress. Its progress so far is kept — reply "continue" to ' +
+  "resume, or narrow the request.";
+
+/** Build the SSE `error` event for a tool-loop early stop. */
+export const toToolLoopErrorEvent = (
+  tool: string,
+  repeats: number,
+): ChatStreamEvent => ({
+  type: "error",
+  timestamp: new Date().toISOString(),
+  error: toolLoopMessage(tool, repeats),
+  error_code: TOOL_LOOP_ERROR_CODE,
+  error_name: "AgentToolLoop",
+});
+
+/**
+ * Report a tool-loop early stop to Sentry (HOM-1780). Fingerprinted apart
+ * from GRAPH_RECURSION_LIMIT — identifiers and counts only, never message
+ * text or tool arguments.
+ */
+export const captureToolLoop = (
+  error: unknown,
+  meta: ChatErrorMeta & { tool?: string | null; repeats?: number },
+): void => {
+  if (!Sentry.isInitialized()) return;
+  Sentry.captureException(error, {
+    tags: {
+      feature: "ai-chat",
+      error_code: TOOL_LOOP_ERROR_CODE,
+      failure_kind: "tool-loop",
+      ...(meta.agentType ? { agent_type: meta.agentType } : {}),
+    },
+    extra: {
+      conversation_id: meta.conversationId ?? null,
+      tool: meta.tool ?? null,
+      repeats: meta.repeats ?? null,
+    },
+    fingerprint: ["ai-chat", "tool-loop", meta.tool ?? "unknown"],
+  });
+};
+
+/**
  * Report an MCP outage the agent degraded around (HOM-1599): the tool load
  * failed even after a fresh-session retry, so the chat turn continued on the
  * non-MCP tools instead of erroring. Reported as its own event — fingerprinted

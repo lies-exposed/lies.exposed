@@ -1,3 +1,4 @@
+import { Sentry } from "@liexp/backend/lib/providers/sentry.provider.js";
 import { pipe } from "@liexp/core/lib/fp/index.js";
 import { GetLogger } from "@liexp/core/lib/logger/Logger.js";
 import * as O from "fp-ts/lib/Option.js";
@@ -11,15 +12,31 @@ import {
   describeModelEnd,
   emptyThinkState,
   getChatConversation,
+  initialToolLoopTracker,
+  initialWrapUpState,
   isSupervisorEvent,
   listChatConversations,
+  LOOP_ARG_SIMILARITY,
+  LOOP_REPEAT_THRESHOLD,
+  nudgeStepThreshold,
+  observeWrapUp,
   parseThinkContent,
   processStreamEvent,
   sendChatMessage,
   sendChatMessageStream,
+  toolArgSimilarity,
   totalTokens,
+  trackToolCall,
   trailingPartialTag,
+  type ToolCallVerdict,
+  WRAP_UP_FRACTION,
+  WRAP_UP_HINT_MESSAGE,
 } from "../chat.flow.js";
+
+vi.mock("@liexp/backend/lib/providers/sentry.provider.js", () => ({
+  Sentry: { isInitialized: vi.fn(), captureException: vi.fn() },
+  initSentry: vi.fn(),
+}));
 
 // ---------------------------------------------------------------------------
 // Helpers
@@ -361,6 +378,137 @@ describe("processStreamEvent", () => {
     };
     const [events] = processStreamEvent(event, state(), "msg-1");
     expect(events).toHaveLength(0);
+  });
+});
+
+// ---------------------------------------------------------------------------
+// Tool-loop detection & wrap-up nudge (HOM-1780)
+// ---------------------------------------------------------------------------
+
+describe("tool loop detection & wrap-up nudge", () => {
+  test("toolArgSimilarity: identical is 1, near-identical >= threshold, unrelated below", () => {
+    expect(toolArgSimilarity("patent US7001234", "patent US7001234")).toBe(1);
+    expect(
+      toolArgSimilarity(
+        '{"query":"patent EP1234567 filing date"}',
+        '{"query":"patent EP1234567 filed date"}',
+      ),
+    ).toBeGreaterThanOrEqual(LOOP_ARG_SIMILARITY);
+    expect(
+      toolArgSimilarity(
+        '{"query":"patent EP1234567 filing date"}',
+        '{"query":"football transfer market news"}',
+      ),
+    ).toBeLessThan(LOOP_ARG_SIMILARITY);
+  });
+
+  test(`trackToolCall: the ${LOOP_REPEAT_THRESHOLD}th near-identical call is detected`, () => {
+    let tracker = initialToolLoopTracker();
+    let verdict: ToolCallVerdict | undefined;
+    // whitespace-only difference normalizes to identical arguments
+    const similar = [
+      '{"query":"patent US7001234 abstract"}',
+      '{"query":"patent US7001234  abstract"}',
+      '{"query":"patent US7001234 abstract!"}',
+    ];
+    for (const args of similar.slice(0, LOOP_REPEAT_THRESHOLD - 1)) {
+      [tracker, verdict] = trackToolCall(tracker, "webSearch", args);
+      expect(verdict?.detected).toBe(false);
+    }
+    const last = trackToolCall(
+      tracker,
+      "webSearch",
+      similar[LOOP_REPEAT_THRESHOLD - 1],
+    );
+    expect(last[1]).toEqual({
+      detected: true,
+      tool: "webSearch",
+      repeats: LOOP_REPEAT_THRESHOLD,
+    });
+  });
+
+  test("trackToolCall: interleaved repeats of the same tool still count", () => {
+    const a = '{"query":"patent EP1234567"}';
+    const b = '{"query":"football results"}';
+    let tracker = initialToolLoopTracker();
+    let verdict: ToolCallVerdict | undefined;
+    const seq: ("webSearch" | "webScraping")[] = [
+      "webSearch",
+      "webScraping",
+      "webSearch",
+      "webScraping",
+      "webSearch",
+    ];
+    for (const tool of seq) {
+      [tracker, verdict] = trackToolCall(
+        tracker,
+        tool,
+        tool === "webSearch" ? a : b,
+      );
+    }
+    expect(verdict).toEqual({
+      detected: true,
+      tool: "webSearch",
+      repeats: 3,
+    });
+  });
+
+  test("trackToolCall: diverging queries for the same tool never trigger", () => {
+    let tracker = initialToolLoopTracker();
+    let verdict: ToolCallVerdict | undefined;
+    const queries = [
+      "patent EP1234567 filing history",
+      "football transfer market news",
+      "sourdough bread recipe steps",
+    ];
+    for (const q of queries) {
+      [tracker, verdict] = trackToolCall(
+        tracker,
+        "webSearch",
+        JSON.stringify({ query: q }),
+      );
+    }
+    expect(verdict?.detected).toBe(false);
+  });
+
+  test("nudgeStepThreshold: 80% of the budget with a floor of 2", () => {
+    expect(WRAP_UP_FRACTION).toBe(0.8);
+    expect(nudgeStepThreshold(50)).toBe(40);
+    expect(nudgeStepThreshold(10)).toBe(8);
+    expect(nudgeStepThreshold(2)).toBe(2);
+    expect(nudgeStepThreshold(1)).toBe(2);
+  });
+
+  test("observeWrapUp: fires once at the threshold using langgraph_step metadata", () => {
+    const stepEvent = (step: number) => ({
+      event: "on_chat_model_end",
+      metadata: { langgraph_step: step },
+    });
+    const [s1, due1] = observeWrapUp(initialWrapUpState(), stepEvent(5), 8);
+    expect(due1).toBe(false);
+    expect(s1.steps).toBe(5);
+    const [s2, due2] = observeWrapUp(s1, stepEvent(8), 8);
+    expect(due2).toBe(true);
+    const [, due3] = observeWrapUp({ ...s2, nudged: true }, stepEvent(12), 8);
+    expect(due3).toBe(false);
+  });
+
+  test("observeWrapUp: falls back to counting model calls without step metadata", () => {
+    const modelEnd = { event: "on_chat_model_end" };
+    let state = initialWrapUpState();
+    let due = false;
+    const events = [
+      { event: "on_tool_start" },
+      modelEnd,
+      modelEnd,
+      modelEnd,
+      modelEnd,
+    ];
+    for (const e of events) {
+      [state, due] = observeWrapUp(state, e, 8);
+    }
+    expect(due).toBe(true);
+    expect(state.steps).toBe(8);
   });
 });
 
@@ -1091,6 +1239,210 @@ describe("chat.flow", () => {
       expect(start?.usedProvider?.provider).toBe("anthropic");
       expect(start?.usedProvider?.model).toBe("claude-sonnet-4-20250514");
       expect(end?.usedProvider?.provider).toBe("anthropic");
+    });
+
+    // -------------------------------------------------------------------------
+    // Tool-loop early stop & wrap-up nudge (HOM-1780)
+    // -------------------------------------------------------------------------
+
+    interface CollectedEvent {
+      type?: string;
+      error?: string;
+      error_code?: string;
+      content?: string;
+    }
+
+    const collectTyped = async (
+      c: AgentContext,
+      msg = "test",
+      conversationId: string | null = null,
+    ): Promise<CollectedEvent[]> => {
+      const events: CollectedEvent[] = [];
+      for await (const e of sendChatMessageStream({
+        userId: "u1",
+        message: msg,
+        conversation_id: conversationId,
+      })(c)) {
+        events.push(e);
+      }
+      return events;
+    };
+
+    const loopAgent = (streamEvents: ReturnType<typeof vi.fn>) =>
+      createMockContext({
+        agentFactory: vi
+          .fn()
+          .mockReturnValue(TE.right({ invoke: vi.fn(), streamEvents })),
+      });
+
+    test("stops the turn early with AGENT_TOOL_LOOP after repeated near-identical tool calls", async () => {
+      vi.mocked(Sentry.isInitialized).mockReturnValue(true);
+      const streamEvents = vi.fn().mockImplementation(function* () {
+        yield toolStartEvent("webSearch", {
+          query: "patent US7001234 abstract",
+        });
+        yield toolStartEvent("webSearch", {
+          query: "patent US7001234  abstract",
+        });
+        yield toolStartEvent("webSearch", {
+          query: "patent US7001234 abstract!",
+        });
+        // never reached: the turn stops at the third near-identical call
+        yield toolStartEvent("webSearch", {
+          query: "patent US7001234 abstract!!",
+        });
+        yield chatModelEvent("never reached");
+      });
+      ctx = loopAgent(streamEvents);
+
+      const events = await collectTyped(
+        ctx,
+        "test",
+        "11111111-1111-4111-8111-333333333333",
+      );
+
+      const err = events.find((e) => e.type === "error");
+      expect(err).toBeDefined();
+      expect(err?.error_code).toBe("AGENT_TOOL_LOOP");
+      expect(err?.error).toContain("webSearch");
+      expect(events.find((e) => e.type === "message_end")).toBeUndefined();
+      expect(streamEvents).toHaveBeenCalledTimes(1);
+
+      // the loop stop is terminal: the turn is not persisted as a completed reply
+      await flushPersistence();
+      const get = await getChatConversation(
+        "u1",
+        "11111111-1111-4111-8111-333333333333",
+      )(ctx)();
+      expect(get).toEqual({ _tag: "Right", right: O.none });
+
+      // reported to Sentry under its own fingerprint (HOM-1780)
+      expect(Sentry.captureException).toHaveBeenCalledTimes(1);
+      const opts = (
+        vi.mocked(Sentry.captureException).mock.calls[0] as unknown[]
+      )[1] as Record<string, unknown>;
+      expect(opts.tags).toMatchObject({
+        error_code: "AGENT_TOOL_LOOP",
+        failure_kind: "tool-loop",
+      });
+      expect(opts.fingerprint).toEqual(["ai-chat", "tool-loop", "webSearch"]);
+    });
+
+    test("nudges at 80% of the step budget and resumes the thread with the wrap-up hint", async () => {
+      const streamEvents = vi
+        .fn()
+        .mockImplementationOnce(function* () {
+          yield {
+            event: "on_chat_model_stream",
+            run_id: "r1",
+            name: "ChatOpenAI",
+            data: { chunk: { content: "Researching " } },
+            metadata: { langgraph_step: 0 },
+          };
+          // AGENT_RECURSION_LIMIT=4 → the nudge threshold is floor(4*0.8)=3
+          yield {
+            event: "on_chat_model_end",
+            run_id: "r1",
+            name: "ChatOpenAI",
+            data: {
+              output: { content: "", tool_calls: [], response_metadata: {} },
+            },
+            metadata: { langgraph_step: 3 },
+          };
+        })
+        .mockImplementationOnce(function* () {
+          yield chatModelEvent("Final answer with what I have.");
+        });
+      ctx = createMockContext({
+        env: { AGENT_RECURSION_LIMIT: 4 } as unknown as AgentContext["env"],
+        agentFactory: vi
+          .fn()
+          .mockReturnValue(TE.right({ invoke: vi.fn(), streamEvents })),
+      });
+
+      const events = await collectTyped(
+        ctx,
+        "test",
+        "11111111-1111-4111-8111-444444444444",
+      );
+
+      expect(streamEvents).toHaveBeenCalledTimes(2);
+      const firstCfg = streamEvents.mock.calls[0][1] as {
+        configurable: { thread_id: string };
+        recursionLimit: number;
+      };
+      const secondCfg = streamEvents.mock.calls[1][1] as {
+        configurable: { thread_id: string };
+        recursionLimit: number;
+      };
+      expect(firstCfg.recursionLimit).toBe(4);
+      expect(secondCfg.recursionLimit).toBe(4);
+      expect(secondCfg.configurable.thread_id).toBe(
+        "11111111-1111-4111-8111-444444444444",
+      );
+      // the continuation resumes the same thread with only the wrap-up hint
+      const secondInput = streamEvents.mock.calls[1][0] as {
+        messages: { role: string; content: string }[];
+      };
+      expect(secondInput.messages).toHaveLength(1);
+      expect(secondInput.messages[0]).toEqual({
+        role: "user",
+        content: WRAP_UP_HINT_MESSAGE,
+      });
+
+      expect(events.find((e) => e.type === "error")).toBeUndefined();
+      expect(events.filter((e) => e.type === "message_end")).toHaveLength(1);
+      const end = events.find((e) => e.type === "message_end");
+      expect(end?.content).toContain("Final answer with what I have.");
+    });
+
+    test("swallows LangGraph abort noise after an intentional loop stop", async () => {
+      // Breaking out of the stream cancels the underlying LangGraph run; its
+      // teardown surfaces this abort error on purpose (HOM-1780). The mock
+      // iterator throws from return(), exactly where a generator's finally
+      // would when the consumer breaks after the third near-identical call.
+      const streamEvents = vi.fn().mockImplementation(() => {
+        const events = [
+          toolStartEvent("webSearch", { query: "patent US7001234 abstract" }),
+          toolStartEvent("webSearch", { query: "patent US7001234  abstract" }),
+          toolStartEvent("webSearch", { query: "patent US7001234 abstract!" }),
+          toolStartEvent("webSearch", { query: "patent US7001234 abstract!!" }),
+        ];
+        let i = 0;
+        return {
+          [Symbol.asyncIterator]: () => ({
+            next: () =>
+              i < events.length
+                ? { done: false as const, value: events[i++] }
+                : { done: true as const, value: undefined },
+            return: () => {
+              throw Object.assign(new Error("Abort"), { name: "AbortError" });
+            },
+          }),
+        };
+      });
+      ctx = loopAgent(streamEvents);
+
+      const events = await collectTyped(ctx);
+
+      const err = events.find((e) => e.type === "error");
+      expect(err?.error_code).toBe("AGENT_TOOL_LOOP");
+      expect(err?.error).not.toContain("Abort");
+    });
+
+    test("passes the default recursion limit to streamEvents", async () => {
+      const streamEvents = vi
+        .fn()
+        .mockImplementation(() => asyncEvents([chatModelEvent("ok")]));
+      ctx = loopAgent(streamEvents);
+
+      await collectTyped(ctx);
+
+      const cfg = streamEvents.mock.calls[0][1] as {
+        configurable: { thread_id: string };
+        recursionLimit: number;
+      };
+      expect(cfg.recursionLimit).toBe(50);
     });
   });
 });
