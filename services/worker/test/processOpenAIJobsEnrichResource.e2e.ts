@@ -29,6 +29,17 @@ import {
 } from "../src/jobs/processOpenAIJobsDone.job.js";
 import { type WorkerTest, GetAppTest } from "./WorkerTest.js";
 
+/**
+ * Calendar day of a `date` column value. The pg driver returns local
+ * midnight, so `toISOString()` shifts it a day back when TZ is east of UTC.
+ */
+const localDay = (d: Date | null | undefined): string | undefined =>
+  d
+    ? [d.getFullYear(), d.getMonth() + 1, d.getDate()]
+        .map((n) => String(n).padStart(2, "0"))
+        .join("-")
+    : undefined;
+
 const ENRICH_TYPE = "openai-enrich-resource";
 
 const getTest = async (): Promise<WorkerTest> => GetAppTest();
@@ -372,7 +383,7 @@ describe("processDoneJob - openai-enrich-resource", () => {
         throwTE,
       );
       expect(getTextContents(filled.excerpt as never)).toContain("AI summary");
-      expect(filled.startDate?.toISOString()).toContain("1990-01-01");
+      expect(localDay(filled.startDate)).toEqual("1990-01-01");
       expect(filled.endDate).toBeNull();
 
       const untouched = await pipe(
@@ -384,7 +395,7 @@ describe("processDoneJob - openai-enrich-resource", () => {
       expect(getTextContents(untouched.excerpt as never)).toContain(
         "Existing summary",
       );
-      expect(untouched.endDate?.toISOString()).toContain("2000-01-01");
+      expect(localDay(untouched.endDate)).toEqual("2000-01-01");
     } finally {
       await deleteQueueRow(Test, empty.id);
       await deleteQueueRow(Test, withText.id);
