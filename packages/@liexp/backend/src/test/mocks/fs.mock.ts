@@ -6,4 +6,7 @@ export const fsMock: DeepMockProxy<typeof fs> = mock({
   existsSync: vi.fn().mockReturnValue(true),
   mkdirSync: vi.fn().mockReturnValue(undefined),
   writeFileSync: vi.fn().mockReturnValue(undefined),
+  statSync: vi
+    .fn()
+    .mockReturnValue({ mtime: new Date(Date.now() - 48 * 60 * 60 * 1000) }),
 });

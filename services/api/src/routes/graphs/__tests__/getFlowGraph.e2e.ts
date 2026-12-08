@@ -19,7 +19,7 @@ const EVENT_DATES = [
   "2025-11-30",
 ];
 
-const actors = fc.sample(ActorArb, EVENT_DATES.length);
+const actor = fc.sample(ActorArb, 1)[0];
 
 const events = fc
   .sample(UncategorizedArb, EVENT_DATES.length)
@@ -33,7 +33,7 @@ const events = fc
     socialPosts: [],
     payload: {
       ...event.payload,
-      actors: [actors[index].id],
+      actors: [actor.id],
       groups: [],
       groupsMembers: [],
     },
@@ -65,21 +65,21 @@ describe("GET /graphs/flows/:type/:id", () => {
     await throwTE(
       Test.ctx.db.save(
         ActorEntity,
-        actors.map((a) => ({ ...a, memberIn: [] })).map(toActorEntity),
+        [{ ...actor, memberIn: [] }].map(toActorEntity),
       ),
     );
     await throwTE(Test.ctx.db.save(EventV2Entity, events));
   });
 
   test("Returns every event for the actor when no date range is given", async () => {
-    expect(await getFlowGraph(actors[0].id, {})).toEqual(
+    expect(await getFlowGraph(actor.id, {})).toEqual(
       events.map((e) => e.id).sort(),
     );
   }, 30_000);
 
   test("Excludes events outside the requested range", async () => {
     expect(
-      await getFlowGraph(actors[1].id, {
+      await getFlowGraph(actor.id, {
         startDate: "2022-01-01",
         endDate: "2023-12-31",
       }),
@@ -87,8 +87,8 @@ describe("GET /graphs/flows/:type/:id", () => {
   }, 30_000);
 
   test("Applies only startDate when endDate is omitted", async () => {
-    expect(
-      await getFlowGraph(actors[2].id, { startDate: "2023-01-01" }),
-    ).toEqual([events[3].id, events[4].id, events[5].id].sort());
+    expect(await getFlowGraph(actor.id, { startDate: "2023-01-01" })).toEqual(
+      [events[3].id, events[4].id, events[5].id].sort(),
+    );
   }, 30_000);
 });
