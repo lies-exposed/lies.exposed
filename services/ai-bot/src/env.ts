@@ -11,9 +11,13 @@ const ENV = Schema.Struct({
   DEBUG: OptionFromNullishToNull(Schema.String),
   API_TOKEN: OptionFromNullishToNull(Schema.String),
   AGENT_API_KEY: Schema.String,
-  // Bounds how long ai-bot waits for the agent's chat response. The agent's
-  // LocalAI gateway serializes/queues requests, so this must stay >= the
-  // agent's own LOCALAI_TIMEOUT_MS to avoid ai-bot aborting before agent does.
+  // Base URL of the agent chat backend ai-bot talks to. Kept out of the
+  // JSON config so a deployment can repoint it without editing that file.
+  AGENT_API_URL: Schema.optionalWith(Schema.String, {
+    default: () => "http://agent.prod.svc.cluster.local/v1",
+  }),
+  // Bounds how long ai-bot waits for the agent chat backend's response, so it
+  // must stay >= that backend's own request timeout.
   AGENT_REQUEST_TIMEOUT_MS: Schema.optional(Schema.NumberFromString),
   // error tracking
   SENTRY_DSN: Schema.optionalWith(Schema.NullOr(Schema.String), {

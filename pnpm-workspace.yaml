@@ -6,7 +6,6 @@ packages:
   - services/web
   - services/admin
   - services/storybook
-  - services/agent
 
 publicHoistPattern:
   - "*vite*"

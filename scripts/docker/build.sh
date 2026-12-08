@@ -11,7 +11,6 @@ BE_WORKER_IMAGE=liexp-worker
 ADMIN_WEB_IMAGE=liexp-admin
 WEB_IMAGE=liexp-web
 AI_BOT_IMAGE=liexp-ai-bot
-AGENT_IMAGE=liexp-agent
 
 # same build args CI passes (release-please.yml) so local images report a version
 VERSION=$(node -p "require('./package.json').version")
@@ -32,7 +31,6 @@ be_worker=false
 web=false
 ai_bot=false
 admin=false
-agent=false
 
 # Loop through script arguments
 while [[ $# -gt 0 ]]; do
@@ -55,10 +53,6 @@ while [[ $# -gt 0 ]]; do
             ;;
         --ai-bot)
             ai_bot=true
-            shift
-            ;;
-        --agent)
-            agent=true
             shift
             ;;
         --base)
@@ -139,18 +133,6 @@ if [ "$be_worker" = true ]; then
     --target production \
     --tag $BE_WORKER_IMAGE:latest \
     --tag ghcr.io/lies-exposed/$BE_WORKER_IMAGE:latest \
-    "${other_args[@]}"
-fi
-
-if [ "$agent" = true ]; then
-  docker build . \
-    "${VERSION_ARGS[@]}" \
-    --build-arg NODE_VERSION=${NODE_VERSION} \
-    --force-rm \
-    --file agent.Dockerfile \
-    --target production \
-    --tag $AGENT_IMAGE:latest \
-    --tag ghcr.io/lies-exposed/$AGENT_IMAGE:latest \
     "${other_args[@]}"
 fi
 

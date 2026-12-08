@@ -75,7 +75,6 @@ Route by task type. Read the relevant L2 module first; load L3 data only when ne
 | AI workflows & processing | [docs/ai/README.md](docs/ai/README.md) |
 | OpenAI structured output schemas | [docs/ai/openai-schemas.md](docs/ai/openai-schemas.md) |
 | MCP tool workflows | [docs/mcp-tool-workflows.md](docs/mcp-tool-workflows.md) |
-| Agent CLI (actor commands) | [docs/services/agent.md](docs/services/agent.md) |
 | Testing guide | [docs/testing/README.md](docs/testing/README.md) |
 | E2E tests (AppTest pattern) | [docs/testing/e2e-tests.md](docs/testing/e2e-tests.md) |
 | Deployment (Docker, Helm, K8s) | [docs/deployment/README.md](docs/deployment/README.md) |

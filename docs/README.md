@@ -10,7 +10,7 @@ Welcome to the lies.exposed platform documentation. This is a fact-checking and 
 
 ### Services
 - [**Services Overview**](./services/README.md) - Architecture and service interactions
-- [API](./services/api.md) | [AI-Bot](./services/ai-bot.md) | [Worker](./services/worker.md) | [Agent](./services/agent.md)
+- [API](./services/api.md) | [AI-Bot](./services/ai-bot.md) | [Worker](./services/worker.md)
 - [Web](./services/web.md) | [Admin](./services/admin.md) | [Storybook](./services/storybook.md)
 
 ### Packages
@@ -87,7 +87,6 @@ Welcome to the lies.exposed platform documentation. This is a fact-checking and 
 | Web | http://liexp.dev |
 | Admin | http://admin.liexp.dev |
 | API | http://api.liexp.dev/v1 |
-| Agent | http://agent.liexp.dev/v1 |
 | Storybook | http://storybook.liexp.dev:6006 |
 
 ## Additional Resources

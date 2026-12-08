@@ -85,11 +85,11 @@ export const loadContext = (
         }),
       ),
     ),
-    fp.TE.bind("agent", ({ config, env }) =>
+    fp.TE.bind("agent", ({ env }) =>
       fp.TE.right(
         GetResourceClient(
           axios.default.create({
-            baseURL: config.config.agent.url.toString(),
+            baseURL: env.AGENT_API_URL,
             timeout:
               env.AGENT_REQUEST_TIMEOUT_MS ?? DEFAULT_AGENT_REQUEST_TIMEOUT_MS,
             headers: {

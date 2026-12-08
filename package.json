@@ -9,7 +9,6 @@
   "type": "module",
   "scripts": {
     "admin": "pnpm --filter 'admin'",
-    "agent": "pnpm --filter 'agent'",
     "ai-bot": "pnpm --filter 'ai-bot'",
     "api": "pnpm --filter 'api'",
     "backend": "pnpm --filter '@liexp/backend'",
@@ -28,7 +27,7 @@
     "lint:all": "eslint --cache -c eslint.config.js",
     "lint:changed": "./scripts/lint-changed.sh",
     "packages": "pnpm --filter '@liexp/*' --filter '!@liexp/storybook' -r",
-    "services:clean": "pnpm -r --filter worker --filter ai-bot --filter api --filter web --filter admin --filter agent run clean",
+    "services:clean": "pnpm -r --filter worker --filter ai-bot --filter api --filter web --filter admin run clean",
     "post-deploy": "./deploy/post-deploy.sh",
     "shared": "pnpm --filter '@liexp/shared'",
     "storybook": "pnpm --filter '@liexp/storybook'",

@@ -7,6 +7,7 @@ import { GetLogger } from "@liexp/core/lib/logger/index.js";
 import * as TE from "fp-ts/lib/TaskEither.js";
 import { type TaskEither } from "fp-ts/lib/TaskEither.js";
 import { type AdminProxyENV } from "../io/ENV.js";
+import { agentApiUrl } from "../io/agent-url.js";
 
 type TEControllerError<A> = TaskEither<ServerError, A>;
 
@@ -35,7 +36,7 @@ export const makeAdminProxyContext = (
   logger.debug.log("Initializing admin proxy context with env: %O", {
     SERVER_PORT: env.SERVER_PORT,
     SERVER_HOST: env.SERVER_HOST,
-    AGENT_URL: env.AGENT_API_URL,
+    AGENT_URL: agentApiUrl(),
     SERVICE_CLIENT_ID: env.SERVICE_CLIENT_ID,
     JWT_SECRET: "***",
   });
@@ -67,7 +68,7 @@ export const makeAdminProxyContext = (
     TE.bind("agent", ({ jwt }) =>
       pipe(
         makeAgentClient({
-          baseURL: env.AGENT_API_URL,
+          baseURL: agentApiUrl(),
           jwt,
           logger,
           getPayload: () => ({

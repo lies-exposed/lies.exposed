@@ -1,6 +1,6 @@
 ---
 name: deploy-service
-description: Deploy one or more lies.exposed services to the production Kubernetes cluster from the local machine — build Docker image(s), push to GHCR, then helm upgrade + rollout restart. Use when a fix must ship before the release-please PR is merged (CI only pushes images on release). Also documents the scripts/docker/* scripts. Trigger keywords: deploy service, deploy to prod, deploy from local, push and release, docker build push release, ship ai-bot/api/agent/web/admin/worker, hotfix before release-please.
+description: Deploy one or more lies.exposed services to the production Kubernetes cluster from the local machine — build Docker image(s), push to GHCR, then helm upgrade + rollout restart. Use when a fix must ship before the release-please PR is merged (CI only pushes images on release). Also documents the scripts/docker/* scripts. Trigger keywords: deploy service, deploy to prod, deploy from local, push and release, docker build push release, ship ai-bot/api/web/admin/worker, hotfix before release-please.
 ---
 
 # deploy-service Skill
@@ -12,7 +12,7 @@ Local build → push → rollout for lies.exposed. One command, run from the **m
 # pnpm deploy:service api ai-bot
 ```
 
-Services = k8s deployment names: `api ai-bot agent web admin worker`. No services = error (never deploys everything implicitly).
+Services = k8s deployment names: `api ai-bot web admin worker`. No services = error (never deploys everything implicitly).
 
 **Default is restart-only**: `rollout restart` + wait, so the cluster pulls the images already on GHCR (normally pushed by the release-please CI run). Build/push/helm are opt-in.
 
@@ -41,7 +41,7 @@ CI (`.github/workflows/release-please.yml`) builds every service image on each p
 - Check out the commit to ship first (usually up-to-date `main`); the image is built from the working tree.
 - Docker daemon running; kubectl context `home-server` available.
 - **ai-bot**: the Dockerfile copies the prebuilt bundle `services/ai-bot/build/run-esbuild.cjs` from the host, so run `pnpm packages build && pnpm ai-bot build` before `--build` (CI does the same). `build.sh` has no `set -e`: a failed `docker build` still exits 0 and the pipeline goes on to push, so check the build output for `ERROR`.
-- Services using puppeteer/ffmpeg (`agent`, `ai-bot`, `worker`) build `FROM liexp-base:<NODE_VERSION>-latest`; rebuild/push `--base` only when node/pnpm versions or system deps change.
+- Services using puppeteer/ffmpeg (`ai-bot`, `worker`) build `FROM liexp-base:<NODE_VERSION>-latest`; rebuild/push `--base` only when node/pnpm versions or system deps change.
 
 ## scripts/docker/ reference
 
@@ -68,7 +68,6 @@ Build/push flags:
 | `--be-worker` | `liexp-worker` |
 | `--admin` | `liexp-admin` |
 | `--ai-bot` | `liexp-ai-bot` |
-| `--agent` | `liexp-agent` |
 | `--web` | `liexp-web` |
 
 ## Release step (done by `deploy.sh`; manual form)
@@ -77,7 +76,7 @@ Build/push flags:
 ./scripts/release.sh api ai-bot     # bare names, no `--`
 ```
 
-Bare names = Kubernetes deployment names: `api`, `ai-bot`, `agent`, `web`, `admin`, `worker`, `storybook`. Runs:
+Bare names = Kubernetes deployment names: `api`, `ai-bot`, `web`, `admin`, `worker`, `storybook`. Runs:
 1. `scripts/helm/upgrade.sh` — copy `.env.prod` files into `helm/config/env/`, then `helm upgrade lies-exposed ./helm --take-ownership --namespace prod -f ./helm/values.prod.yaml --kube-context home-server`.
 2. `scripts/kubectl/rollout-restart.sh <names>` — `kubectl --context home-server rollout restart deployments <names> -n prod`. No args = restart all default deployments (**avoid** — name the services you actually changed).
 

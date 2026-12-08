@@ -1,6 +1,6 @@
 # Services Overview
 
-The lies.exposed platform consists of seven services that work together to provide a fact-checking and information analysis system.
+The lies.exposed platform consists of six services that work together to provide a fact-checking and information analysis system.
 
 ## Architecture
 
@@ -37,7 +37,6 @@ The lies.exposed platform consists of seven services that work together to provi
 | **API** | Core REST API backend with JWT auth, TypeORM, queue management | [api.md](./api.md) |
 | **AI-Bot** | AI processing engine for queue jobs and event extraction | [ai-bot.md](./ai-bot.md) |
 | **Worker** | Background automation, cron jobs, social media, Wikipedia enrichment | [worker.md](./worker.md) |
-| **Agent** | LLM-powered chat service with LangChain/LangGraph and MCP tools | [agent.md](./agent.md) |
 
 ## Frontend Services
 
@@ -123,5 +122,4 @@ pnpm test
 ## Next Steps
 
 - [API Service](./api.md) - Core REST API
-- [Agent Service](./agent.md) - AI chat capabilities
 - [Web Service](./web.md) - Public frontend

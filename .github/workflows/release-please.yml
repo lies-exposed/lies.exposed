@@ -123,10 +123,6 @@ jobs:
             enabled: true
             dockerfile: admin.Dockerfile
             image_tag: ghcr.io/lies-exposed/liexp-admin:latest
-          - service: agent
-            enabled: true
-            dockerfile: agent.Dockerfile
-            image_tag: ghcr.io/lies-exposed/liexp-agent:latest
           - service: ai-bot
             enabled: true
             dockerfile: ai-bot.Dockerfile

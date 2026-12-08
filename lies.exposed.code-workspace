@@ -63,10 +63,6 @@
         {
             "name": "worker",
             "path": "services/worker"
-        },
-        {
-            "name": "agent",
-            "path": "services/agent"
         }
     ],
     "settings": {

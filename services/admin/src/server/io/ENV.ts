@@ -1,4 +1,3 @@
-import { URL } from "@liexp/io/lib/http/Common/URL.js";
 import { UUID } from "@liexp/io/lib/http/Common/UUID.js";
 import { AuthPermission } from "@liexp/io/lib/http/auth/permissions/index.js";
 import { Schema } from "effect";
@@ -9,7 +8,6 @@ import { Schema } from "effect";
  * Defines required environment variables for the admin proxy server:
  * - Server configuration (port, host)
  * - JWT secret for M2M auth
- * - Agent service URL
  * - ServiceClient identity (id, userId, permissions)
  * - Rate limiting config
  */
@@ -45,11 +43,8 @@ export const AdminProxyENV = Schema.Struct({
   SERVER_PORT: Schema.NumberFromString,
   SERVER_HOST: Schema.String,
 
-  // JWT secret (must match agent/api services)
+  // JWT secret (must match the api service)
   JWT_SECRET: Schema.String,
-
-  // Agent service configuration
-  AGENT_API_URL: URL,
 
   // ServiceClient identity
   SERVICE_CLIENT_ID: UUID,

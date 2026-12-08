@@ -98,16 +98,6 @@
         "test/**/*.{ts,js}"
       ]
     },
-    "services/agent": {
-      "entry": [
-        "**/*.{spec,e2e,eval}.ts"
-      ],
-      "includeEntryExports": false,
-      "project": [
-        "src/**/*.ts",
-        "test/**/*.ts"
-      ]
-    },
     "services/storybook": {
       "entry": [
         ".storybook/*.{ts,tsx}",

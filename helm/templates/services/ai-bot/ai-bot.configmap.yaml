@@ -6,9 +6,6 @@ data:
       "api": {
         "url": "http://api.prod.svc.cluster.local/v1",
         "mcp": "http://api.prod.svc.cluster.local/mcp"
-      },
-      "agent": {
-        "url": "http://agent.prod.svc.cluster.local/v1"
       }
     }
 

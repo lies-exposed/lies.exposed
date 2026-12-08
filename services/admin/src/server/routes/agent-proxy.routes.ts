@@ -12,6 +12,7 @@ import {
 } from "express";
 import * as TE from "fp-ts/lib/TaskEither.js";
 import { type AdminProxyContext } from "../context/index.js";
+import { agentApiUrl } from "../io/agent-url.js";
 
 export const registerAgentProxyRoutes = (
   router: Router,
@@ -436,7 +437,7 @@ export const registerAgentProxyRoutes = (
         );
 
         // Make streaming request to agent service
-        const agentUrl = `${env.AGENT_API_URL}/chat/message/stream`;
+        const agentUrl = `${agentApiUrl()}/chat/message/stream`;
 
         // Set up abort controller with 5-minute timeout for streaming responses.
         const abortController = new AbortController();

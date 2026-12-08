@@ -99,13 +99,6 @@
         "worker"
       ]
     },
-    "services/agent": {
-      "component": "agent",
-      "skip-github-release": true,
-      "include-scope": [
-        "agent"
-      ]
-    },
     "services/storybook": {
       "component": "@liexp/storybook",
       "skip-github-release": true,
@@ -144,7 +137,6 @@
         "api",
         "web",
         "worker",
-        "agent",
         "@liexp/storybook"
       ]
     }

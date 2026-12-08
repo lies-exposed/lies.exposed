@@ -12,7 +12,6 @@ cp -f ./services/web/.env.prod ./helm/config/env/web.env
 cp -f ./services/admin/.env.prod ./helm/config/env/admin.env
 cp -f ./services/admin/.env.server.prod ./helm/config/env/admin.server.env
 cp -f ./services/ai-bot/.env.prod ./helm/config/env/ai-bot.env
-cp -f ./services/agent/.env.prod ./helm/config/env/agent.env
 cp -f ./services/worker/.env.prod ./helm/config/env/worker.env
 
 

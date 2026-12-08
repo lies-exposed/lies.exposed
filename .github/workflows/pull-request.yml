@@ -43,16 +43,6 @@ jobs:
               - "services/admin/**"
               - "admin.Dockerfile"
               - "base.Dockerfile"
-            agent:
-              - ".github/workflows/**"
-              - ".github/actions/**"
-              - "packages/@liexp/core/src/**"
-              - "packages/@liexp/io/src/**"
-              - "packages/@liexp/shared/src/**"
-              - "packages/@liexp/backend/src/**"
-              - "services/agent/**"
-              - "agent.Dockerfile"
-              - "base.Dockerfile"
             ai-bot:
               - ".github/workflows/**"
               - ".github/actions/**"
@@ -132,7 +122,6 @@ jobs:
         id: set-matrix
         env:
           ADMIN: ${{ steps.filter.outputs.admin }}
-          AGENT: ${{ steps.filter.outputs.agent }}
           AI_BOT: ${{ steps.filter.outputs.ai-bot }}
           API: ${{ steps.filter.outputs.api }}
           PACKAGES: ${{ steps.filter.outputs.packages }}
@@ -143,7 +132,7 @@ jobs:
         run: |
           # When lock files / root package.json change, all services must be checked
           if [[ "$NEEDS_INSTALL" == "true" ]]; then
-            ADMIN=true AGENT=true AI_BOT=true API=true PACKAGES=true STORYBOOK=true WEB=true WORKER=true
+            ADMIN=true AI_BOT=true API=true PACKAGES=true STORYBOOK=true WEB=true WORKER=true
           fi
           # Required status checks (see repo ruleset) must ALWAYS report, even
           # when a service is unaffected: a matrix leg that never exists leaves
@@ -161,7 +150,6 @@ jobs:
             fi
           }
           add "$ADMIN" true '"service":"admin","lint_command":"pnpm admin lint:ci","build_command":"pnpm admin build","app_command":"pnpm admin build:app","app_dotenv":".env.prod","spec_command":"pnpm admin test"'
-          add "$AGENT" true '"service":"agent","lint_command":"pnpm agent lint:ci","build_command":"pnpm agent build","spec_command":"pnpm agent test"'
           add "$AI_BOT" false '"service":"ai-bot","lint_command":"pnpm ai-bot lint:ci","build_command":"pnpm ai-bot build","spec_command":"pnpm ai-bot test"'
           add "$API" true '"service":"api","lint_command":"pnpm api lint:ci","build_command":"pnpm api build","spec_command":"pnpm api test:spec","e2e_command":"pnpm api test:e2e","dotenv_path":"./.env.test"'
           add "$PACKAGES" true '"service":"packages","lint_command":"pnpm packages lint:ci","spec_command":"pnpm packages test"'

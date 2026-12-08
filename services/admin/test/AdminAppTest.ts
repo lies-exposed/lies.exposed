@@ -8,6 +8,7 @@ import type * as e from "express";
 import { http, HttpResponse } from "msw/http";
 import supertest from "supertest";
 import type TestAgent from "supertest/lib/agent.js";
+import { agentApiUrl } from "../src/server/io/agent-url.js";
 import { AdminProxyENV } from "../src/server/io/ENV.js";
 import { createApp } from "../src/server/createApp.js";
 import { Schema } from "effect";
@@ -26,9 +27,11 @@ export interface AdminAppTest {
 let adminAppTest: AdminAppTest | undefined = undefined;
 
 // MSW API Handlers for agent service mock
-const createAgentApiHandlers = (env: AdminProxyENV) => [
+const createAgentApiHandlers = () => {
+  const agentApiUrlValue = agentApiUrl();
+  return [
   // Agent chat message mock
-  http.post(`${env.AGENT_API_URL}/chat/message`, async ({ request }) => {
+  http.post(`${agentApiUrlValue}/chat/message`, async ({ request }) => {
     const body = await request.json();
     return HttpResponse.json({
       data: {
@@ -42,20 +45,21 @@ const createAgentApiHandlers = (env: AdminProxyENV) => [
   }),
 
   // Catch-all for other agent API calls
-  http.get(`${env.AGENT_API_URL.replace(/\/api\/v\d+$/, "")}/api/*`, () => {
+  http.get(`${agentApiUrlValue.replace(/\/api\/v\d+$/, "")}/api/*`, () => {
     return HttpResponse.json({
       data: null,
       message: "Mock agent endpoint",
     });
   }),
 
-  http.post(`${env.AGENT_API_URL.replace(/\/api\/v\d+$/, "")}/api/*`, () => {
+  http.post(`${agentApiUrlValue.replace(/\/api\/v\d+$/, "")}/api/*`, () => {
     return HttpResponse.json({
       data: null,
       message: "Mock agent endpoint",
     });
   }),
-];
+  ];
+};
 
 export const createAdminServerTest = async (
   isProduction = false,
@@ -63,6 +67,10 @@ export const createAdminServerTest = async (
   const logger = GetLogger("admin-test");
 
   logger.info.log("Creating admin server test (production: %s)", isProduction);
+
+  // The agent chat backend URL is resolved from the environment (see
+  // src/server/io/agent-url.ts), so pin it here for the test app.
+  process.env.AGENT_API_URL = "http://localhost.local:3000/api/v1";
 
   // Load and validate environment from process.env first
   const envResult = Schema.decodeUnknownEither(AdminProxyENV)({
@@ -74,7 +82,6 @@ export const createAdminServerTest = async (
     VITE_PUBLIC_URL: "http://admin.liexp.test",
     SERVER_HOST: "127.0.0.1",
     JWT_SECRET: "test-jwt-secret-for-admin-tests",
-    AGENT_API_URL: "http://localhost.local:3000/api/v1",
     SERVER_PORT: "0", // Use random port for tests
     SERVICE_CLIENT_ID: fc.sample(fc.uuid(), 1)[0],
     SERVICE_CLIENT_USER_ID: fc.sample(fc.uuid(), 1)[0],
@@ -94,7 +101,7 @@ export const createAdminServerTest = async (
   // Register agent-API mock handlers on the process-wide shared MSW server.
   // A single `setupServer()` instance is shared across the web + admin e2e
   // projects (they run in one fork) — see `@liexp/backend/.../msw/sharedServer`.
-  registerMswHandlers(...createAgentApiHandlers(validatedEnv));
+  registerMswHandlers(...createAgentApiHandlers());
   logger.info.log("MSW handlers registered for agent API mocking");
 
   // Ensure test files exist for production mode

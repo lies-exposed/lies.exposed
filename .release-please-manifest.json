@@ -11,7 +11,6 @@
   "services/api": "0.9.0",
   "services/web": "0.9.0",
   "services/worker": "0.9.0",
-  "services/agent": "0.9.0",
   "services/storybook": "0.9.0",
   "packages/@liexp/eslint-config": "0.9.0"
 }
