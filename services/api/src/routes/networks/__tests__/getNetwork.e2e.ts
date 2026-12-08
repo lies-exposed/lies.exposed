@@ -40,8 +40,6 @@ const events = fc
 
 const formatDate = (date: Date): string => date.toISOString().slice(0, 10);
 
-const fixtureIds = new Set(events.map((e) => e.id));
-
 const expectedIds = (dates: readonly string[]): readonly string[] =>
   events
     .filter((e) => dates.includes(formatDate(e.date)))
@@ -61,7 +59,6 @@ describe("GET /networks/:type", () => {
 
     return (response.body.data.events as { id: string }[])
       .map((e) => e.id)
-      .filter((id) => fixtureIds.has(id))
       .sort();
   };
 
