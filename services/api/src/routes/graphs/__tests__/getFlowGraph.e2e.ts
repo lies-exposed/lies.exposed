@@ -6,7 +6,7 @@ import { throwTE } from "@liexp/shared/lib/utils/fp.utils.js";
 import { ActorArb } from "@liexp/test/lib/arbitrary/Actor.arbitrary.js";
 import { UncategorizedArb } from "@liexp/test/lib/arbitrary/events/Uncategorized.arbitrary.js";
 import { fc } from "@liexp/test/lib/index.js";
-import { beforeAll, describe, expect, test, vi } from "vitest";
+import { beforeAll, describe, expect, test } from "vitest";
 import { GetAppTest, type AppTest } from "../../../../test/AppTest.js";
 import { getUserAuthorization } from "../../../../test/utils/jwt.utils.js";
 
@@ -59,7 +59,6 @@ describe("GET /graphs/flows/:type/:id", () => {
   };
 
   beforeAll(async () => {
-    vi.setConfig({ testTimeout: 30_000 });
     Test = await GetAppTest();
     authorizationToken = getUserAuthorization(Test.ctx);
 
@@ -76,7 +75,7 @@ describe("GET /graphs/flows/:type/:id", () => {
     expect(await getFlowGraph(actors[0].id, {})).toEqual(
       events.map((e) => e.id).sort(),
     );
-  });
+  }, 30_000);
 
   test("Excludes events outside the requested range", async () => {
     expect(
@@ -85,11 +84,11 @@ describe("GET /graphs/flows/:type/:id", () => {
         endDate: "2023-12-31",
       }),
     ).toEqual([events[2].id, events[3].id].sort());
-  });
+  }, 30_000);
 
   test("Applies only startDate when endDate is omitted", async () => {
     expect(
       await getFlowGraph(actors[2].id, { startDate: "2023-01-01" }),
     ).toEqual([events[3].id, events[4].id, events[5].id].sort());
-  });
+  }, 30_000);
 });

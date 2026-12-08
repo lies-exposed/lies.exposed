@@ -5,7 +5,7 @@ import { throwTE } from "@liexp/shared/lib/utils/fp.utils.js";
 import { ActorArb } from "@liexp/test/lib/arbitrary/Actor.arbitrary.js";
 import { UncategorizedArb } from "@liexp/test/lib/arbitrary/events/Uncategorized.arbitrary.js";
 import { fc } from "@liexp/test/lib/index.js";
-import { beforeAll, describe, expect, test, vi } from "vitest";
+import { beforeAll, describe, expect, test } from "vitest";
 import { GetAppTest, type AppTest } from "../../../../test/AppTest.js";
 import { getUserAuthorization } from "../../../../test/utils/jwt.utils.js";
 
@@ -63,7 +63,6 @@ describe("GET /networks/:type", () => {
   };
 
   beforeAll(async () => {
-    vi.setConfig({ testTimeout: 30_000 });
     Test = await GetAppTest();
     authorizationToken = getUserAuthorization(Test.ctx);
 
@@ -78,7 +77,7 @@ describe("GET /networks/:type", () => {
 
   test("Returns every event when no date range is given", async () => {
     expect(await getNetwork({})).toEqual(expectedIds(EVENT_DATES));
-  });
+  }, 30_000);
 
   test("Excludes events outside the requested range", async () => {
     expect(
@@ -87,17 +86,17 @@ describe("GET /networks/:type", () => {
         endDate: "2023-12-31",
       }),
     ).toEqual(expectedIds(["2022-05-20", "2023-07-04"]));
-  });
+  }, 30_000);
 
   test("Applies only startDate when endDate is omitted", async () => {
     expect(await getNetwork({ startDate: "2023-01-01" })).toEqual(
       expectedIds(["2023-07-04", "2024-09-12", "2025-11-30"]),
     );
-  });
+  }, 30_000);
 
   test("Applies only endDate when startDate is omitted", async () => {
     expect(await getNetwork({ endDate: "2022-12-31" })).toEqual(
       expectedIds(["2020-01-15", "2021-03-10", "2022-05-20"]),
     );
-  });
+  }, 30_000);
 });
