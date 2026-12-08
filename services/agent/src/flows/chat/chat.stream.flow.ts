@@ -125,7 +125,13 @@ export const sendChatMessageStream = (
       let loopTracker = initialToolLoopTracker();
       const streamConfig = {
         version: "v2" as const,
-        configurable: { thread_id: conversationId },
+        // agent_type/message_id ride along in `configurable` so local tools
+        // (e.g. report_tool_failure) can attribute what they do to this turn.
+        configurable: {
+          thread_id: conversationId,
+          agent_type: payload.agent_type,
+          message_id: messageId,
+        },
         recursionLimit,
       };
 
