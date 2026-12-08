@@ -58,7 +58,10 @@ describe(rebuildEntityEdges.name, () => {
 
     expect(mockDb.delete).toHaveBeenCalledWith(
       EntityEdgeEntity,
-      expect.objectContaining({ kind: expect.anything() }),
+      expect.objectContaining({
+        sourceKind: "event",
+        sourceRecordId: id,
+      }),
     );
     expect(mockDb.save).toHaveBeenCalledWith(
       EntityEdgeEntity,
@@ -72,7 +75,7 @@ describe(rebuildEntityEdges.name, () => {
   it("inserts nothing when the source has no relations", async () => {
     const id = uuid();
     mockTERight<DBError, EventV2Entity>(mockDb.findOneOrFail, () =>
-      event(id, { actors: [] }),
+      event(id, { actors: [], groups: [], groupsMembers: [] }),
     );
     mockTERight<DBError, DeleteResult>(
       mockDb.delete,
@@ -80,8 +83,15 @@ describe(rebuildEntityEdges.name, () => {
     );
     mockTERight<DBError, EntityEdgeEntity[]>(mockDb.save, () => []);
 
-    await pipe(rebuildEntityEdges({ kind: "event", id: uuid() })(ctx), throwTE);
+    await pipe(rebuildEntityEdges({ kind: "event", id })(ctx), throwTE);
 
+    expect(mockDb.delete).toHaveBeenCalledWith(
+      EntityEdgeEntity,
+      expect.objectContaining({
+        sourceKind: "event",
+        sourceRecordId: id,
+      }),
+    );
     expect(mockDb.save).toHaveBeenCalledWith(EntityEdgeEntity, []);
   });
 });

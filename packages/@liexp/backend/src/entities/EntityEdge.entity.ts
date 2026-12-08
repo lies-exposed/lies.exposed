@@ -28,11 +28,28 @@ export const EDGE_ENDPOINT_TYPES = [
 
 export type EntityEdgeEndpointType = (typeof EDGE_ENDPOINT_TYPES)[number];
 
+export const EDGE_SOURCE_KINDS = [
+  "event",
+  "group_member",
+  "actor_relation",
+] as const;
+
+export type EntityEdgeSourceKind = (typeof EDGE_SOURCE_KINDS)[number];
+
 @Entity(ENTITY_EDGE_ENTITY_NAME)
 @Index("IDX_entity_edge_sourceId_validFrom", ["sourceId", "validFrom"])
 @Index("IDX_entity_edge_targetId_validFrom", ["targetId", "validFrom"])
 @Index("IDX_entity_edge_kind", ["kind"])
+@Index("IDX_entity_edge_sourceOrigin", ["sourceKind", "sourceRecordId"])
 export class EntityEdgeEntity extends DeletableEntity {
+  /** The kind of source record this edge was derived from. */
+  @Column({ type: "varchar", nullable: false })
+  sourceKind: EntityEdgeSourceKind;
+
+  /** The id of the source record this edge was derived from. */
+  @Column({ type: "varchar", nullable: false })
+  sourceRecordId: UUID;
+
   @Column({ type: "varchar", nullable: false })
   sourceId: UUID;
 
@@ -57,6 +74,10 @@ export class EntityEdgeEntity extends DeletableEntity {
   @Column({ type: "varchar", nullable: true })
   eventId: UUID | null;
 
+  /**
+   * Reserved for future use (edge strength / confidence scoring). The mapper
+   * currently writes a constant weight of 1 for every derived edge.
+   */
   @Column({ type: "float", nullable: false, default: 1 })
   weight: number;
 

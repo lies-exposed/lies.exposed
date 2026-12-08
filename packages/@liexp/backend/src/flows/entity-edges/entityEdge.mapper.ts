@@ -4,13 +4,26 @@ import { EVENT_TYPES } from "@liexp/io/lib/http/Events/EventType.js";
 import type * as Events from "@liexp/io/lib/http/Events/index.js";
 import { type ActorRelationEntity } from "../../entities/ActorRelation.entity.js";
 import {
+  EDGE_SOURCE_KINDS,
   type EntityEdgeEndpointType,
   type EntityEdgeKind,
 } from "../../entities/EntityEdge.entity.js";
 import { type EventV2Entity } from "../../entities/Event.v2.entity.js";
 import { type GroupMemberEntity } from "../../entities/GroupMember.entity.js";
 
+export type EntityEdgeSourceKind = typeof EDGE_SOURCE_KINDS[number];
+
+/** An edge before the originating source record is stamped onto it. */
+export type EntityEdgeDraftFields = Omit<
+  EntityEdgeDraft,
+  "sourceKind" | "sourceRecordId"
+>;
+
 export interface EntityEdgeDraft {
+  /** The kind of source record the edge was derived from. */
+  sourceKind: EntityEdgeSourceKind;
+  /** The id of the source record the edge was derived from. */
+  sourceRecordId: UUID;
   sourceId: UUID;
   sourceType: EntityEdgeEndpointType;
   targetId: UUID;
@@ -19,11 +32,10 @@ export interface EntityEdgeDraft {
   validFrom: Date;
   validTo: Date | null;
   eventId: UUID | null;
+  /** Reserved for future use; the mapper currently writes a constant 1. */
   weight: number;
   isDraft: boolean;
 }
-
-export type EntityEdgeSourceKind = "event" | "group_member" | "actor_relation";
 
 export interface EntityEdgeSource {
   kind: EntityEdgeSourceKind;
@@ -97,7 +109,7 @@ const edge = (
   validTo: Date | null,
   eventId: UUID | null,
   isDraft: boolean,
-): EntityEdgeDraft => ({
+): EntityEdgeDraftFields => ({
   sourceId: source.id,
   sourceType: source.type,
   targetId: target.id,
@@ -110,6 +122,16 @@ const edge = (
   isDraft,
 });
 
+const withOrigin = (
+  source: EntityEdgeSource,
+  drafts: EntityEdgeDraftFields[],
+): EntityEdgeDraft[] =>
+  drafts.map((draft) => ({
+    ...draft,
+    sourceKind: source.kind,
+    sourceRecordId: source.id as UUID,
+  }));
+
 const pairwise = (
   endpoints: EntityEdgeEndpoint[],
   kind: EntityEdgeKind,
@@ -117,8 +139,8 @@ const pairwise = (
   validTo: Date | null,
   eventId: UUID | null,
   isDraft: boolean,
-): EntityEdgeDraft[] => {
-  const edges: EntityEdgeDraft[] = [];
+): EntityEdgeDraftFields[] => {
+  const edges: EntityEdgeDraftFields[] = [];
 
   for (let i = 0; i < endpoints.length; i++) {
     for (let j = i + 1; j < endpoints.length; j++) {
@@ -284,7 +306,7 @@ export const mapEventEdges = (event: EventV2Entity): EntityEdgeDraft[] => {
     return [];
   }
 
-  let edges: EntityEdgeDraft[];
+  let edges: EntityEdgeDraftFields[];
 
   switch (event.type) {
     case EVENT_TYPES.TRANSACTION: {
@@ -414,13 +436,16 @@ export const mapEventEdges = (event: EventV2Entity): EntityEdgeDraft[] => {
     }
   }
 
-  return [...edges, ...keywordEdgesFor(event, endpoints)];
+  return withOrigin({ kind: "event", id: event.id }, [
+    ...edges,
+    ...keywordEdgesFor(event, endpoints),
+  ]);
 };
 
 const keywordEdgesFor = (
   event: EventV2Entity,
   endpoints: EntityEdgeEndpoint[],
-): EntityEdgeDraft[] => {
+): EntityEdgeDraftFields[] => {
   const keywords = ids(event.keywords);
   const { validFrom, validTo } = eventInterval(event);
 
@@ -457,7 +482,7 @@ export const mapGroupMemberEdges = (
   const validFrom =
     member.startDate ?? fallbackDate ?? member.createdAt ?? new Date(0);
 
-  return [
+  return withOrigin({ kind: "group_member", id: member.id }, [
     edge(
       endpoint(actorId, "actor"),
       endpoint(groupId, "group"),
@@ -467,7 +492,7 @@ export const mapGroupMemberEdges = (
       null,
       false,
     ),
-  ];
+  ]);
 };
 
 export const mapActorRelationEdges = (
@@ -481,7 +506,7 @@ export const mapActorRelationEdges = (
     return [];
   }
 
-  return [
+  return withOrigin({ kind: "actor_relation", id: relation.id }, [
     edge(
       endpoint(actorId, "actor"),
       endpoint(relatedActorId, "actor"),
@@ -491,9 +516,15 @@ export const mapActorRelationEdges = (
       null,
       false,
     ),
-  ];
+  ]);
 };
 
+/**
+ * Every {@link ActorRelationType} intentionally collapses to the single
+ * `family` edge kind: the temporal edge model only distinguishes that the two
+ * endpoints are family-related, while the finer-grained relation type
+ * (PARENT_CHILD / SPOUSE / PARTNER) stays on the source `ActorRelationEntity`.
+ */
 const familyKind = (_type: ActorRelationType): EntityEdgeKind => "family";
 
 export const mapEntityEdgeSource = (

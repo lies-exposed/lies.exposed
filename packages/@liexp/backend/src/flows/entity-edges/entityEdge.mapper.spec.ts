@@ -142,6 +142,69 @@ describe(mapEventEdges.name, () => {
     });
   });
 
+  it("maps Patent owners to undirected co_occurrence edges", () => {
+    const patent = uuid();
+    const ownerA = uuid();
+    const ownerB = uuid();
+    const ownerGroup = uuid();
+
+    const edges = mapEventEdges(
+      event(
+        "Patent",
+        {
+          title: "An invention",
+          owners: {
+            actors: [{ type: "Actor", id: ownerA }, { type: "Actor", id: ownerB }],
+            groups: [{ type: "Group", id: ownerGroup }],
+          },
+        },
+        { id: patent },
+      ),
+    );
+
+    expect(edges.map((e) => `${e.sourceId}->${e.targetId}:${e.kind}`)).toEqual([
+      `${ownerA}->${ownerB}:co_occurrence`,
+      `${ownerA}->${ownerGroup}:co_occurrence`,
+      `${ownerB}->${ownerGroup}:co_occurrence`,
+    ]);
+    expect(
+      edges.every(
+        (e) =>
+          e.sourceKind === "event" &&
+          e.sourceRecordId === patent &&
+          e.validFrom.toISOString() === new Date("2024-05-01").toISOString() &&
+          e.validTo?.toISOString() === new Date("2024-05-01").toISOString(),
+      ),
+    ).toBe(true);
+  });
+
+  it("maps Documentary authors and subjects to co_occurrence edges", () => {
+    const author = uuid();
+    const subject = uuid();
+    const authorGroup = uuid();
+    const subjectGroup = uuid();
+
+    const edges = mapEventEdges(
+      event("Documentary", {
+        title: "A documentary",
+        authors: {
+          actors: [{ type: "Actor", id: author }],
+          groups: [{ type: "Group", id: authorGroup }],
+        },
+        subjects: {
+          actors: [{ type: "Actor", id: subject }],
+          groups: [{ type: "Group", id: subjectGroup }],
+        },
+      }),
+    );
+
+    expect(edges).toHaveLength(6);
+    expect(edges.every((e) => e.kind === "co_occurrence")).toBe(true);
+    expect(
+      edges.every((e) => e.sourceKind === "event" && e.eventId !== undefined),
+    ).toBe(true);
+  });
+
   it("gives an uncategorized event an interval from payload.endDate", () => {
     const actor = uuid();
     const group = uuid();

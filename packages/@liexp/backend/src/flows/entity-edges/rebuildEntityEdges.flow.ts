@@ -2,36 +2,18 @@ import { pipe } from "@liexp/core/lib/fp/index.js";
 import { type UUID } from "@liexp/io/lib/http/Common/index.js";
 import { type ReaderTaskEither } from "fp-ts/lib/ReaderTaskEither.js";
 import * as TE from "fp-ts/lib/TaskEither.js";
-import { Equal, type FindOperator, In, type FindOptionsWhere } from "typeorm";
+import { Equal, type FindOptionsWhere } from "typeorm";
 import { type DatabaseContext } from "../../context/db.context.js";
 import { type LoggerContext } from "../../context/logger.context.js";
 import { ActorRelationEntity } from "../../entities/ActorRelation.entity.js";
-import {
-  EntityEdgeEntity,
-  type EntityEdgeKind,
-} from "../../entities/EntityEdge.entity.js";
+import { EntityEdgeEntity } from "../../entities/EntityEdge.entity.js";
 import { EventV2Entity } from "../../entities/Event.v2.entity.js";
 import { GroupMemberEntity } from "../../entities/GroupMember.entity.js";
 import { ServerError } from "../../errors/ServerError.js";
 import {
   mapEntityEdgeSource,
-  type EntityEdgeDraft,
   type EntityEdgeSource,
-  type EntityEdgeSourceKind,
 } from "./entityEdge.mapper.js";
-
-const SOURCE_KINDS: Record<EntityEdgeSourceKind, EntityEdgeKind[]> = {
-  event: [
-    "co_occurrence",
-    "transaction",
-    "authorship",
-    "quote",
-    "death",
-    "keyword",
-  ],
-  group_member: ["membership"],
-  actor_relation: ["family"],
-};
 
 const loadSource =
   (source: EntityEdgeSource) =>
@@ -68,33 +50,17 @@ const loadSource =
     }
   };
 
-const onlyIn = <T>(values: T[]): FindOperator<T> | undefined =>
-  values.length > 0 ? In(values) : undefined;
-
+/**
+ * Scopes the delete to the edges derived from a single source record, so a
+ * source that maps to zero drafts still only removes its own edges instead of
+ * every edge of that source kind.
+ */
 const deleteCriteria = (
   source: EntityEdgeSource,
-  drafts: EntityEdgeDraft[],
-): FindOptionsWhere<EntityEdgeEntity> => {
-  const kinds = [...new Set(drafts.map((d) => d.kind))];
-  const sourceIds = [...new Set(drafts.map((d) => d.sourceId))];
-  const targetIds = [...new Set(drafts.map((d) => d.targetId))];
-
-  const criteria: FindOptionsWhere<EntityEdgeEntity> = {
-    kind: In(kinds.length > 0 ? kinds : SOURCE_KINDS[source.kind]),
-  };
-
-  const sourceId = onlyIn(sourceIds);
-  if (sourceId) {
-    criteria.sourceId = sourceId;
-  }
-
-  const targetId = onlyIn(targetIds);
-  if (targetId) {
-    criteria.targetId = targetId;
-  }
-
-  return criteria;
-};
+): FindOptionsWhere<EntityEdgeEntity> => ({
+  sourceKind: source.kind,
+  sourceRecordId: source.id as UUID,
+});
 
 export const rebuildEntityEdges = <C extends DatabaseContext & LoggerContext>(
   source: EntityEdgeSource,
@@ -113,7 +79,7 @@ export const rebuildEntityEdges = <C extends DatabaseContext & LoggerContext>(
         );
 
         return pipe(
-          ctx.db.delete(EntityEdgeEntity, deleteCriteria(source, drafts)),
+          ctx.db.delete(EntityEdgeEntity, deleteCriteria(source)),
           TE.mapLeft(ServerError.fromUnknown),
           TE.chain(() =>
             pipe(
