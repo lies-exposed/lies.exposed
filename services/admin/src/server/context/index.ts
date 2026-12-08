@@ -7,10 +7,6 @@ import { GetLogger } from "@liexp/core/lib/logger/index.js";
 import * as TE from "fp-ts/lib/TaskEither.js";
 import { type TaskEither } from "fp-ts/lib/TaskEither.js";
 import { type AdminProxyENV } from "../io/ENV.js";
-import {
-  createZeroClawAdapter,
-  type ZeroClawAdapter,
-} from "../zeroclaw/adapter.js";
 
 type TEControllerError<A> = TaskEither<ServerError, A>;
 
@@ -19,8 +15,6 @@ export interface AdminProxyContext {
   jwt: ReturnType<typeof GetJWTProvider>;
   m2m: ReturnType<typeof makeM2MTokenProvider>;
   agent: ReturnType<typeof makeAgentClient>;
-  /** ZeroClaw adapter — present when ZEROCLAW_ENABLED is true */
-  zeroclaw: ZeroClawAdapter | null;
   env: AdminProxyENV;
 }
 
@@ -32,7 +26,6 @@ export interface AdminProxyContext {
  * - JWT provider with shared secret
  * - M2M token provider for ServiceClient auth
  * - Agent HTTP client with M2M auth
- * - ZeroClaw adapter (WS7) — optional, disabled when ZEROCLAW_ENABLED is false
  */
 export const makeAdminProxyContext = (
   env: AdminProxyENV,
@@ -86,24 +79,11 @@ export const makeAdminProxyContext = (
         TE.right,
       ),
     ),
-    TE.bind("zeroclaw", () =>
-      pipe(
-        createZeroClawAdapter(env),
-        TE.map((adapter) => adapter),
-        TE.orElse((error) => {
-          if (env.ZEROCLAW_ENABLED) {
-            logger.error.log("%s; using the agent service", error.message);
-          }
-          return TE.right(null as ZeroClawAdapter | null);
-        }),
-      ),
-    ),
-    TE.map(({ jwt, m2m, agent, zeroclaw }) => ({
+    TE.map(({ jwt, m2m, agent }) => ({
       logger,
       jwt,
       m2m,
       agent,
-      zeroclaw: zeroclaw as ZeroClawAdapter | null,
       env,
     })),
   );
