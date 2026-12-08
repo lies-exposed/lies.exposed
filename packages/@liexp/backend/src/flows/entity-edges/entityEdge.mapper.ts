@@ -4,14 +4,14 @@ import { EVENT_TYPES } from "@liexp/io/lib/http/Events/EventType.js";
 import type * as Events from "@liexp/io/lib/http/Events/index.js";
 import { type ActorRelationEntity } from "../../entities/ActorRelation.entity.js";
 import {
-  EDGE_SOURCE_KINDS,
+  type EDGE_SOURCE_KINDS,
   type EntityEdgeEndpointType,
   type EntityEdgeKind,
 } from "../../entities/EntityEdge.entity.js";
 import { type EventV2Entity } from "../../entities/Event.v2.entity.js";
 import { type GroupMemberEntity } from "../../entities/GroupMember.entity.js";
 
-export type EntityEdgeSourceKind = typeof EDGE_SOURCE_KINDS[number];
+export type EntityEdgeSourceKind = (typeof EDGE_SOURCE_KINDS)[number];
 
 /** An edge before the originating source record is stamped onto it. */
 export type EntityEdgeDraftFields = Omit<

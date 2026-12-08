@@ -154,7 +154,10 @@ describe(mapEventEdges.name, () => {
         {
           title: "An invention",
           owners: {
-            actors: [{ type: "Actor", id: ownerA }, { type: "Actor", id: ownerB }],
+            actors: [
+              { type: "Actor", id: ownerA },
+              { type: "Actor", id: ownerB },
+            ],
             groups: [{ type: "Group", id: ownerGroup }],
           },
         },
