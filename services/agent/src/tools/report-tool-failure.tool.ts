@@ -10,7 +10,7 @@ import { tool } from "langchain";
 // Hub client — minimal injectable facade over the MCPHub group connection.
 // ---------------------------------------------------------------------------
 
-export interface HubToolInfo {
+interface HubToolInfo {
   name: string;
 }
 
