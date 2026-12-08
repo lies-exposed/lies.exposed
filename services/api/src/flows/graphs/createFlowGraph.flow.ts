@@ -28,6 +28,7 @@ import { cleanItemsFromSlateFields } from "../../utils/clean.utils.js";
 import { fetchEventsByRelation } from "../events/fetchByRelations.flow.js";
 import { fetchEventsRelations } from "../events/fetchEventsRelations.flow.js";
 import { type Flow, type TEReader } from "../flow.types.js";
+import { graphCacheKey } from "./graphCacheKey.js";
 import { type ServerContext } from "#context/context.type.js";
 
 interface NetworkLinkInput {
@@ -217,20 +218,24 @@ export const getFlowGraph =
     };
   };
 
-export const getFilePath: Flow<[FlowGraphType, UUID], string> =
-  (type, id) => (ctx) => {
-    return path.resolve(
-      ctx.config.dirs.cwd,
-      `temp/graphs/flows/${type}/${id}.json`,
-    );
-  };
+export const getFilePath: Flow<
+  [FlowGraphType, UUID, GetNetworkQuery, boolean],
+  string
+> = (type, id, query, isAdmin) => (ctx) => {
+  const networkId = graphCacheKey({ type, ids: [id], query, isAdmin });
+  return path.resolve(
+    ctx.config.dirs.cwd,
+    `temp/graphs/flows/${type}/${networkId}.json`,
+  );
+};
 
 export const createFlowGraph = (
   type: FlowGraphType,
   id: UUID,
-  { relations, emptyRelations, ...query }: GetNetworkQuery,
+  networkQuery: GetNetworkQuery,
   isAdmin: boolean,
 ): TEReader<FlowGraphOutput> => {
+  const { relations, emptyRelations, ...query } = networkQuery;
   const createFlowGraphTask = pipe(
     fp.RTE.ask<ServerContext>(),
     fp.RTE.chainTaskEitherK(
@@ -255,7 +260,7 @@ export const createFlowGraph = (
 
   return pipe(
     fp.RTE.ask<ServerContext>(),
-    fp.RTE.map(getFilePath(type, id)),
+    fp.RTE.map(getFilePath(type, id, networkQuery, isAdmin)),
     fp.RTE.chain((fileName) =>
       getOlderThanOr(fileName, 6)(createFlowGraphTask),
     ),

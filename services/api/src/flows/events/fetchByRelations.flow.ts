@@ -15,11 +15,27 @@ import * as TE from "fp-ts/lib/TaskEither.js";
 import { type TEReader } from "#flows/flow.types.js";
 import { toControllerError } from "#io/ControllerError.js";
 
+/** Accepts a plain date string or an effect Option of one. */
+const dateOption = (
+  d: O.Option<string> | string | null | undefined,
+): O.Option<Date> => {
+  if (d == null) {
+    return O.none();
+  }
+
+  if (typeof d === "string") {
+    return O.some(new Date(d));
+  }
+
+  const option = d;
+  return O.isNone(option) ? O.none() : O.some(new Date(option.value));
+};
+
 export const fetchEventsByRelation =
   (
     type: NetworkType,
     ids: UUID[],
-    { actors, groups, keywords }: GetNetworkQuery,
+    { actors, groups, keywords, startDate, endDate }: GetNetworkQuery,
   ): TEReader<readonly EventV2Entity[]> =>
   (ctx) => {
     const nonEmptyIds = pipe(ids, fp.NEA.fromArray);
@@ -30,6 +46,8 @@ export const fetchEventsByRelation =
       TE.chain((ids) =>
         infiniteSearchEventQuery({
           order: { date: "ASC" },
+          startDate: dateOption(startDate),
+          endDate: dateOption(endDate),
           ids: type === EVENTS.literals[0] ? O.some(ids) : O.none(),
           actors:
             type === ACTORS.literals[0]
