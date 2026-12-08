@@ -46,7 +46,15 @@ interface ProviderSelectorProps {
   compact?: boolean;
   /** Last used provider info */
   usedProvider?: { provider: string; model: string } | null;
+  /**
+   * How often (ms) to re-fetch the provider list in the background, so
+   * models aliased/removed by the gateway show up without a page reload.
+   * `0` disables polling. The list is also re-fetched when the model menu opens.
+   */
+  refreshIntervalMs?: number;
 }
+
+const DEFAULT_REFRESH_INTERVAL_MS = 5 * 60 * 1000;
 
 const PROVIDER_ICONS: Record<AIProvider, string> = {
   openai: "O",
@@ -151,6 +159,7 @@ export const ProviderSelector: React.FC<ProviderSelectorProps> = ({
   providersUrl = "/api/proxy/agent/providers",
   getAuthToken,
   usedProvider,
+  refreshIntervalMs = DEFAULT_REFRESH_INTERVAL_MS,
 }) => {
   const [providers, setProviders] = useState<ProviderInfo[]>([]);
   const [isLoading, setIsLoading] = useState(false);
@@ -164,14 +173,23 @@ export const ProviderSelector: React.FC<ProviderSelectorProps> = ({
   onModelChangeRef.current = onModelChange;
   const selectedProviderRef = React.useRef(selectedProvider);
   selectedProviderRef.current = selectedProvider;
+  const selectedModelRef = React.useRef(selectedModel);
+  selectedModelRef.current = selectedModel;
+  // Bumped on unmount / URL change so in-flight responses are ignored
+  const generationRef = React.useRef(0);
 
-  // Fetch available providers on mount (runs once)
-  useEffect(() => {
-    let cancelled = false;
-
-    const fetchProviders = async () => {
-      setIsLoading(true);
-      setError(null);
+  /**
+   * Fetch the provider list. The initial load shows a spinner and surfaces
+   * errors; background refreshes keep the current list on failure.
+   */
+  const loadProviders = React.useCallback(
+    async (background: boolean) => {
+      const generation = generationRef.current;
+      const stale = () => generation !== generationRef.current;
+      if (!background) {
+        setIsLoading(true);
+        setError(null);
+      }
       try {
         const headers: HeadersInit = {};
         const authToken = getAuthToken?.();
@@ -179,44 +197,65 @@ export const ProviderSelector: React.FC<ProviderSelectorProps> = ({
           headers.Authorization = authToken;
         }
         const response = await fetch(providersUrl, { headers });
-        if (cancelled) return;
+        if (stale()) return;
         if (!response.ok) {
           throw new Error(`Failed to fetch providers: ${response.status}`);
         }
         const rawData = await response.json();
-        if (cancelled) return;
+        if (stale()) return;
 
         // Handle both response formats:
         // 1. Direct format: { providers: [...] }
         // 2. Wrapped format: { body: { data: { providers: [...] } } }
         // 3. Data wrapper format: { data: { providers: [...] } }
         const data = rawData.body?.data ?? rawData.data ?? rawData;
-        setProviders(data.providers ?? []);
+        const list: ProviderInfo[] = data.providers ?? [];
+        setProviders(list);
+        if (background) setError(null);
 
         // Auto-select first available provider if none selected
-        if (!selectedProviderRef.current && data.providers?.length > 0) {
-          const firstProvider = getProviderType(data.providers[0].name);
+        if (!selectedProviderRef.current && list.length > 0) {
+          const firstProvider = getProviderType(list[0].name);
           onProviderChangeRef.current(firstProvider);
-          onModelChangeRef.current(data.providers[0].defaultModel);
+          onModelChangeRef.current(list[0].defaultModel);
+          return;
+        }
+
+        // The selected model may have been dropped upstream (e.g. a gateway
+        // alias removed): fall back to the provider's default.
+        const current = list.find(
+          (p) => getProviderType(p.name) === selectedProviderRef.current,
+        );
+        const model = selectedModelRef.current;
+        if (current && model && !current.models.includes(model)) {
+          onModelChangeRef.current(current.defaultModel);
         }
       } catch (err) {
-        if (cancelled) return;
+        if (stale() || background) return;
         setError(
           err instanceof Error ? err.message : "Failed to load providers",
         );
       } finally {
-        if (!cancelled) {
+        if (!stale() && !background) {
           setIsLoading(false);
         }
       }
-    };
+    },
+    [providersUrl, getAuthToken],
+  );
 
-    void fetchProviders();
-
+  // Initial load, then periodic background refresh
+  useEffect(() => {
+    void loadProviders(false);
+    const timer =
+      refreshIntervalMs > 0
+        ? setInterval(() => void loadProviders(true), refreshIntervalMs)
+        : undefined;
     return () => {
-      cancelled = true;
+      generationRef.current += 1;
+      if (timer) clearInterval(timer);
     };
-  }, [providersUrl, getAuthToken]);
+  }, [loadProviders, refreshIntervalMs]);
 
   const currentProvider = providers.find(
     (p) => getProviderType(p.name) === selectedProvider,
@@ -276,6 +315,7 @@ export const ProviderSelector: React.FC<ProviderSelectorProps> = ({
 
   const handleModelChipClick = (event: React.MouseEvent<HTMLElement>) => {
     setModelAnchor(event.currentTarget);
+    void loadProviders(true);
   };
 
   const handleModelSelect = (model: string) => {

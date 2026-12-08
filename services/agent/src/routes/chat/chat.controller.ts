@@ -238,8 +238,20 @@ async function fetchOpenAIModels(
     headers: { Authorization: `Bearer ${apiKey}` },
   });
   if (!response.ok) throw new Error(`HTTP ${response.status}`);
-  const data = (await response.json()) as { data: { id: string }[] };
-  return data.data.map((m) => m.id).sort();
+  const data = (await response.json()) as {
+    data: { id: string; alias_of?: string; chat?: boolean }[];
+  };
+  // localai-gateway lists its role aliases (config/models.yaml `aliases`) in
+  // /v1/models tagged with `alias_of` and a `chat` flag. When present, offer
+  // only the chat aliases: concrete model names get repointed by the gateway
+  // and must not be picked directly. Plain OpenAI endpoints carry no aliases,
+  // so they keep their full list.
+  const chatAliases = data.data
+    .filter((m) => typeof m.alias_of === "string" && m.chat !== false)
+    .map((m) => m.id);
+  return (chatAliases.length > 0 ? chatAliases : data.data.map((m) => m.id))
+    .slice()
+    .sort();
 }
 
 async function fetchAnthropicModels(apiKey: string): Promise<string[]> {
@@ -305,7 +317,12 @@ export const MakeListProvidersRoute: Route = (r, ctx) => {
               description: meta.description,
               available: hasApiKey,
               models,
-              defaultModel: meta.defaultModel,
+              // The gateway can drop an alias: never default to a model the
+              // picker no longer offers.
+              defaultModel:
+                models.includes(meta.defaultModel) || models.length === 0
+                  ? meta.defaultModel
+                  : models[0],
             };
           }),
         );

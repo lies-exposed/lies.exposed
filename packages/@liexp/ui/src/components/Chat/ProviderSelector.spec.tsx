@@ -382,6 +382,72 @@ describe("ProviderSelector", () => {
     });
   });
 
+  describe("Model list refresh", () => {
+    it("re-fetches providers on the refresh interval", async () => {
+      vi.useFakeTimers({ shouldAdvanceTime: true });
+      try {
+        render(
+          <Wrapper>
+            <ProviderSelector
+              selectedProvider="openai"
+              selectedModel="gpt-4"
+              onProviderChange={onProviderChange}
+              onModelChange={onModelChange}
+              refreshIntervalMs={1000}
+            />
+          </Wrapper>,
+        );
+        await waitFor(() => {
+          expect(global.fetch).toHaveBeenCalledTimes(1);
+        });
+        await vi.advanceTimersByTimeAsync(1000);
+        await waitFor(() => {
+          expect(global.fetch).toHaveBeenCalledTimes(2);
+        });
+      } finally {
+        vi.useRealTimers();
+      }
+    });
+
+    it("re-fetches providers when the model menu opens", async () => {
+      const user = userEvent.setup();
+      render(
+        <Wrapper>
+          <ProviderSelector
+            selectedProvider="openai"
+            selectedModel="gpt-4"
+            onProviderChange={onProviderChange}
+            onModelChange={onModelChange}
+            refreshIntervalMs={0}
+          />
+        </Wrapper>,
+      );
+      const chip = await screen.findByTitle("Change model");
+      expect(global.fetch).toHaveBeenCalledTimes(1);
+      await user.click(chip);
+      await waitFor(() => {
+        expect(global.fetch).toHaveBeenCalledTimes(2);
+      });
+    });
+
+    it("falls back to the default model when the selected one is gone", async () => {
+      render(
+        <Wrapper>
+          <ProviderSelector
+            selectedProvider="openai"
+            selectedModel="removed-alias"
+            onProviderChange={onProviderChange}
+            onModelChange={onModelChange}
+            refreshIntervalMs={0}
+          />
+        </Wrapper>,
+      );
+      await waitFor(() => {
+        expect(onModelChange).toHaveBeenCalledWith("gpt-4");
+      });
+    });
+  });
+
   describe("Used provider display", () => {
     it("should show used provider info when provided", async () => {
       render(
