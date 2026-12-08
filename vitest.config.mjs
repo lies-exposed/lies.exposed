@@ -13,6 +13,9 @@ export default defineConfig({
       "./services/ai-bot/vitest.config.ts",
       "./services/api/vitest.config.e2e.ts",
       "./services/api/vitest.config.spec.ts",
+      "./services/agent/vitest.config.e2e.ts",
+      "./services/agent/vitest.config.spec.ts",
+      "./services/worker/vitest.config.e2e.ts",
     ],
     coverage: {
       exclude: [

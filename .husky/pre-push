@@ -1,8 +1,7 @@
 #!/bin/sh
 
-# Docker is optional (agent VMs may not have it): only start the db when nothing
-# is listening on the test DB port, and skip silently-with-a-warning otherwise.
-bash ./scripts/ensure-test-db.sh
+# No docker needed: DB-backed tests (api, worker) run on in-process PGlite and
+# the agent tests use a fake DB.
 
 # Build first: knip and lint load vitest/vite configs and imports from
 # @liexp/*/lib, which don't exist yet in a fresh checkout or worktree.
