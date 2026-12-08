@@ -27,5 +27,4 @@ describe("AIBotConfig", () => {
   it("decodes the config shipped by the Helm ConfigMap", () => {
     expect(() => decode(readHelmConfig())).not.toThrow();
   });
-
 });
