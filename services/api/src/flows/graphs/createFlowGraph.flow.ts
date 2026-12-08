@@ -45,6 +45,12 @@ const ordByDate = pipe(
   fp.Ord.contramap((n: Events.Event) => differenceInDays(n.date, new Date())),
 );
 
+/** Strict chronological ordering (oldest first), at millisecond resolution. */
+const ordByDateAsc = pipe(
+  fp.N.Ord,
+  fp.Ord.contramap((n: Events.Event) => new Date(n.date).getTime()),
+);
+
 const updateMap =
   (m: Map<string, NetworkLinkInput[]>, sourceType: NetworkLink["sourceType"]) =>
   (
@@ -96,7 +102,7 @@ const updateMap =
     );
   };
 
-const getFlowGraph =
+export const getFlowGraph =
   ({
     events,
     actors,
@@ -141,6 +147,7 @@ const getFlowGraph =
 
     const graph = pipe(
       events,
+      fp.A.sortBy([ordByDateAsc]),
       fp.A.reduce(initialResult, (acc, n) => {
         const {
           actors: eventActors,
@@ -233,7 +240,7 @@ export const createFlowGraph = (
         emptyRelations,
       }),
     ),
-    fp.RTE.chainEitherK(({ results }) => pipe(results, EventV2IO.decodeMany)),
+    fp.RTE.chainEitherK((results) => pipe(results, EventV2IO.decodeMany)),
     fp.RTE.chain((events) =>
       pipe(
         fetchEventsRelations(events, isAdmin),
