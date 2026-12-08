@@ -1,7 +1,5 @@
-import {
-  type SearchEventOutput,
-  searchEventV2Query,
-} from "@liexp/backend/lib/queries/events/searchEventsV2.query.js";
+import { type EventV2Entity } from "@liexp/backend/lib/entities/Event.v2.entity.js";
+import { infiniteSearchEventQuery } from "@liexp/backend/lib/queries/events/searchEventsV2.query.js";
 import { fp, pipe } from "@liexp/core/lib/fp/index.js";
 import { ACTORS } from "@liexp/io/lib/http/Actor.js";
 import { type UUID } from "@liexp/io/lib/http/Common/index.js";
@@ -22,7 +20,7 @@ export const fetchEventsByRelation =
     type: NetworkType,
     ids: UUID[],
     { actors, groups, keywords }: GetNetworkQuery,
-  ): TEReader<SearchEventOutput> =>
+  ): TEReader<readonly EventV2Entity[]> =>
   (ctx) => {
     const nonEmptyIds = pipe(ids, fp.NEA.fromArray);
 
@@ -30,7 +28,8 @@ export const fetchEventsByRelation =
       nonEmptyIds,
       TE.fromOption(() => toControllerError(new Error("ids can't be empty"))),
       TE.chain((ids) =>
-        searchEventV2Query({
+        infiniteSearchEventQuery({
+          order: { date: "ASC" },
           ids: type === EVENTS.literals[0] ? O.some(ids) : O.none(),
           actors:
             type === ACTORS.literals[0]
