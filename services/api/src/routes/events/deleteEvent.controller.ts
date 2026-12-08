@@ -8,6 +8,10 @@ import { AdminDelete } from "@liexp/io/lib/http/auth/permissions/index.js";
 import { Endpoints } from "@liexp/shared/lib/endpoints/api/index.js";
 import { checkIsAdmin } from "@liexp/shared/lib/utils/auth.utils.js";
 import * as TE from "fp-ts/lib/TaskEither.js";
+import {
+  eventSource,
+  publishRebuildEntityEdges,
+} from "#flows/entity-edges/publishRebuildEntityEdges.flow.js";
 import { AddEndpoint } from "#routes/endpoint.subscriber.js";
 import { type Route } from "#routes/route.types.js";
 
@@ -29,6 +33,9 @@ export const DeleteEventRoute: Route = (r, ctx) => {
             : ctx.db.softDelete(EventV2Entity, id),
         ),
         TE.chainEitherK(EventV2IO.decodeSingle),
+        TE.chainFirst((event) =>
+          publishRebuildEntityEdges(eventSource(event.id))(ctx),
+        ),
         TE.map((data) => ({
           body: {
             data,

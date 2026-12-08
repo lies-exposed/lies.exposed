@@ -8,11 +8,15 @@ import * as O from "fp-ts/lib/Option.js";
 import * as TE from "fp-ts/lib/TaskEither.js";
 import { Equal } from "typeorm";
 import { type Route } from "../route.types.js";
+import {
+  groupMemberSource,
+  publishRebuildEntityEdges,
+} from "#flows/entity-edges/publishRebuildEntityEdges.flow.js";
 import { AddEndpoint } from "#routes/endpoint.subscriber.js";
 
 export const MakeCreateGroupMemberRoute: Route = (
   r,
-  { db, logger, jwt, s3: _s3 },
+  { db, logger, jwt, redis, s3: _s3 },
 ) => {
   AddEndpoint(r, authenticationHandler(["admin:create"])({ logger, jwt }))(
     Endpoints.GroupMember.Create,
@@ -32,6 +36,9 @@ export const MakeCreateGroupMemberRoute: Route = (
           }),
         ),
         TE.chainEitherK((g) => GroupMemberIO.decodeSingle(g)),
+        TE.chainFirst((g) =>
+          publishRebuildEntityEdges(groupMemberSource(g.id))({ redis, logger }),
+        ),
         TE.map((page) => ({
           body: {
             data: page,

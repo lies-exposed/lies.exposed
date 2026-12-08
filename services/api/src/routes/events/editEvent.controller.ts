@@ -9,6 +9,10 @@ import { Endpoints } from "@liexp/shared/lib/endpoints/api/index.js";
 import * as TE from "fp-ts/lib/TaskEither.js";
 import { Equal } from "typeorm";
 import { type Route } from "../route.types.js";
+import {
+  eventSource,
+  publishRebuildEntityEdges,
+} from "#flows/entity-edges/publishRebuildEntityEdges.flow.js";
 import { AddEndpoint } from "#routes/endpoint.subscriber.js";
 
 export const EditEventRoute: Route = (r, ctx) => {
@@ -34,6 +38,9 @@ export const EditEventRoute: Route = (r, ctx) => {
           }),
         ),
         TE.chainEitherK(EventV2IO.decodeSingle),
+        TE.chainFirst((event) =>
+          publishRebuildEntityEdges(eventSource(event.id))(ctx),
+        ),
         TE.map((event) => ({
           body: { data: event },
           statusCode: 200,

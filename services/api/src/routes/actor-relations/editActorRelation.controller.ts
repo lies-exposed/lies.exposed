@@ -7,6 +7,10 @@ import { fp, pipe } from "@liexp/core/lib/fp/index.js";
 import { Endpoints } from "@liexp/shared/lib/endpoints/api/index.js";
 import * as TE from "fp-ts/lib/TaskEither.js";
 import { Equal } from "typeorm";
+import {
+  actorRelationSource,
+  publishRebuildEntityEdges,
+} from "#flows/entity-edges/publishRebuildEntityEdges.flow.js";
 import { AddEndpoint } from "#routes/endpoint.subscriber.js";
 import { type Route } from "#routes/route.types.js";
 
@@ -68,6 +72,9 @@ export const MakeEditActorRelationRoute: Route = (r, ctx): void => {
           }),
         ),
         TE.chainEitherK((ar) => ActorRelationIO.decodeSingle(ar)),
+        TE.chainFirst((ar) =>
+          publishRebuildEntityEdges(actorRelationSource(ar.id))(ctx),
+        ),
         TE.map((data) => ({
           body: {
             data,
