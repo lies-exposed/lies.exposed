@@ -63,6 +63,7 @@ const runAgent = (
   agent: unknown,
   payload: ChatPayload,
   conversationId: string,
+  messageId: string,
   messageWithMemories: string,
 ): TE.TaskEither<ServerError, unknown> =>
   TE.tryCatch(
@@ -80,7 +81,13 @@ const runAgent = (
           ],
         },
         {
-          configurable: { thread_id: conversationId },
+          // agent_type/message_id ride along in `configurable` so local tools
+          // (e.g. report_tool_failure) can attribute what they do to this turn.
+          configurable: {
+            thread_id: conversationId,
+            agent_type: payload.agent_type,
+            message_id: messageId,
+          },
           recursionLimit: recursionLimitOf(ctx),
         },
       ),
@@ -175,6 +182,9 @@ export const sendChatMessage =
   (payload: ChatPayload & { output_schema?: Record<string, unknown> }) =>
   (ctx: AgentContext): TE.TaskEither<ServerError, ChatResponse> => {
     const conversationId = payload.conversation_id ?? uuid();
+    // Generated upfront (like the streaming flow) so local tools can attribute
+    // their work to this exact turn via `configurable.message_id`.
+    const messageId = uuid();
 
     // Inject relevant memories from past conversations (gracefully degrades
     // when memory is not configured or unavailable).
@@ -192,7 +202,14 @@ export const sendChatMessage =
         pipe(
           getOrCreateAgent(payload.agent_type, payload.aiConfig)(ctx),
           TE.chain((agent) =>
-            runAgent(ctx, agent, payload, conversationId, messageWithMemories),
+            runAgent(
+              ctx,
+              agent,
+              payload,
+              conversationId,
+              messageId,
+              messageWithMemories,
+            ),
           ),
           TE.chain((result) =>
             resolveAssistantTurn(ctx, payload, conversationId, result),

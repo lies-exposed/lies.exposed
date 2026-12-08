@@ -2,7 +2,7 @@
 # Format: term: { definition, aliases?, see? }
 
 Actor:
-  definition: A named entity (person, organization) that appears in events and relationships. Has avatar, bio, and relation links. Admin path: /actors.
+  definition: "A named entity (person, organization) that appears in events and relationships. Has avatar, bio, and relation links. Admin path: /actors."
   aliases: [actors]
 
 Event:
@@ -10,7 +10,7 @@ Event:
   aliases: [events]
 
 Group:
-  definition: An organization or collective. Can have members (GroupMember) and links to events. Admin path: /groups.
+  definition: "An organization or collective. Can have members (GroupMember) and links to events. Admin path: /groups."
   aliases: [groups]
 
 Keyword:
@@ -59,3 +59,9 @@ liexp.dev:
 
 lies.exposed:
   definition: Production Kubernetes environment.
+
+MCPHub:
+  definition: Central MCP server hub (home-workstation cluster) exposing tool groups over HTTP behind Cloudflare Access. The agent service's lies-exposed group carries Paperclip tools (paperclip_search_tasks, paperclip_create_task), surfaced to the hub with a group-name prefix (e.g. paperclip-paperclip_create_task).
+
+Paperclip:
+  definition: External task/issue tracker where the agent files tool-failure tracking tasks (company b5ff7296-...). Accessed only through the MCPHub lies-exposed group, never as raw tools in the agent's main toolset.

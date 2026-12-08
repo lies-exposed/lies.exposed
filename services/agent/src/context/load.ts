@@ -34,6 +34,10 @@ import { createMcpClient } from "../mcp/mcp.client.js";
 import { createMemoryClient } from "../memory/client.js";
 import { type AgentContext } from "./context.type.js";
 import { type ENV, SERVER_ENV } from "#io/ENV.js";
+import {
+  createMcpHubClient,
+  createReportToolFailureTool,
+} from "#tools/report-tool-failure.tool.js";
 import { createWikipediaImageTool } from "#tools/wikipedia-image.tool.js";
 
 const agentLogger = logger.GetLogger("agent");
@@ -343,11 +347,42 @@ export const getAgentContext =
               );
             }
 
+            // Tool-failure reporter (Paperclip via MCPHub). Enabled only when
+            // all three core vars are set; the hub connection is lazy, so a
+            // hub outage never blocks startup (graceful degradation, like
+            // memoryClient above).
+            const reportToolFailureTool =
+              env.MCPHUB_URL && env.MCPHUB_TOKEN && env.PAPERCLIP_COMPANY_ID
+                ? createReportToolFailureTool({
+                    hub: createMcpHubClient({
+                      url: env.MCPHUB_URL,
+                      token: env.MCPHUB_TOKEN,
+                      cfAccessClientId: env.MCPHUB_CF_ACCESS_CLIENT_ID,
+                      cfAccessClientSecret: env.MCPHUB_CF_ACCESS_CLIENT_SECRET,
+                    }),
+                    companyId: env.PAPERCLIP_COMPANY_ID,
+                    logger: agentLogger,
+                  })
+                : undefined;
+
+            if (reportToolFailureTool) {
+              agentLogger.info.log(
+                "Tool-failure reporter initialized (Paperclip via MCPHub)",
+              );
+            } else {
+              agentLogger.debug.log(
+                "MCPHUB_URL/MCPHUB_TOKEN/PAPERCLIP_COMPANY_ID not set — tool-failure reporting disabled",
+              );
+            }
+
             // Single source for agents: the factory creates and caches agents
             // on-demand per type + provider config (default "auto" included).
             const agentFactory = GetAgentFactory({
               mcpClient,
-              extraTools: [createWikipediaImageTool()],
+              extraTools: [
+                createWikipediaImageTool(),
+                ...(reportToolFailureTool ? [reportToolFailureTool] : []),
+              ],
               apiKeys: {
                 openai: env.OPENAI_API_KEY,
                 anthropic: env.ANTHROPIC_API_KEY,

@@ -45,6 +45,19 @@ const ENV = Schema.Struct({
   // Mem0 persistent memory server URL (optional; if not set, memory features
   // are silently disabled). Points to the mem0 REST API (v3 endpoints).
   MEM0_API_URL: Schema.optional(Schema.String),
+  // Tool-failure reporter (report_tool_failure tool): files Paperclip tasks
+  // through an MCPHub group endpoint. Optional — if any of MCPHUB_URL,
+  // MCPHUB_TOKEN or PAPERCLIP_COMPANY_ID is not set, the tool is silently
+  // disabled (graceful degradation, like MEM0_API_URL).
+  MCPHUB_URL: Schema.optional(Schema.String),
+  MCPHUB_TOKEN: Schema.optional(Schema.String),
+  // Cloudflare Access service token for the hub's public route
+  // (mcp.ascariandrea.it sits behind a CF Access app; without these headers
+  // every request gets a 403 Access page instead of reaching the hub).
+  MCPHUB_CF_ACCESS_CLIENT_ID: Schema.optional(Schema.String),
+  MCPHUB_CF_ACCESS_CLIENT_SECRET: Schema.optional(Schema.String),
+  // Paperclip company that tool-failure tasks are filed under.
+  PAPERCLIP_COMPANY_ID: Schema.optional(Schema.String),
 }).annotations({ title: "AGENT_ENV" });
 
 type ENV = typeof ENV.Type;
