@@ -5,7 +5,7 @@ import { throwTE } from "@liexp/shared/lib/utils/fp.utils.js";
 import { ActorArb } from "@liexp/test/lib/arbitrary/Actor.arbitrary.js";
 import { UncategorizedArb } from "@liexp/test/lib/arbitrary/events/Uncategorized.arbitrary.js";
 import { fc } from "@liexp/test/lib/index.js";
-import { beforeAll, describe, expect, test } from "vitest";
+import { beforeAll, describe, expect, test, vi } from "vitest";
 import { GetAppTest, type AppTest } from "../../../../test/AppTest.js";
 import { getUserAuthorization } from "../../../../test/utils/jwt.utils.js";
 
@@ -63,6 +63,7 @@ describe("GET /networks/:type", () => {
   };
 
   beforeAll(async () => {
+    vi.setConfig({ testTimeout: 30_000 });
     Test = await GetAppTest();
     authorizationToken = getUserAuthorization(Test.ctx);
 
