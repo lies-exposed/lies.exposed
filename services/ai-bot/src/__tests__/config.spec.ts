@@ -27,16 +27,4 @@ describe("AIBotConfig", () => {
   it("decodes the config shipped by the Helm ConfigMap", () => {
     expect(() => decode(readHelmConfig())).not.toThrow();
   });
-
-  it("decodes a zeroclaw section", () => {
-    const config = decode({
-      ...(readHelmConfig() as object),
-      zeroclaw: { enabled: true, agentId: "lies_exposed" },
-    });
-
-    expect(config.zeroclaw).toEqual({
-      enabled: true,
-      agentId: "lies_exposed",
-    });
-  });
 });

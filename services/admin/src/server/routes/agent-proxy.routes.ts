@@ -12,14 +12,12 @@ import {
 } from "express";
 import * as TE from "fp-ts/lib/TaskEither.js";
 import { type AdminProxyContext } from "../context/index.js";
-import type { ChatRequest, ChatResponse } from "../zeroclaw/adapter.js";
-import { streamZeroClawReply } from "../zeroclaw/stream.js";
 
 export const registerAgentProxyRoutes = (
   router: Router,
   ctx: AdminProxyContext,
 ): void => {
-  const { logger, m2m, agent, zeroclaw, env } = ctx;
+  const { logger, m2m, agent, env } = ctx;
 
   // Rate limiter (per authenticated user)
   const chatRateLimiter = makeRateLimiter({
@@ -60,68 +58,13 @@ export const registerAgentProxyRoutes = (
       const correlationId = generateCorrelationId();
 
       logger.info.log(
-        "Proxying chat request (correlation: %s, user: %s, ip: %s, provider: %s, zeroclaw: %s)",
+        "Proxying chat request (correlation: %s, user: %s, ip: %s, provider: %s)",
         correlationId,
         req.user?.id ?? "unknown",
         req.ip,
         req.body.aiConfig?.provider ?? "default",
-        zeroclaw ? "enabled" : "disabled",
       );
 
-      // ZeroClaw path (WS7) — non-streaming, no conversation tracking
-      if (zeroclaw) {
-        const chatReq: ChatRequest = {
-          message: req.body.message ?? req.body.text ?? "",
-          conversation_id: req.body.conversation_id ?? null,
-          model: req.body.model ?? req.body.aiConfig?.model,
-          aiConfig: req.body.aiConfig,
-        };
-
-        pipe(
-          TE.fromIO(() => m2m.getToken()),
-          TE.chain(() => zeroclaw.sendMessage(chatReq, logger)),
-          TE.fold(
-            (error: unknown) => () => {
-              logger.error.log(
-                "ZeroClaw chat error: %O (correlation: %s)",
-                error,
-                correlationId,
-              );
-              const err = error as Error;
-              if (err.message?.includes("webhook")) {
-                res.status(503).json({
-                  error: "Service unavailable",
-                  message: "ZeroClaw webhook unreachable",
-                });
-                return Promise.resolve();
-              }
-              res.status(500).json({
-                error: "Internal server error",
-                message: "Failed to process chat request via ZeroClaw",
-              });
-              return Promise.resolve();
-            },
-            (response: ChatResponse) => () => {
-              logger.info.log(
-                "ZeroClaw chat successful (correlation: %s)",
-                correlationId,
-              );
-              res.status(200).json(response);
-              return Promise.resolve();
-            },
-          ),
-        )().catch((e) => {
-          logger.error.log(
-            "Unexpected error in ZeroClaw proxy handler: %O (correlation: %s)",
-            e,
-            correlationId,
-          );
-          next(e);
-        });
-        return;
-      }
-
-      // Legacy agent path
       pipe(
         TE.fromIO(() => m2m.getToken()),
         TE.chain(() =>
@@ -218,8 +161,7 @@ export const registerAgentProxyRoutes = (
    * GET /api/proxy/agent/chat/conversations
    *
    * List chat conversations.
-   * - ZeroClaw does not track conversations; returns empty list.
-   * - Legacy agent: proxies to agent service.
+   * - Proxies to the agent service.
    * - Requires authentication (AdminRead permission)
    * - Rate limited per authenticated user
    */
@@ -230,16 +172,6 @@ export const registerAgentProxyRoutes = (
     auditMiddleware,
     (req: Request, res: Response, next: NextFunction) => {
       const correlationId = generateCorrelationId();
-
-      // ZeroClaw: no conversation tracking
-      if (zeroclaw) {
-        logger.info.log(
-          "ZeroClaw: returning empty conversations list (correlation: %s)",
-          correlationId,
-        );
-        res.status(200).json({ data: [], total: 0 });
-        return Promise.resolve();
-      }
 
       logger.info.log(
         "Proxying list conversations request (correlation: %s, user: %s, ip: %s)",
@@ -301,8 +233,7 @@ export const registerAgentProxyRoutes = (
    * GET /api/proxy/agent/chat/conversations/:id
    *
    * Get a specific conversation.
-   * - ZeroClaw does not track conversations; returns 404.
-   * - Legacy agent: proxies to agent service.
+   * - Proxies to the agent service.
    * - Requires authentication (AdminRead permission)
    * - Rate limited per authenticated user
    */
@@ -314,20 +245,6 @@ export const registerAgentProxyRoutes = (
     (req: Request, res: Response, next: NextFunction) => {
       const correlationId = generateCorrelationId();
       const { id } = req.params;
-
-      // ZeroClaw: no conversation tracking
-      if (zeroclaw) {
-        logger.info.log(
-          "ZeroClaw: conversation not found (correlation: %s, id: %s)",
-          correlationId,
-          id,
-        );
-        res.status(404).json({
-          error: "Not found",
-          message: "Conversation tracking not supported by ZeroClaw",
-        });
-        return Promise.resolve();
-      }
 
       logger.info.log(
         "Proxying get conversation request (correlation: %s, user: %s, ip: %s, id: %s)",
@@ -394,8 +311,7 @@ export const registerAgentProxyRoutes = (
    * DELETE /api/proxy/agent/chat/conversations/:id
    *
    * Delete a chat conversation.
-   * - ZeroClaw does not track conversations; returns 200 (no-op).
-   * - Legacy agent: proxies to agent service.
+   * - Proxies to the agent service.
    * - Requires authentication (AdminRead permission)
    * - Rate limited per authenticated user
    */
@@ -407,17 +323,6 @@ export const registerAgentProxyRoutes = (
     (req: Request, res: Response, next: NextFunction) => {
       const correlationId = generateCorrelationId();
       const { id } = req.params;
-
-      // ZeroClaw: no conversation tracking
-      if (zeroclaw) {
-        logger.info.log(
-          "ZeroClaw: conversation delete is no-op (correlation: %s, id: %s)",
-          correlationId,
-          id,
-        );
-        res.status(200).json({ data: true });
-        return Promise.resolve();
-      }
 
       logger.info.log(
         "Proxying delete conversation request (correlation: %s, user: %s, ip: %s, id: %s)",
@@ -505,11 +410,6 @@ export const registerAgentProxyRoutes = (
         req.ip,
         req.body.aiConfig?.provider ?? "default",
       );
-
-      if (zeroclaw) {
-        await streamZeroClawReply(zeroclaw, req, res, logger, correlationId);
-        return;
-      }
 
       try {
         // Get M2M token
@@ -740,7 +640,6 @@ export const registerAgentProxyRoutes = (
     res.status(200).json({
       status: "ok",
       service: "admin-proxy",
-      zeroclaw: zeroclaw ? "enabled" : "disabled",
       timestamp: new Date().toISOString(),
     });
   });
@@ -749,8 +648,6 @@ export const registerAgentProxyRoutes = (
    * GET /api/proxy/agent/providers
    *
    * Proxy provider listing to agent service.
-   * - ZeroClaw does not expose providers; returns empty list.
-   * - Legacy agent: proxies to agent service.
    * - Requires authentication (AdminRead permission)
    */
   router.get(
@@ -758,16 +655,6 @@ export const registerAgentProxyRoutes = (
     authenticationHandler([AdminRead.literals[0]])(ctx),
     (req: Request, res: Response, next: NextFunction) => {
       const correlationId = generateCorrelationId();
-
-      // ZeroClaw: no provider listing
-      if (zeroclaw) {
-        logger.info.log(
-          "ZeroClaw: returning empty providers list (correlation: %s)",
-          correlationId,
-        );
-        res.status(200).json({ data: [] });
-        return Promise.resolve();
-      }
 
       logger.info.log(
         "Proxying providers list request (correlation: %s, user: %s)",

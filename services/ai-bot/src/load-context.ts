@@ -36,41 +36,6 @@ const configProvider = ConfigProviderReader(configFile, AIBotConfig);
 // close to its own timeout before responding.
 const DEFAULT_AGENT_REQUEST_TIMEOUT_MS = 30 * 60 * 1000;
 
-/**
- * ZeroClaw adapter for ai-bot (WS7).
- *
- * When ZEROCLAW_ENABLED is true, the ai-bot forwards agent calls to the
- * ZeroClaw webhook instead of the legacy agent service. ZeroClaw exposes
- * MCP tools for actor/group/link via its Paperclip webhook; the adapter
- * translates between the agent endpoint format and ZeroClaw's NDJSON stream.
- */
-interface ZeroClawAdapter {
-  readonly agentId: string;
-  readonly webhookUrl: string;
-}
-
-/** Raw ZeroClaw config from schema (all fields optional strings/bools) */
-type RawZeroClawConfig = NonNullable<AIBotConfig["zeroclaw"]>;
-
-/**
- * Safely extract a ZeroClawAdapter from the optional schema config.
- * Returns None if zeroclaw is not configured or enabled is false.
- */
-const createZeroClawAdapter = (
-  raw: O.Option<RawZeroClawConfig>,
-): O.Option<ZeroClawAdapter> =>
-  pipe(
-    raw,
-    O.chain((zc) =>
-      zc.enabled && zc.webhookUrl
-        ? O.some({
-            agentId: zc.agentId ?? "lies_exposed",
-            webhookUrl: zc.webhookUrl,
-          })
-        : O.none,
-    ),
-  );
-
 export const loadContext = (
   getToken: () => string | null,
 ): TaskEither<AIBotError, ClientContext> =>
@@ -120,42 +85,16 @@ export const loadContext = (
         }),
       ),
     ),
-    fp.TE.bind("zeroclaw", ({ config }) =>
+    fp.TE.bind("agent", ({ config, env }) =>
       fp.TE.right(
-        createZeroClawAdapter(
-          config.config.zeroclaw ? O.some(config.config.zeroclaw) : O.none,
-        ),
-      ),
-    ),
-    fp.TE.bind("agent", ({ config, env, zeroclaw }) => {
-      // WS7: when ZeroClaw is enabled, use its webhook URL instead of the
-      // legacy agent URL. The ZeroClaw webhook accepts the same agent endpoint
-      // payloads and returns NDJSON responses.
-      const baseURL = pipe(
-        zeroclaw,
-        O.map((zc) => zc.webhookUrl),
-        O.getOrElse(() => config.config.agent.url.toString()),
-      );
-
-      const hasZeroClaw = pipe(
-        zeroclaw,
-        O.fold(
-          () => false,
-          () => true,
-        ),
-      );
-
-      return fp.TE.right(
         GetResourceClient(
           axios.default.create({
-            baseURL,
+            baseURL: config.config.agent.url.toString(),
             timeout:
               env.AGENT_REQUEST_TIMEOUT_MS ?? DEFAULT_AGENT_REQUEST_TIMEOUT_MS,
-            headers: hasZeroClaw
-              ? {}
-              : {
-                  Authorization: `Bearer ${env.AGENT_API_KEY}`,
-                },
+            headers: {
+              Authorization: `Bearer ${env.AGENT_API_KEY}`,
+            },
           }),
           AgentEndpoints,
           {
@@ -164,8 +103,8 @@ export const loadContext = (
             ),
           },
         ),
-      );
-    }),
+      ),
+    ),
     fp.TE.bind("token", ({ env, logger }) =>
       pipe(
         env.API_TOKEN,
@@ -194,7 +133,6 @@ export const loadContext = (
         apiRestClient,
         api,
         agent,
-        zeroclaw,
       }) => {
         apiRestClient.interceptors.request.use((req) => {
           const token = getToken();
@@ -204,23 +142,8 @@ export const loadContext = (
           return req;
         });
 
-        const hasZeroClaw = pipe(
-          zeroclaw,
-          O.fold(
-            () => false,
-            () => true,
-          ),
-        );
-
         logger.info.log("AI BOT config %O", {
           ...config.config,
-          zeroclaw: hasZeroClaw
-            ? pipe(
-                zeroclaw,
-                O.map((zc) => ({ enabled: true, agentId: zc.agentId })),
-                O.getOrElse(() => ({ enabled: true, agentId: "lies_exposed" })),
-              )
-            : { enabled: false },
         });
 
         return {
