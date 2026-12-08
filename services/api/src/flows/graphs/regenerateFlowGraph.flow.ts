@@ -12,7 +12,7 @@ import * as O from "effect/Option";
 import { type TEReader } from "../flow.types.js";
 import { createFlowGraph, getFilePath } from "./createFlowGraph.flow.js";
 
-export const defaultFlowGraphQuery: GetNetworkQuery = {
+const defaultFlowGraphQuery: GetNetworkQuery = {
   ids: O.none(),
   startDate: O.none(),
   endDate: O.none(),

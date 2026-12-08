@@ -47,7 +47,7 @@ import { graphCacheKey } from "../graphs/graphCacheKey.js";
 import { type Flow, type TEReader } from "#flows/flow.types.js";
 import { toControllerError } from "#io/ControllerError.js";
 
-export const emptyEventNetworkQuery: GetNetworkQuery = {
+const emptyEventNetworkQuery: GetNetworkQuery = {
   ids: O.none(),
   startDate: O.none(),
   endDate: O.none(),
