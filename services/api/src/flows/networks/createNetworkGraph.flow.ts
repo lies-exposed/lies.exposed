@@ -1,5 +1,4 @@
 import { getOlderThanOr } from "@liexp/backend/lib/flows/fs/getOlderThanOr.flow.js";
-import { GetEncodeUtils } from "@liexp/backend/lib/utils/encode.utils.js";
 import { fp, pipe } from "@liexp/core/lib/fp/index.js";
 import { isNonEmpty } from "@liexp/core/lib/fp/utils/NonEmptyArray.utils.js";
 import type * as Actor from "@liexp/io/lib/http/Actor.js";
@@ -36,31 +35,9 @@ import * as TE from "fp-ts/lib/TaskEither.js";
 import * as S from "fp-ts/lib/string.js";
 import { cleanItemsFromSlateFields } from "../../utils/clean.utils.js";
 import { fetchEventsWithRelations } from "../events/fetchWithRelations.flow.js";
+import { graphCacheKey } from "../graphs/graphCacheKey.js";
 import { type TEReader } from "#flows/flow.types.js";
 import { toControllerError } from "#io/ControllerError.js";
-
-const uniqueId = GetEncodeUtils<
-  {
-    ids: readonly string[];
-    relations: readonly string[];
-    actors: readonly string[];
-    groups: readonly string[];
-    keywords: readonly string[];
-  },
-  {
-    ids: string;
-    relations: string;
-    actors: string;
-    groups: string;
-    keywords: string;
-  }
->(({ ids, relations, actors, groups, keywords }) => ({
-  ids: ids.join(","),
-  relations: relations.join("-"),
-  actors: actors.join("-"),
-  groups: groups.join("-"),
-  keywords: keywords.join("-"),
-}));
 
 export const emptyGetNetworkQuery: GetNetworkQuery = {
   ids: O.none(),
@@ -364,32 +341,11 @@ export const createNetworkGraph =
       endDate,
     });
 
-    const keywordIds = pipe(
-      keywords,
-      fp.O.fold(
-        () => [],
-        (): UUID[] => [],
-      ),
-    );
-
-    const networkId = uniqueId.hash({
+    const networkId = graphCacheKey({
+      type,
       ids,
-      relations,
-      actors: pipe(
-        actors,
-        fp.O.fold(
-          () => [],
-          (): readonly UUID[] => [],
-        ),
-      ),
-      groups: pipe(
-        groups,
-        fp.O.fold(
-          () => [],
-          (): UUID[] => [],
-        ),
-      ),
-      keywords: keywordIds,
+      query: networkQuery,
+      isAdmin,
     });
 
     const filePath = ctx.fs.resolve(`temp/networks/${type}/${networkId}.json`);
@@ -442,8 +398,8 @@ export const createNetworkGraph =
                   ),
                 )
               : keywords,
-          startDate: O.none(),
-          endDate: O.none(),
+          startDate: O.map(startDate, (date): Date => new Date(date)),
+          endDate: O.map(endDate, (date): Date => new Date(date)),
           relations: O.some(relations),
         },
         isAdmin,

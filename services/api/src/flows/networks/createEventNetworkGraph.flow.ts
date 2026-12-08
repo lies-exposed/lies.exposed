@@ -1,4 +1,3 @@
-import * as fs from "fs";
 import * as path from "path";
 import { EventV2Entity } from "@liexp/backend/lib/entities/Event.v2.entity.js";
 import { getOlderThanOr } from "@liexp/backend/lib/flows/fs/getOlderThanOr.flow.js";
@@ -24,6 +23,7 @@ import * as Keyword from "@liexp/io/lib/http/Keyword.js";
 import type * as Media from "@liexp/io/lib/http/Media/index.js";
 import {
   type EventNetworkDatum,
+  type GetNetworkQuery,
   type NetworkGraphOutput,
   type NetworkGroupBy,
   type NetworkLink,
@@ -43,8 +43,20 @@ import { sequenceS } from "fp-ts/lib/Apply.js";
 import * as TE from "fp-ts/lib/TaskEither.js";
 import { Equal } from "typeorm";
 import { type TEControllerError } from "../../types/TEControllerError.js";
+import { graphCacheKey } from "../graphs/graphCacheKey.js";
 import { type Flow, type TEReader } from "#flows/flow.types.js";
 import { toControllerError } from "#io/ControllerError.js";
+
+export const emptyEventNetworkQuery: GetNetworkQuery = {
+  ids: O.none(),
+  startDate: O.none(),
+  endDate: O.none(),
+  relations: O.none(),
+  emptyRelations: O.none(),
+  actors: O.none(),
+  groups: O.none(),
+  keywords: O.none(),
+};
 
 interface GetEventGraphOpts {
   events: readonly SearchEvent.SearchEvent[];
@@ -337,9 +349,16 @@ export const createEventNetworkGraph =
     regenerate = false,
   ): TEReader<NetworkGraphOutput> =>
   (ctx) => {
+    const networkId = graphCacheKey({
+      type: "events",
+      ids: [id],
+      query: emptyEventNetworkQuery,
+      isAdmin,
+    });
+
     const filePath = path.resolve(
       ctx.config.dirs.temp.root,
-      `networks/events/${id}.json`,
+      `networks/events/${networkId}.json`,
     );
 
     const createEventNetworkGraphTask = pipe(
@@ -602,12 +621,6 @@ export const createEventNetworkGraph =
             reduceResultToOutput([keywords, groups, actors])(ctx),
           ),
         );
-      }),
-      TE.chainIOEitherK((graph) => {
-        return fp.IOE.tryCatch(() => {
-          fs.writeFileSync(filePath, JSON.stringify(graph));
-          return graph;
-        }, toControllerError);
       }),
     );
 
