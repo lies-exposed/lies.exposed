@@ -331,7 +331,11 @@ const initialResult: Result = {
 };
 
 export const createEventNetworkGraph =
-  (id: UUID, isAdmin: boolean): TEReader<NetworkGraphOutput> =>
+  (
+    id: UUID,
+    isAdmin: boolean,
+    regenerate = false,
+  ): TEReader<NetworkGraphOutput> =>
   (ctx) => {
     const filePath = path.resolve(
       ctx.config.dirs.temp.root,
@@ -608,6 +612,10 @@ export const createEventNetworkGraph =
     );
 
     return pipe(
-      getOlderThanOr(filePath, 6)(() => createEventNetworkGraphTask)(ctx),
+      regenerate ? ctx.fs.deleteObject(filePath) : TE.right(undefined),
+      TE.mapLeft(toControllerError),
+      TE.chain(() =>
+        getOlderThanOr(filePath, 6)(() => createEventNetworkGraphTask)(ctx),
+      ),
     );
   };
