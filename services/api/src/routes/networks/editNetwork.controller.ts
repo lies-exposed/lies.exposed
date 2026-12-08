@@ -10,6 +10,7 @@ import {
   AdminEdit,
 } from "@liexp/io/lib/http/auth/permissions/index.js";
 import { Endpoints } from "@liexp/shared/lib/endpoints/api/index.js";
+import * as O from "effect/Option";
 import * as TE from "fp-ts/lib/TaskEither.js";
 import { type TEControllerError } from "../../types/TEControllerError.js";
 import { createEventNetworkGraph } from "#flows/networks/createEventNetworkGraph.flow.js";
@@ -23,14 +24,15 @@ import { type Route } from "#routes/route.types.js";
 export const MakeEditNetworkRoute: Route = (r, ctx) => {
   AddEndpoint(r, authenticationHandler([AdminEdit.literals[0]])(ctx))(
     Endpoints.Networks.Edit,
-    ({ params: { type, id }, query: _query }, req) => {
+    ({ params: { type, id }, body }, req) => {
+      const regenerate = O.getOrElse(body.regenerate, () => false);
       const getCreateNetworkT = (
         type: NetworkType,
         isAdmin: boolean,
       ): TEControllerError<NetworkGraphOutput> => {
         switch (type) {
           case "events": {
-            return createEventNetworkGraph(id, isAdmin)(ctx);
+            return createEventNetworkGraph(id, isAdmin, regenerate)(ctx);
           }
         }
 
@@ -39,6 +41,7 @@ export const MakeEditNetworkRoute: Route = (r, ctx) => {
           [id],
           emptyGetNetworkQuery,
           isAdmin,
+          regenerate,
         )(ctx);
       };
 

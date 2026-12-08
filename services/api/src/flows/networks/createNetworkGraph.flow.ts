@@ -32,10 +32,12 @@ import { Schema } from "effect";
 import * as O from "effect/Option";
 import { type Option } from "effect/Option";
 import * as A from "fp-ts/lib/Array.js";
+import * as TE from "fp-ts/lib/TaskEither.js";
 import * as S from "fp-ts/lib/string.js";
 import { cleanItemsFromSlateFields } from "../../utils/clean.utils.js";
 import { fetchEventsWithRelations } from "../events/fetchWithRelations.flow.js";
 import { type TEReader } from "#flows/flow.types.js";
+import { toControllerError } from "#io/ControllerError.js";
 
 const uniqueId = GetEncodeUtils<
   {
@@ -334,6 +336,7 @@ export const createNetworkGraph =
     ids: UUID[],
     networkQuery: GetNetworkQuery,
     isAdmin: boolean,
+    regenerate = false,
   ): TEReader<NetworkGraphOutput> =>
   (ctx) => {
     const {
@@ -474,5 +477,9 @@ export const createNetworkGraph =
       }),
     );
 
-    return pipe(getOlderThanOr(filePath)(createNetworkGraphTask))(ctx);
+    return pipe(
+      regenerate ? ctx.fs.deleteObject(filePath) : TE.right(undefined),
+      TE.mapLeft(toControllerError),
+      TE.chain(() => getOlderThanOr(filePath)(createNetworkGraphTask)(ctx)),
+    );
   };
