@@ -39,6 +39,15 @@ interface EventFlowGraphProps extends FlowGraphProps {
 
 const NODE_LINE_CHUNK = 10;
 
+/**
+ * Build a unique xyflow edge id. `kind` disambiguates the same
+ * source/target pair appearing in different link collections.
+ */
+export const getFlowEdgeId = (
+  kind: string,
+  l: { source: string; target: string; sourceType?: string },
+): string => `${kind}-${l.source}-${l.target}-${l.sourceType ?? ""}`;
+
 export const EventsFlowGraph: React.FC<EventFlowGraphProps> = ({
   graph,
   filters,
@@ -122,7 +131,7 @@ export const EventsFlowGraph: React.FC<EventFlowGraphProps> = ({
 
     const actorEdges = graph.actorLinks.map(({ fill, ...l }) => ({
       ...l,
-      id: l.source,
+      id: getFlowEdgeId("actor", l),
       data: {
         color: toColor(fill),
       },
@@ -135,7 +144,7 @@ export const EventsFlowGraph: React.FC<EventFlowGraphProps> = ({
 
     const groupEdges = graph.groupLinks.map(({ fill, ...l }) => ({
       ...l,
-      id: l.source,
+      id: getFlowEdgeId("group", l),
       data: { color: toColor(fill) },
       selected: !!(
         nodeIds.find((id) => l.source === id) &&
@@ -146,7 +155,7 @@ export const EventsFlowGraph: React.FC<EventFlowGraphProps> = ({
 
     const keywordEdges = graph.keywordLinks.map(({ fill, ...l }) => ({
       ...l,
-      id: l.source,
+      id: getFlowEdgeId("keyword", l),
       data: {
         color: toColor(fill),
       },
@@ -159,7 +168,7 @@ export const EventsFlowGraph: React.FC<EventFlowGraphProps> = ({
 
     const eventEdges = graph.eventLinks.map(({ fill, ...l }) => ({
       ...l,
-      id: l.source,
+      id: getFlowEdgeId("event", l),
       data: {
         color: toColor(fill),
       },
