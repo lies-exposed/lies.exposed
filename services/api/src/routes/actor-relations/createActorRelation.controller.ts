@@ -9,11 +9,15 @@ import * as O from "effect/Option";
 import * as TE from "fp-ts/lib/TaskEither.js";
 import { Equal } from "typeorm";
 import { type Route } from "../route.types.js";
+import {
+  actorRelationSource,
+  publishRebuildEntityEdges,
+} from "#flows/entity-edges/publishRebuildEntityEdges.flow.js";
 import { AddEndpoint } from "#routes/endpoint.subscriber.js";
 
 export const MakeCreateActorRelationRoute: Route = (
   r,
-  { db, logger, jwt, s3: _s3 },
+  { db, logger, jwt, redis, s3: _s3 },
 ) => {
   AddEndpoint(r, authenticationHandler(["admin:create"])({ logger, jwt }))(
     Endpoints.ActorRelation.Create,
@@ -114,6 +118,12 @@ export const MakeCreateActorRelationRoute: Route = (
           }),
         ),
         TE.chainEitherK((ar) => ActorRelationIO.decodeSingle(ar)),
+        TE.chainFirst((ar) =>
+          publishRebuildEntityEdges(actorRelationSource(ar.id))({
+            redis,
+            logger,
+          }),
+        ),
         TE.map((data) => ({
           body: {
             data,

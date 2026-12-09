@@ -21,6 +21,10 @@ import { Schema } from "effect";
 import * as TE from "fp-ts/lib/TaskEither.js";
 import { Equal } from "typeorm";
 import { type ControllerError } from "../../io/ControllerError.js";
+import {
+  eventSource,
+  publishRebuildEntityEdges,
+} from "#flows/entity-edges/publishRebuildEntityEdges.flow.js";
 import { AddEndpoint } from "#routes/endpoint.subscriber.js";
 import { type Route } from "#routes/route.types.js";
 
@@ -74,6 +78,9 @@ export const CreateEventRoute: Route = (r, ctx) => {
                     }),
                   ),
                   TE.chainEitherK(EventV2IO.decodeSingle),
+                  TE.chainFirst((event) =>
+                    publishRebuildEntityEdges(eventSource(event.id))(ctx),
+                  ),
                 ),
         ),
         LoggerService.TE.debug(ctx, "Create data %O"),

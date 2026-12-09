@@ -6,6 +6,10 @@ import { pipe } from "@liexp/core/lib/fp/index.js";
 import { Endpoints } from "@liexp/shared/lib/endpoints/api/index.js";
 import * as TE from "fp-ts/lib/TaskEither.js";
 import { Equal } from "typeorm";
+import {
+  groupMemberSource,
+  publishRebuildEntityEdges,
+} from "#flows/entity-edges/publishRebuildEntityEdges.flow.js";
 import { AddEndpoint } from "#routes/endpoint.subscriber.js";
 import { type Route } from "#routes/route.types.js";
 
@@ -29,6 +33,9 @@ export const MakeEditGroupMemberRoute: Route = (r, ctx): void => {
           }),
         ),
         TE.chainEitherK((gm) => GroupMemberIO.decodeSingle(gm)),
+        TE.chainFirst((gm) =>
+          publishRebuildEntityEdges(groupMemberSource(gm.id))(ctx),
+        ),
         TE.map((data) => ({
           body: {
             data,

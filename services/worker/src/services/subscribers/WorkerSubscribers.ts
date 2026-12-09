@@ -2,6 +2,7 @@ import { type Subscriber } from "@liexp/backend/lib/providers/redis/Subscriber.j
 import { fp, pipe } from "@liexp/core/lib/fp/index.js";
 import { throwTE } from "@liexp/shared/lib/utils/fp.utils.js";
 import { type RTE } from "../../types.js";
+import { RebuildEntityEdgesSubscriber } from "./entity-edges/RebuildEntityEdges.subscriber.js";
 import { CreateEventFromURLSubscriber } from "./event/createEventFromURL.subscriber.js";
 import { SearchLinksSubscriber } from "./link/searchLinks.subscriber.js";
 import { TakeLinkScreenshotSubscriber } from "./link/takeLinkScreeenshot.subscriber.js";
@@ -34,6 +35,8 @@ export const WorkerSubscribers: RTE<void> = (ctx) => {
     TransferFromExternalProviderSubscriber,
     // event
     CreateEventFromURLSubscriber,
+    // entity edges
+    RebuildEntityEdgesSubscriber,
     // social posts
     PostToSocialPlatformsSubscriber,
     // admin
