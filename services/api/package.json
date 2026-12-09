@@ -76,7 +76,7 @@
     "jsonwebtoken": "^9.0.2",
     "multer": "^2.5.0",
     "page-metadata-parser": "^1.1.4",
-    "pg": "^8.23.0",
+    "pg": "^8.23.1",
     "qs": "^6.16.1",
     "react": "^19.2.0",
     "react-dom": "^19.2.0",
