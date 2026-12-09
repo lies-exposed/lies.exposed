@@ -294,8 +294,8 @@ importers:
         specifier: file:../../../patches/ts-endpoint-resource-client-0.1.0.tgz
         version: file:patches/ts-endpoint-resource-client-0.1.0.tgz(axios@1.21.0(debug@4.4.3))(fp-ts@2.16.11)
       brave-search:
-        specifier: ^0.9.0
-        version: 0.9.0(debug@4.4.3)
+        specifier: ^1.0.1
+        version: 1.0.1
       compression:
         specifier: ^1.8.2
         version: 1.8.2
@@ -1250,8 +1250,8 @@ importers:
         specifier: ^1.21.0
         version: 1.21.0(debug@4.4.3)
       brave-search:
-        specifier: ^0.9.0
-        version: 0.9.0(debug@4.4.3)
+        specifier: ^1.0.1
+        version: 1.0.1
       cors:
         specifier: ^2.8.5
         version: 2.8.6
@@ -5679,8 +5679,9 @@ packages:
     resolution: {integrity: sha512-YovQ3rzhaLMIrDjNDMkNS01tea93qhEhG5xy8f6+R0l+dw3Ki+5sCoIoI942iuLZTHWogWktgwVDhU09iNEimQ==}
     engines: {node: 20 || >=22}
 
-  brave-search@0.9.0:
-    resolution: {integrity: sha512-DNcCOUDuhcBYDsWI9h4hIwXxc1dhT/TnTTNPot19k7FBY5ZfOYpEa1Xqh56BVO79lCTY/SES+0rVtmHfEFz8yQ==}
+  brave-search@1.0.1:
+    resolution: {integrity: sha512-gNi3S/w+FY7E6oYkP4YfqT7m5nJnD/2DL8oYxD1KBAj1YYCQNxu+9ulwtPQAj9SU7wQFWpspqHLMu3djhYLXQQ==}
+    engines: {node: '>=18'}
 
   browserslist@4.28.9:
     resolution: {integrity: sha512-EWazOblFYUvlGZcfGhPUPmYh3nikUxBVb+y9MJun5f3hBi812X+8MSQTujLBtgK3cf51fJWbWfOjyeO954d+Eg==}
@@ -13836,12 +13837,7 @@ snapshots:
     dependencies:
       balanced-match: 4.0.4
 
-  brave-search@0.9.0(debug@4.4.3):
-    dependencies:
-      axios: 1.21.0(debug@4.4.3)
-    transitivePeerDependencies:
-      - debug
-      - supports-color
+  brave-search@1.0.1: {}
 
   browserslist@4.28.9:
     dependencies:
