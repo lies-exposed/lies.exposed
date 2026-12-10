@@ -135,7 +135,9 @@ Pass `scope: "<agent ID>"` on **every** call. There is **no `text` alias** for `
 
 ### Agent IDs
 
-Form `lies-exposed-<role>`: `lies-exposed-api`, `lies-exposed-frontend`, `lies-exposed-agent`, `lies-exposed-worker`, `lies-exposed-infra`. Project-wide conventions go in `__shared__`.
+Form `lies-exposed-<role>`: `lies-exposed-api`, `lies-exposed-frontend`, `lies-exposed-agent`, `lies-exposed-worker`, `lies-exposed-infra`. Project-wide conventions go in `lies-exposed-shared`.
+
+The mem0 instance is shared by every project on the workstation, and `scope` is only a label: always prefix it with `lies-exposed-`. Facts that hold for the whole workstation rather than this project (tooling installed or removed, cross-project setup) go in the `workspace` scope, as `~/Workspace/AGENTS.md` describes. Do not use `__shared__`: it was retired on 2026-12-10, and its lies.exposed memories moved to `lies-exposed-shared`.
 
 ### Enforced workflow
 
