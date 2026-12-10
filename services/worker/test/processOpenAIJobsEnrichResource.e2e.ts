@@ -333,7 +333,7 @@ describe("processDoneJob - openai-enrich-resource", () => {
       expect(getTextContents(filled.excerpt as never)).toContain(
         "AI biography",
       );
-      expect(String(filled.bornOn)).toContain("1901-02-02");
+      expect(localDay(filled.bornOn)).toEqual("1901-02-02");
       expect(filled.diedOn).toBeNull();
 
       const untouched = await pipe(
@@ -346,8 +346,8 @@ describe("processDoneJob - openai-enrich-resource", () => {
         "Existing biography",
       );
       // the proposal still fills the dates an actor has none of.
-      expect(String(untouched.bornOn)).toContain("1900-01-01");
-      expect(String(untouched.diedOn)).toContain("1970-01-01");
+      expect(localDay(untouched.bornOn)).toEqual("1900-01-01");
+      expect(localDay(untouched.diedOn)).toEqual("1970-01-01");
     } finally {
       await deleteQueueRow(Test, withText.id);
       await deleteQueueRow(Test, empty.id);
