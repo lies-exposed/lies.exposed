@@ -274,7 +274,7 @@ importers:
         version: 3.3.0
       '@langchain/langgraph':
         specifier: ^1.4.18
-        version: 1.7.7(@langchain/core@1.5.2(@opentelemetry/api@1.9.1)(openai@7.57.0(@aws-sdk/credential-provider-node@3.972.101)(@smithy/signature-v4@5.7.6)(undici@7.30.2)(ws@8.23.0)(zod@4.5.4))(ws@8.23.0))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(zod@4.5.4)
+        version: 1.7.7(@langchain/core@1.5.2(@opentelemetry/api@1.9.1)(openai@7.71.0(@aws-sdk/credential-provider-node@3.972.101)(@smithy/signature-v4@5.7.6)(undici@7.30.2)(ws@8.23.0)(zod@4.5.4))(ws@8.23.0))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(zod@4.5.4)
       '@liexp/core':
         specifier: workspace:*
         version: link:../core
@@ -359,19 +359,19 @@ importers:
         version: 0.5.17
       '@langchain/anthropic':
         specifier: ^1.6.7
-        version: 1.6.7(@langchain/core@1.5.2(@opentelemetry/api@1.9.1)(openai@7.57.0(@aws-sdk/credential-provider-node@3.972.101)(@smithy/signature-v4@5.7.6)(undici@7.30.2)(ws@8.23.0)(zod@4.5.4))(ws@8.23.0))
+        version: 1.6.7(@langchain/core@1.5.2(@opentelemetry/api@1.9.1)(openai@7.71.0(@aws-sdk/credential-provider-node@3.972.101)(@smithy/signature-v4@5.7.6)(undici@7.30.2)(ws@8.23.0)(zod@4.5.4))(ws@8.23.0))
       '@langchain/core':
         specifier: ^1.5.2
-        version: 1.5.2(@opentelemetry/api@1.9.1)(openai@7.57.0(@aws-sdk/credential-provider-node@3.972.101)(@smithy/signature-v4@5.7.6)(undici@7.30.2)(ws@8.23.0)(zod@4.5.4))(ws@8.23.0)
+        version: 1.5.2(@opentelemetry/api@1.9.1)(openai@7.71.0(@aws-sdk/credential-provider-node@3.972.101)(@smithy/signature-v4@5.7.6)(undici@7.30.2)(ws@8.23.0)(zod@4.5.4))(ws@8.23.0)
       '@langchain/mcp-adapters':
         specifier: ^2.0.3
-        version: 2.0.3(@langchain/core@1.5.2(@opentelemetry/api@1.9.1)(openai@7.57.0(@aws-sdk/credential-provider-node@3.972.101)(@smithy/signature-v4@5.7.6)(undici@7.30.2)(ws@8.23.0)(zod@4.5.4))(ws@8.23.0))(@langchain/langgraph@1.7.7(@langchain/core@1.5.2(@opentelemetry/api@1.9.1)(openai@7.57.0(@aws-sdk/credential-provider-node@3.972.101)(@smithy/signature-v4@5.7.6)(undici@7.30.2)(ws@8.23.0)(zod@4.5.4))(ws@8.23.0))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(zod@4.5.4))
+        version: 2.0.3(@langchain/core@1.5.2(@opentelemetry/api@1.9.1)(openai@7.71.0(@aws-sdk/credential-provider-node@3.972.101)(@smithy/signature-v4@5.7.6)(undici@7.30.2)(ws@8.23.0)(zod@4.5.4))(ws@8.23.0))(@langchain/langgraph@1.7.7(@langchain/core@1.5.2(@opentelemetry/api@1.9.1)(openai@7.71.0(@aws-sdk/credential-provider-node@3.972.101)(@smithy/signature-v4@5.7.6)(undici@7.30.2)(ws@8.23.0)(zod@4.5.4))(ws@8.23.0))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(zod@4.5.4))
       '@langchain/openai':
         specifier: ^1.8.6
-        version: 1.8.6(@aws-sdk/credential-provider-node@3.972.101)(@langchain/core@1.5.2(@opentelemetry/api@1.9.1)(openai@7.57.0(@aws-sdk/credential-provider-node@3.972.101)(@smithy/signature-v4@5.7.6)(undici@7.30.2)(ws@8.23.0)(zod@4.5.4))(ws@8.23.0))(@smithy/signature-v4@5.7.6)(undici@7.30.2)(ws@8.23.0)
+        version: 1.8.6(@aws-sdk/credential-provider-node@3.972.101)(@langchain/core@1.5.2(@opentelemetry/api@1.9.1)(openai@7.71.0(@aws-sdk/credential-provider-node@3.972.101)(@smithy/signature-v4@5.7.6)(undici@7.30.2)(ws@8.23.0)(zod@4.5.4))(ws@8.23.0))(@smithy/signature-v4@5.7.6)(undici@7.30.2)(ws@8.23.0)
       '@langchain/xai':
         specifier: ^1.5.8
-        version: 1.5.8(@aws-sdk/credential-provider-node@3.972.101)(@langchain/core@1.5.2(@opentelemetry/api@1.9.1)(openai@7.57.0(@aws-sdk/credential-provider-node@3.972.101)(@smithy/signature-v4@5.7.6)(undici@7.30.2)(ws@8.23.0)(zod@4.5.4))(ws@8.23.0))(@smithy/signature-v4@5.7.6)(undici@7.30.2)(ws@8.23.0)
+        version: 1.5.8(@aws-sdk/credential-provider-node@3.972.101)(@langchain/core@1.5.2(@opentelemetry/api@1.9.1)(openai@7.71.0(@aws-sdk/credential-provider-node@3.972.101)(@smithy/signature-v4@5.7.6)(undici@7.30.2)(ws@8.23.0)(zod@4.5.4))(ws@8.23.0))(@smithy/signature-v4@5.7.6)(undici@7.30.2)(ws@8.23.0)
       '@liexp/eslint-config':
         specifier: workspace:*
         version: link:../eslint-config
@@ -428,7 +428,7 @@ importers:
         version: 6.0.0
       langchain:
         specifier: ^1.6.10
-        version: 1.6.10(@langchain/core@1.5.2(@opentelemetry/api@1.9.1)(openai@7.57.0(@aws-sdk/credential-provider-node@3.972.101)(@smithy/signature-v4@5.7.6)(undici@7.30.2)(ws@8.23.0)(zod@4.5.4))(ws@8.23.0))(@opentelemetry/api@1.9.1)(openai@7.57.0(@aws-sdk/credential-provider-node@3.972.101)(@smithy/signature-v4@5.7.6)(undici@7.30.2)(ws@8.23.0)(zod@4.5.4))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(ws@8.23.0)
+        version: 1.6.10(@langchain/core@1.5.2(@opentelemetry/api@1.9.1)(openai@7.71.0(@aws-sdk/credential-provider-node@3.972.101)(@smithy/signature-v4@5.7.6)(undici@7.30.2)(ws@8.23.0)(zod@4.5.4))(ws@8.23.0))(@opentelemetry/api@1.9.1)(openai@7.71.0(@aws-sdk/credential-provider-node@3.972.101)(@smithy/signature-v4@5.7.6)(undici@7.30.2)(ws@8.23.0)(zod@4.5.4))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(ws@8.23.0)
       msw:
         specifier: ^3.0.7
         version: 3.0.7(@types/node@26.6.6)(@typescript/typescript6@6.0.2)(vite@8.3.8(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1))
@@ -641,13 +641,13 @@ importers:
         version: 4.4.3
       langchain:
         specifier: ^1
-        version: 1.6.10(@langchain/core@1.5.2(@opentelemetry/api@1.9.1)(openai@7.57.0(@aws-sdk/credential-provider-node@3.972.101)(@smithy/signature-v4@5.7.6)(undici@7.30.2)(ws@8.23.0)(zod@4.5.4))(ws@8.23.0))(@opentelemetry/api@1.9.1)(openai@7.57.0(@aws-sdk/credential-provider-node@3.972.101)(@smithy/signature-v4@5.7.6)(undici@7.30.2)(ws@8.23.0)(zod@4.5.4))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(ws@8.23.0)
+        version: 1.6.10(@langchain/core@1.5.2(@opentelemetry/api@1.9.1)(openai@7.71.0(@aws-sdk/credential-provider-node@3.972.101)(@smithy/signature-v4@5.7.6)(undici@7.30.2)(ws@8.23.0)(zod@4.5.4))(ws@8.23.0))(@opentelemetry/api@1.9.1)(openai@7.71.0(@aws-sdk/credential-provider-node@3.972.101)(@smithy/signature-v4@5.7.6)(undici@7.30.2)(ws@8.23.0)(zod@4.5.4))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(ws@8.23.0)
       lodash:
         specifier: ^4.18.1
         version: 4.18.1
       openai:
         specifier: ^7
-        version: 7.57.0(@aws-sdk/credential-provider-node@3.972.101)(@smithy/signature-v4@5.7.6)(undici@7.30.2)(ws@8.23.0)(zod@4.5.4)
+        version: 7.71.0(@aws-sdk/credential-provider-node@3.972.101)(@smithy/signature-v4@5.7.6)(undici@7.30.2)(ws@8.23.0)(zod@4.5.4)
       page-metadata-parser:
         specifier: ^1.1.4
         version: 1.1.4
@@ -1063,8 +1063,8 @@ importers:
         specifier: ^30.1.3
         version: 30.1.3(@noble/hashes@1.8.0)
       openai:
-        specifier: ^7.57.0
-        version: 7.57.0(@aws-sdk/credential-provider-node@3.972.101)(@smithy/signature-v4@5.7.6)(undici@8.12.3)(ws@8.23.0)(zod@4.5.4)
+        specifier: ^7.71.0
+        version: 7.71.0(@aws-sdk/credential-provider-node@3.972.101)(@smithy/signature-v4@5.7.6)(undici@8.12.3)(ws@8.23.0)(zod@4.5.4)
       typescript:
         specifier: npm:@typescript/typescript6@^6.0.2
         version: '@typescript/typescript6@6.0.2'
@@ -1126,8 +1126,8 @@ importers:
         specifier: ^2.16.10
         version: 2.16.11
       openai:
-        specifier: ^7.57.0
-        version: 7.57.0(@aws-sdk/credential-provider-node@3.972.101)(@smithy/signature-v4@5.7.6)(undici@8.12.3)(ws@8.23.0)(zod@4.5.4)
+        specifier: ^7.71.0
+        version: 7.71.0(@aws-sdk/credential-provider-node@3.972.101)(@smithy/signature-v4@5.7.6)(undici@8.12.3)(ws@8.23.0)(zod@4.5.4)
       react:
         specifier: ^19.2.0
         version: 19.3.1
@@ -1215,16 +1215,16 @@ importers:
     dependencies:
       '@langchain/anthropic':
         specifier: ^1.6.7
-        version: 1.6.7(@langchain/core@1.5.2(@opentelemetry/api@1.9.1)(openai@7.57.0(@aws-sdk/credential-provider-node@3.972.101)(@smithy/signature-v4@5.7.6)(undici@7.30.2)(ws@8.23.0)(zod@4.5.4))(ws@8.23.0))
+        version: 1.6.7(@langchain/core@1.5.2(@opentelemetry/api@1.9.1)(openai@7.71.0(@aws-sdk/credential-provider-node@3.972.101)(@smithy/signature-v4@5.7.6)(undici@7.30.2)(ws@8.23.0)(zod@4.5.4))(ws@8.23.0))
       '@langchain/mcp-adapters':
         specifier: ^2.0.3
-        version: 2.0.3(@langchain/core@1.5.2(@opentelemetry/api@1.9.1)(openai@7.57.0(@aws-sdk/credential-provider-node@3.972.101)(@smithy/signature-v4@5.7.6)(undici@7.30.2)(ws@8.23.0)(zod@4.5.4))(ws@8.23.0))(@langchain/langgraph@1.7.7(@langchain/core@1.5.2(@opentelemetry/api@1.9.1)(openai@7.57.0(@aws-sdk/credential-provider-node@3.972.101)(@smithy/signature-v4@5.7.6)(undici@7.30.2)(ws@8.23.0)(zod@4.5.4))(ws@8.23.0))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(zod@4.5.4))
+        version: 2.0.3(@langchain/core@1.5.2(@opentelemetry/api@1.9.1)(openai@7.71.0(@aws-sdk/credential-provider-node@3.972.101)(@smithy/signature-v4@5.7.6)(undici@7.30.2)(ws@8.23.0)(zod@4.5.4))(ws@8.23.0))(@langchain/langgraph@1.7.7(@langchain/core@1.5.2(@opentelemetry/api@1.9.1)(openai@7.71.0(@aws-sdk/credential-provider-node@3.972.101)(@smithy/signature-v4@5.7.6)(undici@7.30.2)(ws@8.23.0)(zod@4.5.4))(ws@8.23.0))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(zod@4.5.4))
       '@langchain/openai':
         specifier: ^1.8.6
-        version: 1.8.6(@aws-sdk/credential-provider-node@3.972.101)(@langchain/core@1.5.2(@opentelemetry/api@1.9.1)(openai@7.57.0(@aws-sdk/credential-provider-node@3.972.101)(@smithy/signature-v4@5.7.6)(undici@7.30.2)(ws@8.23.0)(zod@4.5.4))(ws@8.23.0))(@smithy/signature-v4@5.7.6)(undici@7.30.2)(ws@8.23.0)
+        version: 1.8.6(@aws-sdk/credential-provider-node@3.972.101)(@langchain/core@1.5.2(@opentelemetry/api@1.9.1)(openai@7.71.0(@aws-sdk/credential-provider-node@3.972.101)(@smithy/signature-v4@5.7.6)(undici@7.30.2)(ws@8.23.0)(zod@4.5.4))(ws@8.23.0))(@smithy/signature-v4@5.7.6)(undici@7.30.2)(ws@8.23.0)
       '@langchain/xai':
         specifier: ^1.5.8
-        version: 1.5.8(@aws-sdk/credential-provider-node@3.972.101)(@langchain/core@1.5.2(@opentelemetry/api@1.9.1)(openai@7.57.0(@aws-sdk/credential-provider-node@3.972.101)(@smithy/signature-v4@5.7.6)(undici@7.30.2)(ws@8.23.0)(zod@4.5.4))(ws@8.23.0))(@smithy/signature-v4@5.7.6)(undici@7.30.2)(ws@8.23.0)
+        version: 1.5.8(@aws-sdk/credential-provider-node@3.972.101)(@langchain/core@1.5.2(@opentelemetry/api@1.9.1)(openai@7.71.0(@aws-sdk/credential-provider-node@3.972.101)(@smithy/signature-v4@5.7.6)(undici@7.30.2)(ws@8.23.0)(zod@4.5.4))(ws@8.23.0))(@smithy/signature-v4@5.7.6)(undici@7.30.2)(ws@8.23.0)
       '@liexp/backend':
         specifier: workspace:*
         version: link:../../packages/@liexp/backend
@@ -1269,7 +1269,7 @@ importers:
         version: 2.16.11
       langchain:
         specifier: ^1.6.10
-        version: 1.6.10(@langchain/core@1.5.2(@opentelemetry/api@1.9.1)(openai@7.57.0(@aws-sdk/credential-provider-node@3.972.101)(@smithy/signature-v4@5.7.6)(undici@7.30.2)(ws@8.23.0)(zod@4.5.4))(ws@8.23.0))(@opentelemetry/api@1.9.1)(openai@7.57.0(@aws-sdk/credential-provider-node@3.972.101)(@smithy/signature-v4@5.7.6)(undici@7.30.2)(ws@8.23.0)(zod@4.5.4))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(ws@8.23.0)
+        version: 1.6.10(@langchain/core@1.5.2(@opentelemetry/api@1.9.1)(openai@7.71.0(@aws-sdk/credential-provider-node@3.972.101)(@smithy/signature-v4@5.7.6)(undici@7.30.2)(ws@8.23.0)(zod@4.5.4))(ws@8.23.0))(@opentelemetry/api@1.9.1)(openai@7.71.0(@aws-sdk/credential-provider-node@3.972.101)(@smithy/signature-v4@5.7.6)(undici@7.30.2)(ws@8.23.0)(zod@4.5.4))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(ws@8.23.0)
       prompts:
         specifier: ^2.4.2
         version: 2.4.2
@@ -1336,13 +1336,13 @@ importers:
         version: 3.1185.0
       '@langchain/core':
         specifier: ^1.5.2
-        version: 1.5.2(@opentelemetry/api@1.9.1)(openai@7.57.0(@aws-sdk/credential-provider-node@3.972.101)(@smithy/signature-v4@5.7.6)(undici@7.30.2)(ws@8.23.0)(zod@4.5.4))(ws@8.23.0)
+        version: 1.5.2(@opentelemetry/api@1.9.1)(openai@7.71.0(@aws-sdk/credential-provider-node@3.972.101)(@smithy/signature-v4@5.7.6)(undici@7.30.2)(ws@8.23.0)(zod@4.5.4))(ws@8.23.0)
       '@langchain/langgraph':
         specifier: ^1.7.7
-        version: 1.7.7(@langchain/core@1.5.2(@opentelemetry/api@1.9.1)(openai@7.57.0(@aws-sdk/credential-provider-node@3.972.101)(@smithy/signature-v4@5.7.6)(undici@7.30.2)(ws@8.23.0)(zod@4.5.4))(ws@8.23.0))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(zod@4.5.4)
+        version: 1.7.7(@langchain/core@1.5.2(@opentelemetry/api@1.9.1)(openai@7.71.0(@aws-sdk/credential-provider-node@3.972.101)(@smithy/signature-v4@5.7.6)(undici@7.30.2)(ws@8.23.0)(zod@4.5.4))(ws@8.23.0))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(zod@4.5.4)
       '@langchain/mcp-adapters':
         specifier: ^2.0.3
-        version: 2.0.3(@langchain/core@1.5.2(@opentelemetry/api@1.9.1)(openai@7.57.0(@aws-sdk/credential-provider-node@3.972.101)(@smithy/signature-v4@5.7.6)(undici@7.30.2)(ws@8.23.0)(zod@4.5.4))(ws@8.23.0))(@langchain/langgraph@1.7.7(@langchain/core@1.5.2(@opentelemetry/api@1.9.1)(openai@7.57.0(@aws-sdk/credential-provider-node@3.972.101)(@smithy/signature-v4@5.7.6)(undici@7.30.2)(ws@8.23.0)(zod@4.5.4))(ws@8.23.0))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(zod@4.5.4))
+        version: 2.0.3(@langchain/core@1.5.2(@opentelemetry/api@1.9.1)(openai@7.71.0(@aws-sdk/credential-provider-node@3.972.101)(@smithy/signature-v4@5.7.6)(undici@7.30.2)(ws@8.23.0)(zod@4.5.4))(ws@8.23.0))(@langchain/langgraph@1.7.7(@langchain/core@1.5.2(@opentelemetry/api@1.9.1)(openai@7.71.0(@aws-sdk/credential-provider-node@3.972.101)(@smithy/signature-v4@5.7.6)(undici@7.30.2)(ws@8.23.0)(zod@4.5.4))(ws@8.23.0))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(zod@4.5.4))
       '@liexp/backend':
         specifier: workspace:*
         version: link:../../packages/@liexp/backend
@@ -1377,8 +1377,8 @@ importers:
         specifier: ^2.16.10
         version: 2.16.11
       openai:
-        specifier: ^7.57.0
-        version: 7.57.0(@aws-sdk/credential-provider-node@3.972.101)(@smithy/signature-v4@5.7.6)(undici@7.30.2)(ws@8.23.0)(zod@4.5.4)
+        specifier: ^7.71.0
+        version: 7.71.0(@aws-sdk/credential-provider-node@3.972.101)(@smithy/signature-v4@5.7.6)(undici@7.30.2)(ws@8.23.0)(zod@4.5.4)
       pdfjs-dist:
         specifier: ^6.5.438
         version: 6.5.438
@@ -8095,8 +8095,8 @@ packages:
     resolution: {integrity: sha512-YgBpdJHPyQ2UE5x+hlSXcnejzAvD0b22U2OuAP+8OnlJT+PjWPxtgmGqKKc+RgTM63U9gN0YzrYc71R2WT/hTA==}
     engines: {node: '>=18'}
 
-  openai@7.57.0:
-    resolution: {integrity: sha512-RbmrdE5NdfW6nGq/FaCJ3KFCZpotoExPzruQUSMCTw/ouUFO08vpvVdSmgmPxQMFAiv9EXZCEXvcWYU+n6NzsQ==}
+  openai@7.71.0:
+    resolution: {integrity: sha512-kvKhj1q0VhpW+hL4ABELLvOrneaWuBQ16gtj+BvjMwz7vSWneZIwoR1Dhah/eEM7wtt9UuoiD6+BoV3tJbG8CA==}
     engines: {node: '>=22.0.0'}
     peerDependencies:
       '@aws-sdk/credential-provider-node': '>=3.972.0 <4'
@@ -11320,18 +11320,18 @@ snapshots:
 
   '@keyv/serialize@1.1.1': {}
 
-  '@langchain/anthropic@1.6.7(@langchain/core@1.5.2(@opentelemetry/api@1.9.1)(openai@7.57.0(@aws-sdk/credential-provider-node@3.972.101)(@smithy/signature-v4@5.7.6)(undici@7.30.2)(ws@8.23.0)(zod@4.5.4))(ws@8.23.0))':
+  '@langchain/anthropic@1.6.7(@langchain/core@1.5.2(@opentelemetry/api@1.9.1)(openai@7.71.0(@aws-sdk/credential-provider-node@3.972.101)(@smithy/signature-v4@5.7.6)(undici@7.30.2)(ws@8.23.0)(zod@4.5.4))(ws@8.23.0))':
     dependencies:
       '@anthropic-ai/sdk': 1.8.0(zod@4.5.4)
-      '@langchain/core': 1.5.2(@opentelemetry/api@1.9.1)(openai@7.57.0(@aws-sdk/credential-provider-node@3.972.101)(@smithy/signature-v4@5.7.6)(undici@7.30.2)(ws@8.23.0)(zod@4.5.4))(ws@8.23.0)
+      '@langchain/core': 1.5.2(@opentelemetry/api@1.9.1)(openai@7.71.0(@aws-sdk/credential-provider-node@3.972.101)(@smithy/signature-v4@5.7.6)(undici@7.30.2)(ws@8.23.0)(zod@4.5.4))(ws@8.23.0)
       zod: 4.5.4
 
-  '@langchain/core@1.5.2(@opentelemetry/api@1.9.1)(openai@7.57.0(@aws-sdk/credential-provider-node@3.972.101)(@smithy/signature-v4@5.7.6)(undici@7.30.2)(ws@8.23.0)(zod@4.5.4))(ws@8.23.0)':
+  '@langchain/core@1.5.2(@opentelemetry/api@1.9.1)(openai@7.71.0(@aws-sdk/credential-provider-node@3.972.101)(@smithy/signature-v4@5.7.6)(undici@7.30.2)(ws@8.23.0)(zod@4.5.4))(ws@8.23.0)':
     dependencies:
       '@cfworker/json-schema': 4.1.6
       '@standard-schema/spec': 1.1.0
       js-tiktoken: 1.0.21
-      langsmith: 0.11.8(@opentelemetry/api@1.9.1)(openai@7.57.0(@aws-sdk/credential-provider-node@3.972.101)(@smithy/signature-v4@5.7.6)(undici@7.30.2)(ws@8.23.0)(zod@4.5.4))(ws@8.23.0)
+      langsmith: 0.11.8(@opentelemetry/api@1.9.1)(openai@7.71.0(@aws-sdk/credential-provider-node@3.972.101)(@smithy/signature-v4@5.7.6)(undici@7.30.2)(ws@8.23.0)(zod@4.5.4))(ws@8.23.0)
       mustache: 4.2.0
       p-queue: 6.6.2
       zod: 4.5.4
@@ -11342,13 +11342,13 @@ snapshots:
       - openai
       - ws
 
-  '@langchain/langgraph-checkpoint@1.2.3(@langchain/core@1.5.2(@opentelemetry/api@1.9.1)(openai@7.57.0(@aws-sdk/credential-provider-node@3.972.101)(@smithy/signature-v4@5.7.6)(undici@7.30.2)(ws@8.23.0)(zod@4.5.4))(ws@8.23.0))':
+  '@langchain/langgraph-checkpoint@1.2.3(@langchain/core@1.5.2(@opentelemetry/api@1.9.1)(openai@7.71.0(@aws-sdk/credential-provider-node@3.972.101)(@smithy/signature-v4@5.7.6)(undici@7.30.2)(ws@8.23.0)(zod@4.5.4))(ws@8.23.0))':
     dependencies:
-      '@langchain/core': 1.5.2(@opentelemetry/api@1.9.1)(openai@7.57.0(@aws-sdk/credential-provider-node@3.972.101)(@smithy/signature-v4@5.7.6)(undici@7.30.2)(ws@8.23.0)(zod@4.5.4))(ws@8.23.0)
+      '@langchain/core': 1.5.2(@opentelemetry/api@1.9.1)(openai@7.71.0(@aws-sdk/credential-provider-node@3.972.101)(@smithy/signature-v4@5.7.6)(undici@7.30.2)(ws@8.23.0)(zod@4.5.4))(ws@8.23.0)
 
-  '@langchain/langgraph-sdk@1.17.0(@langchain/core@1.5.2(@opentelemetry/api@1.9.1)(openai@7.57.0(@aws-sdk/credential-provider-node@3.972.101)(@smithy/signature-v4@5.7.6)(undici@7.30.2)(ws@8.23.0)(zod@4.5.4))(ws@8.23.0))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
+  '@langchain/langgraph-sdk@1.17.0(@langchain/core@1.5.2(@opentelemetry/api@1.9.1)(openai@7.71.0(@aws-sdk/credential-provider-node@3.972.101)(@smithy/signature-v4@5.7.6)(undici@7.30.2)(ws@8.23.0)(zod@4.5.4))(ws@8.23.0))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
     dependencies:
-      '@langchain/core': 1.5.2(@opentelemetry/api@1.9.1)(openai@7.57.0(@aws-sdk/credential-provider-node@3.972.101)(@smithy/signature-v4@5.7.6)(undici@7.30.2)(ws@8.23.0)(zod@4.5.4))(ws@8.23.0)
+      '@langchain/core': 1.5.2(@opentelemetry/api@1.9.1)(openai@7.71.0(@aws-sdk/credential-provider-node@3.972.101)(@smithy/signature-v4@5.7.6)(undici@7.30.2)(ws@8.23.0)(zod@4.5.4))(ws@8.23.0)
       '@langchain/protocol': 0.0.21
       '@types/json-schema': 7.0.15
       p-queue: 9.3.3
@@ -11357,11 +11357,11 @@ snapshots:
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
 
-  '@langchain/langgraph@1.7.7(@langchain/core@1.5.2(@opentelemetry/api@1.9.1)(openai@7.57.0(@aws-sdk/credential-provider-node@3.972.101)(@smithy/signature-v4@5.7.6)(undici@7.30.2)(ws@8.23.0)(zod@4.5.4))(ws@8.23.0))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(zod@4.5.4)':
+  '@langchain/langgraph@1.7.7(@langchain/core@1.5.2(@opentelemetry/api@1.9.1)(openai@7.71.0(@aws-sdk/credential-provider-node@3.972.101)(@smithy/signature-v4@5.7.6)(undici@7.30.2)(ws@8.23.0)(zod@4.5.4))(ws@8.23.0))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(zod@4.5.4)':
     dependencies:
-      '@langchain/core': 1.5.2(@opentelemetry/api@1.9.1)(openai@7.57.0(@aws-sdk/credential-provider-node@3.972.101)(@smithy/signature-v4@5.7.6)(undici@7.30.2)(ws@8.23.0)(zod@4.5.4))(ws@8.23.0)
-      '@langchain/langgraph-checkpoint': 1.2.3(@langchain/core@1.5.2(@opentelemetry/api@1.9.1)(openai@7.57.0(@aws-sdk/credential-provider-node@3.972.101)(@smithy/signature-v4@5.7.6)(undici@7.30.2)(ws@8.23.0)(zod@4.5.4))(ws@8.23.0))
-      '@langchain/langgraph-sdk': 1.17.0(@langchain/core@1.5.2(@opentelemetry/api@1.9.1)(openai@7.57.0(@aws-sdk/credential-provider-node@3.972.101)(@smithy/signature-v4@5.7.6)(undici@7.30.2)(ws@8.23.0)(zod@4.5.4))(ws@8.23.0))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      '@langchain/core': 1.5.2(@opentelemetry/api@1.9.1)(openai@7.71.0(@aws-sdk/credential-provider-node@3.972.101)(@smithy/signature-v4@5.7.6)(undici@7.30.2)(ws@8.23.0)(zod@4.5.4))(ws@8.23.0)
+      '@langchain/langgraph-checkpoint': 1.2.3(@langchain/core@1.5.2(@opentelemetry/api@1.9.1)(openai@7.71.0(@aws-sdk/credential-provider-node@3.972.101)(@smithy/signature-v4@5.7.6)(undici@7.30.2)(ws@8.23.0)(zod@4.5.4))(ws@8.23.0))
+      '@langchain/langgraph-sdk': 1.17.0(@langchain/core@1.5.2(@opentelemetry/api@1.9.1)(openai@7.71.0(@aws-sdk/credential-provider-node@3.972.101)(@smithy/signature-v4@5.7.6)(undici@7.30.2)(ws@8.23.0)(zod@4.5.4))(ws@8.23.0))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@langchain/protocol': 0.0.21
       '@standard-schema/spec': 1.1.0
       zod: 4.5.4
@@ -11369,19 +11369,19 @@ snapshots:
       - react
       - react-dom
 
-  '@langchain/mcp-adapters@2.0.3(@langchain/core@1.5.2(@opentelemetry/api@1.9.1)(openai@7.57.0(@aws-sdk/credential-provider-node@3.972.101)(@smithy/signature-v4@5.7.6)(undici@7.30.2)(ws@8.23.0)(zod@4.5.4))(ws@8.23.0))(@langchain/langgraph@1.7.7(@langchain/core@1.5.2(@opentelemetry/api@1.9.1)(openai@7.57.0(@aws-sdk/credential-provider-node@3.972.101)(@smithy/signature-v4@5.7.6)(undici@7.30.2)(ws@8.23.0)(zod@4.5.4))(ws@8.23.0))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(zod@4.5.4))':
+  '@langchain/mcp-adapters@2.0.3(@langchain/core@1.5.2(@opentelemetry/api@1.9.1)(openai@7.71.0(@aws-sdk/credential-provider-node@3.972.101)(@smithy/signature-v4@5.7.6)(undici@7.30.2)(ws@8.23.0)(zod@4.5.4))(ws@8.23.0))(@langchain/langgraph@1.7.7(@langchain/core@1.5.2(@opentelemetry/api@1.9.1)(openai@7.71.0(@aws-sdk/credential-provider-node@3.972.101)(@smithy/signature-v4@5.7.6)(undici@7.30.2)(ws@8.23.0)(zod@4.5.4))(ws@8.23.0))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(zod@4.5.4))':
     dependencies:
-      '@langchain/core': 1.5.2(@opentelemetry/api@1.9.1)(openai@7.57.0(@aws-sdk/credential-provider-node@3.972.101)(@smithy/signature-v4@5.7.6)(undici@7.30.2)(ws@8.23.0)(zod@4.5.4))(ws@8.23.0)
-      '@langchain/langgraph': 1.7.7(@langchain/core@1.5.2(@opentelemetry/api@1.9.1)(openai@7.57.0(@aws-sdk/credential-provider-node@3.972.101)(@smithy/signature-v4@5.7.6)(undici@7.30.2)(ws@8.23.0)(zod@4.5.4))(ws@8.23.0))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(zod@4.5.4)
+      '@langchain/core': 1.5.2(@opentelemetry/api@1.9.1)(openai@7.71.0(@aws-sdk/credential-provider-node@3.972.101)(@smithy/signature-v4@5.7.6)(undici@7.30.2)(ws@8.23.0)(zod@4.5.4))(ws@8.23.0)
+      '@langchain/langgraph': 1.7.7(@langchain/core@1.5.2(@opentelemetry/api@1.9.1)(openai@7.71.0(@aws-sdk/credential-provider-node@3.972.101)(@smithy/signature-v4@5.7.6)(undici@7.30.2)(ws@8.23.0)(zod@4.5.4))(ws@8.23.0))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(zod@4.5.4)
       '@modelcontextprotocol/client': 2.4.0
       '@modelcontextprotocol/core': 2.4.0
       zod: 4.5.4
 
-  '@langchain/openai@1.8.6(@aws-sdk/credential-provider-node@3.972.101)(@langchain/core@1.5.2(@opentelemetry/api@1.9.1)(openai@7.57.0(@aws-sdk/credential-provider-node@3.972.101)(@smithy/signature-v4@5.7.6)(undici@7.30.2)(ws@8.23.0)(zod@4.5.4))(ws@8.23.0))(@smithy/signature-v4@5.7.6)(undici@7.30.2)(ws@8.23.0)':
+  '@langchain/openai@1.8.6(@aws-sdk/credential-provider-node@3.972.101)(@langchain/core@1.5.2(@opentelemetry/api@1.9.1)(openai@7.71.0(@aws-sdk/credential-provider-node@3.972.101)(@smithy/signature-v4@5.7.6)(undici@7.30.2)(ws@8.23.0)(zod@4.5.4))(ws@8.23.0))(@smithy/signature-v4@5.7.6)(undici@7.30.2)(ws@8.23.0)':
     dependencies:
-      '@langchain/core': 1.5.2(@opentelemetry/api@1.9.1)(openai@7.57.0(@aws-sdk/credential-provider-node@3.972.101)(@smithy/signature-v4@5.7.6)(undici@7.30.2)(ws@8.23.0)(zod@4.5.4))(ws@8.23.0)
+      '@langchain/core': 1.5.2(@opentelemetry/api@1.9.1)(openai@7.71.0(@aws-sdk/credential-provider-node@3.972.101)(@smithy/signature-v4@5.7.6)(undici@7.30.2)(ws@8.23.0)(zod@4.5.4))(ws@8.23.0)
       js-tiktoken: 1.0.21
-      openai: 7.57.0(@aws-sdk/credential-provider-node@3.972.101)(@smithy/signature-v4@5.7.6)(undici@7.30.2)(ws@8.23.0)(zod@4.5.4)
+      openai: 7.71.0(@aws-sdk/credential-provider-node@3.972.101)(@smithy/signature-v4@5.7.6)(undici@7.30.2)(ws@8.23.0)(zod@4.5.4)
       zod: 4.5.4
     transitivePeerDependencies:
       - '@aws-sdk/credential-provider-node'
@@ -11393,10 +11393,10 @@ snapshots:
 
   '@langchain/protocol@0.0.21': {}
 
-  '@langchain/xai@1.5.8(@aws-sdk/credential-provider-node@3.972.101)(@langchain/core@1.5.2(@opentelemetry/api@1.9.1)(openai@7.57.0(@aws-sdk/credential-provider-node@3.972.101)(@smithy/signature-v4@5.7.6)(undici@7.30.2)(ws@8.23.0)(zod@4.5.4))(ws@8.23.0))(@smithy/signature-v4@5.7.6)(undici@7.30.2)(ws@8.23.0)':
+  '@langchain/xai@1.5.8(@aws-sdk/credential-provider-node@3.972.101)(@langchain/core@1.5.2(@opentelemetry/api@1.9.1)(openai@7.71.0(@aws-sdk/credential-provider-node@3.972.101)(@smithy/signature-v4@5.7.6)(undici@7.30.2)(ws@8.23.0)(zod@4.5.4))(ws@8.23.0))(@smithy/signature-v4@5.7.6)(undici@7.30.2)(ws@8.23.0)':
     dependencies:
-      '@langchain/core': 1.5.2(@opentelemetry/api@1.9.1)(openai@7.57.0(@aws-sdk/credential-provider-node@3.972.101)(@smithy/signature-v4@5.7.6)(undici@7.30.2)(ws@8.23.0)(zod@4.5.4))(ws@8.23.0)
-      '@langchain/openai': 1.8.6(@aws-sdk/credential-provider-node@3.972.101)(@langchain/core@1.5.2(@opentelemetry/api@1.9.1)(openai@7.57.0(@aws-sdk/credential-provider-node@3.972.101)(@smithy/signature-v4@5.7.6)(undici@7.30.2)(ws@8.23.0)(zod@4.5.4))(ws@8.23.0))(@smithy/signature-v4@5.7.6)(undici@7.30.2)(ws@8.23.0)
+      '@langchain/core': 1.5.2(@opentelemetry/api@1.9.1)(openai@7.71.0(@aws-sdk/credential-provider-node@3.972.101)(@smithy/signature-v4@5.7.6)(undici@7.30.2)(ws@8.23.0)(zod@4.5.4))(ws@8.23.0)
+      '@langchain/openai': 1.8.6(@aws-sdk/credential-provider-node@3.972.101)(@langchain/core@1.5.2(@opentelemetry/api@1.9.1)(openai@7.71.0(@aws-sdk/credential-provider-node@3.972.101)(@smithy/signature-v4@5.7.6)(undici@7.30.2)(ws@8.23.0)(zod@4.5.4))(ws@8.23.0))(@smithy/signature-v4@5.7.6)(undici@7.30.2)(ws@8.23.0)
     transitivePeerDependencies:
       - '@aws-sdk/credential-provider-node'
       - '@smithy/hash-node'
@@ -15844,12 +15844,12 @@ snapshots:
     transitivePeerDependencies:
       - '@clack/prompts'
 
-  langchain@1.6.10(@langchain/core@1.5.2(@opentelemetry/api@1.9.1)(openai@7.57.0(@aws-sdk/credential-provider-node@3.972.101)(@smithy/signature-v4@5.7.6)(undici@7.30.2)(ws@8.23.0)(zod@4.5.4))(ws@8.23.0))(@opentelemetry/api@1.9.1)(openai@7.57.0(@aws-sdk/credential-provider-node@3.972.101)(@smithy/signature-v4@5.7.6)(undici@7.30.2)(ws@8.23.0)(zod@4.5.4))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(ws@8.23.0):
+  langchain@1.6.10(@langchain/core@1.5.2(@opentelemetry/api@1.9.1)(openai@7.71.0(@aws-sdk/credential-provider-node@3.972.101)(@smithy/signature-v4@5.7.6)(undici@7.30.2)(ws@8.23.0)(zod@4.5.4))(ws@8.23.0))(@opentelemetry/api@1.9.1)(openai@7.71.0(@aws-sdk/credential-provider-node@3.972.101)(@smithy/signature-v4@5.7.6)(undici@7.30.2)(ws@8.23.0)(zod@4.5.4))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(ws@8.23.0):
     dependencies:
-      '@langchain/core': 1.5.2(@opentelemetry/api@1.9.1)(openai@7.57.0(@aws-sdk/credential-provider-node@3.972.101)(@smithy/signature-v4@5.7.6)(undici@7.30.2)(ws@8.23.0)(zod@4.5.4))(ws@8.23.0)
-      '@langchain/langgraph': 1.7.7(@langchain/core@1.5.2(@opentelemetry/api@1.9.1)(openai@7.57.0(@aws-sdk/credential-provider-node@3.972.101)(@smithy/signature-v4@5.7.6)(undici@7.30.2)(ws@8.23.0)(zod@4.5.4))(ws@8.23.0))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(zod@4.5.4)
-      '@langchain/langgraph-checkpoint': 1.2.3(@langchain/core@1.5.2(@opentelemetry/api@1.9.1)(openai@7.57.0(@aws-sdk/credential-provider-node@3.972.101)(@smithy/signature-v4@5.7.6)(undici@7.30.2)(ws@8.23.0)(zod@4.5.4))(ws@8.23.0))
-      langsmith: 0.11.8(@opentelemetry/api@1.9.1)(openai@7.57.0(@aws-sdk/credential-provider-node@3.972.101)(@smithy/signature-v4@5.7.6)(undici@7.30.2)(ws@8.23.0)(zod@4.5.4))(ws@8.23.0)
+      '@langchain/core': 1.5.2(@opentelemetry/api@1.9.1)(openai@7.71.0(@aws-sdk/credential-provider-node@3.972.101)(@smithy/signature-v4@5.7.6)(undici@7.30.2)(ws@8.23.0)(zod@4.5.4))(ws@8.23.0)
+      '@langchain/langgraph': 1.7.7(@langchain/core@1.5.2(@opentelemetry/api@1.9.1)(openai@7.71.0(@aws-sdk/credential-provider-node@3.972.101)(@smithy/signature-v4@5.7.6)(undici@7.30.2)(ws@8.23.0)(zod@4.5.4))(ws@8.23.0))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(zod@4.5.4)
+      '@langchain/langgraph-checkpoint': 1.2.3(@langchain/core@1.5.2(@opentelemetry/api@1.9.1)(openai@7.71.0(@aws-sdk/credential-provider-node@3.972.101)(@smithy/signature-v4@5.7.6)(undici@7.30.2)(ws@8.23.0)(zod@4.5.4))(ws@8.23.0))
+      langsmith: 0.11.8(@opentelemetry/api@1.9.1)(openai@7.71.0(@aws-sdk/credential-provider-node@3.972.101)(@smithy/signature-v4@5.7.6)(undici@7.30.2)(ws@8.23.0)(zod@4.5.4))(ws@8.23.0)
       zod: 4.5.4
     transitivePeerDependencies:
       - '@opentelemetry/api'
@@ -15860,12 +15860,12 @@ snapshots:
       - react-dom
       - ws
 
-  langsmith@0.11.8(@opentelemetry/api@1.9.1)(openai@7.57.0(@aws-sdk/credential-provider-node@3.972.101)(@smithy/signature-v4@5.7.6)(undici@7.30.2)(ws@8.23.0)(zod@4.5.4))(ws@8.23.0):
+  langsmith@0.11.8(@opentelemetry/api@1.9.1)(openai@7.71.0(@aws-sdk/credential-provider-node@3.972.101)(@smithy/signature-v4@5.7.6)(undici@7.30.2)(ws@8.23.0)(zod@4.5.4))(ws@8.23.0):
     dependencies:
       p-queue: 6.6.2
     optionalDependencies:
       '@opentelemetry/api': 1.9.1
-      openai: 7.57.0(@aws-sdk/credential-provider-node@3.972.101)(@smithy/signature-v4@5.7.6)(undici@7.30.2)(ws@8.23.0)(zod@4.5.4)
+      openai: 7.71.0(@aws-sdk/credential-provider-node@3.972.101)(@smithy/signature-v4@5.7.6)(undici@7.30.2)(ws@8.23.0)(zod@4.5.4)
       ws: 8.23.0
 
   lazy-cache@0.2.7: {}
@@ -16587,7 +16587,7 @@ snapshots:
       is-inside-container: 1.0.0
       wsl-utils: 0.1.0
 
-  openai@7.57.0(@aws-sdk/credential-provider-node@3.972.101)(@smithy/signature-v4@5.7.6)(undici@7.30.2)(ws@8.23.0)(zod@4.5.4):
+  openai@7.71.0(@aws-sdk/credential-provider-node@3.972.101)(@smithy/signature-v4@5.7.6)(undici@7.30.2)(ws@8.23.0)(zod@4.5.4):
     optionalDependencies:
       '@aws-sdk/credential-provider-node': 3.972.101
       '@smithy/signature-v4': 5.7.6
@@ -16595,7 +16595,7 @@ snapshots:
       ws: 8.23.0
       zod: 4.5.4
 
-  openai@7.57.0(@aws-sdk/credential-provider-node@3.972.101)(@smithy/signature-v4@5.7.6)(undici@8.12.3)(ws@8.23.0)(zod@4.5.4):
+  openai@7.71.0(@aws-sdk/credential-provider-node@3.972.101)(@smithy/signature-v4@5.7.6)(undici@8.12.3)(ws@8.23.0)(zod@4.5.4):
     optionalDependencies:
       '@aws-sdk/credential-provider-node': 3.972.101
       '@smithy/signature-v4': 5.7.6
