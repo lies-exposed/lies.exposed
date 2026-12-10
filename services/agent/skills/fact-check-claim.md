@@ -13,8 +13,8 @@ Restate it as one checkable sentence: who, did what, when, how much. If it is va
 ## 2. Platform first (if you have the platform MCP tools)
 
 ```
-findEvents({ "query": "<keywords>", "end": 20 })
-findActors({ "fullName": "<name>" })  /  findGroups({ "query": "<name>" })
+find_events({ "query": "<keywords>", "end": 20 })
+find_actors({ "fullName": "<name>" })  /  find_groups({ "query": "<name>" })
 ```
 Curated platform events are the baseline. Researcher agents without these tools: skip this step and say platform data was not checked.
 
@@ -38,4 +38,4 @@ One of: **Supported**, **Partly supported**, **Unsupported**, **Contradicted**, 
 
 ## 6. Store (only if asked, platform agents only)
 
-Save sources with `createLink`, and if the claim is a dated fact worth recording use `event-create` (Quote for statements, Uncategorized otherwise), as draft unless primary-sourced.
+Save sources with `create_link`, and if the claim is a dated fact worth recording use `event-create` (Quote for statements, Uncategorized otherwise), as draft unless primary-sourced.

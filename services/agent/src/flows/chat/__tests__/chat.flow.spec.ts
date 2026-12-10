@@ -348,19 +348,19 @@ describe("processStreamEvent", () => {
   });
 
   test("on_tool_start emits tool_call_start with serialized input", () => {
-    const event = toolStartEvent("findActors", {
+    const event = toolStartEvent("find_actors", {
       fullName: "Test Actor",
     });
     const [events] = processStreamEvent(event, state(), "msg-1");
     expect(events).toHaveLength(1);
     expect(events[0].type).toBe("tool_call_start");
-    expect(events[0].tool_call?.name).toBe("findActors");
+    expect(events[0].tool_call?.name).toBe("find_actors");
     expect(events[0].tool_call?.id).toBe("run-tool-1");
     expect(events[0].tool_call?.arguments).toContain("Test Actor");
   });
 
   test("on_tool_end emits tool_call_end with string output", () => {
-    const event = toolEndEvent("findActors", "actor results here");
+    const event = toolEndEvent("find_actors", "actor results here");
     const [events] = processStreamEvent(event, state(), "msg-1");
     expect(events).toHaveLength(1);
     expect(events[0].type).toBe("tool_call_end");
@@ -368,7 +368,7 @@ describe("processStreamEvent", () => {
   });
 
   test("on_tool_end serializes non-string output", () => {
-    const event = toolEndEvent("findActors", [{ id: "1", name: "Actor A" }]);
+    const event = toolEndEvent("find_actors", [{ id: "1", name: "Actor A" }]);
     const [events] = processStreamEvent(event, state(), "msg-1");
     expect(typeof events[0].tool_call?.result).toBe("string");
     expect(events[0].tool_call?.result).toContain("Actor A");
@@ -991,7 +991,7 @@ describe("chat.flow", () => {
             invoke: vi.fn(),
             streamEvents: vi.fn().mockImplementation(() =>
               asyncEvents([
-                toolStartEvent("findActors", {
+                toolStartEvent("find_actors", {
                   fullName: "Test Actor",
                 }),
                 chatModelEvent("Here are the actors."),
@@ -1004,7 +1004,7 @@ describe("chat.flow", () => {
       const events = await collect(ctx);
       const toolStart = events.find((e) => e.type === "tool_call_start");
       expect(toolStart).toBeDefined();
-      expect(toolStart.tool_call.name).toBe("findActors");
+      expect(toolStart.tool_call.name).toBe("find_actors");
       expect(toolStart.tool_call.arguments).toContain("Test Actor");
     });
 
@@ -1017,9 +1017,9 @@ describe("chat.flow", () => {
               .fn()
               .mockImplementation(() =>
                 asyncEvents([
-                  toolStartEvent("findActors", { ids: ["123"] }),
+                  toolStartEvent("find_actors", { ids: ["123"] }),
                   toolEndEvent(
-                    "findActors",
+                    "find_actors",
                     JSON.stringify({ id: "123", fullName: "Test" }),
                   ),
                   chatModelEvent("Found the actor."),
@@ -1032,7 +1032,7 @@ describe("chat.flow", () => {
       const events = await collect(ctx);
       const toolEnd = events.find((e) => e.type === "tool_call_end");
       expect(toolEnd).toBeDefined();
-      expect(toolEnd.tool_call.name).toBe("findActors");
+      expect(toolEnd.tool_call.name).toBe("find_actors");
       expect(toolEnd.tool_call.result).toContain("Test");
     });
 

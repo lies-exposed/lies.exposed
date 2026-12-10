@@ -47,7 +47,7 @@ Find operations for searching with optional filters.
 
 **Signature:** `findEntity(filters?) → Entity[]`
 
-**Examples:** `findActors`, `findGroups`, `findEvents`, `findLinks`, `findMedia`, `findAreas`
+**Examples:** `find_actors`, `find_groups`, `find_events`, `find_links`, `find_media`, `find_areas`
 
 **Features:**
 - 4-7 optional parameters with sensible defaults
@@ -57,7 +57,7 @@ Find operations for searching with optional filters.
 
 **Example: Find Actors**
 ```typescript
-findActors({
+find_actors({
   fullName?: string,           // Search by name
   memberIn?: UUID[],          // Filter by group membership
   sort?: "fullName" | "createdAt",
@@ -80,7 +80,7 @@ findActors({
 
 Single tool for creating all event types using a type discriminator.
 
-**Signature:** `createEvent(params) → Event`
+**Signature:** `create_event(params) → Event`
 
 **Supported Event Types:**
 - `Book` - Book publication events
@@ -94,7 +94,7 @@ Single tool for creating all event types using a type discriminator.
 
 **Implementation:**
 ```typescript
-createEvent({
+create_event({
   type: "Book" | "Quote" | "Death" | "Patent" | ...,
   date: "YYYY-MM-DD",
   title?: string,
@@ -124,11 +124,11 @@ createEvent({
 
 Create new actors (people) and groups (organizations).
 
-**Signature:** `createActor(params) → Actor` or `createGroup(params) → Group`
+**Signature:** `create_actor(params) → Actor` or `create_group(params) → Group`
 
 **Actor Creation:**
 ```typescript
-createActor({
+create_actor({
   username: string,            // Unique identifier
   fullName: string,            // Display name
   config?: {
@@ -144,7 +144,7 @@ createActor({
 
 **Group Creation:**
 ```typescript
-createGroup({
+create_group({
   username: string,            // Unique identifier
   name: string,                // Display name
   config?: {
@@ -159,8 +159,8 @@ createGroup({
 
 **Best Practice:** Search first to avoid creating duplicates
 ```
-1. findActors(fullName)  → Check if already exists
-2. If not found: createActor(username, fullName, config)
+1. find_actors(fullName)  → Check if already exists
+2. If not found: create_actor(username, fullName, config)
 3. Proceed with the actor's UUID
 ```
 
@@ -172,7 +172,7 @@ Create references to external content.
 
 **Create Link:**
 ```typescript
-createLink({
+create_link({
   url: string,                 // Web address
   title?: string,              // Display title
   description?: string,        // Content summary
@@ -200,7 +200,7 @@ Create geographical entities.
 
 **Create Area:**
 ```typescript
-createArea({
+create_area({
   name: string,                // Area name
   areaType?: "Country" | "Region" | "City",
   config?: {
@@ -218,13 +218,13 @@ Update any entity by providing only the fields to change.
 
 **Signature:** `editEntity(id, updates?) → Entity`
 
-**Tools:** `editActor`, `editGroup`, `editLink`, `editArea`, `editMedia`, `editEvent`
+**Tools:** `edit_actor`, `edit_group`, `edit_link`, `edit_area`, `edit_media`, `edit_event`
 
 **Key characteristic:** Only `id` is required. All other fields are optional.
 
 **How it works:**
 ```typescript
-editActor({
+edit_actor({
   id: UUID,                    // Required: which actor to update
   
   // Optional: provide only fields to change
@@ -245,7 +245,7 @@ editActor({
 **Example:**
 ```typescript
 // Only update the name, everything else stays the same
-editActor({
+edit_actor({
   id: "550e8400-e29b-41d4-a716-446655440000",
   fullName: "New Name"
 })
@@ -253,7 +253,7 @@ editActor({
 
 **For Events (type-specific):**
 ```typescript
-editEvent({
+edit_event({
   id: UUID,
   
   // Common fields
@@ -280,10 +280,10 @@ editEvent({
 Always search first to avoid duplicates:
 
 ```
-1. Use findActors(fullName) to search for existing entity
+1. Use find_actors(fullName) to search for existing entity
 2. Check results for matches
 3. If found: Use existing UUID
-4. If not found: createActor(username, fullName, config)
+4. If not found: create_actor(username, fullName, config)
 ```
 
 **Why?** Duplicates cause:
@@ -298,9 +298,9 @@ Build complex objects from smaller components:
 
 ```
 1. uploadMediaFromURL(url) → { mediaId: UUID }
-2. findActors(author_name) → { id: UUID, ... }
-3. findGroups(publisher_name) → { id: UUID, ... }
-4. createEvent({
+2. find_actors(author_name) → { id: UUID, ... }
+3. find_groups(publisher_name) → { id: UUID, ... }
+4. create_event({
      type: "Book",
      date: "2024-01-15",
      payload: {
@@ -319,8 +319,8 @@ Build complex objects from smaller components:
 Efficiently update one or more fields:
 
 ```
-1. findActors(name) → Get the actor
-2. editActor({
+1. find_actors(name) → Get the actor
+2. edit_actor({
      id: actor_id,
      fullName: "Updated Name",  // Only change this
      // Other fields omitted - they keep current values
@@ -336,9 +336,9 @@ Efficiently update one or more fields:
 | Tool Type | Required | Optional |
 |-----------|----------|----------|
 | **GET** (getActor) | `id` | None |
-| **FIND** (findActors) | None | All filters |
-| **CREATE** (createActor) | `username`, `fullName` | `config.*` |
-| **EDIT** (editActor) | `id` | All fields |
+| **FIND** (find_actors) | None | All filters |
+| **CREATE** (create_actor) | `username`, `fullName` | `config.*` |
+| **EDIT** (edit_actor) | `id` | All fields |
 | **CREATE Event** | `type`, `date` | `payload.*`, others |
 
 ### Date Format
@@ -397,52 +397,52 @@ All tools return structured responses:
 
 ### Actors (4 tools)
 - **getActor** - Retrieve by ID
-- **findActors** - Search with filters
-- **createActor** - Create new person
-- **editActor** - Update person details
+- **find_actors** - Search with filters
+- **create_actor** - Create new person
+- **edit_actor** - Update person details
 
 ### Groups (5 tools)
 - **getGroup** - Retrieve by ID
-- **findGroups** - Search with filters
-- **createGroup** - Create new organization
-- **editGroup** - Update organization details
-- **createGroupMember** - Add an actor to a group (membership with start/end date and role)
+- **find_groups** - Search with filters
+- **create_group** - Create new organization
+- **edit_group** - Update organization details
+- **create_group_member** - Add an actor to a group (membership with start/end date and role)
 
 ### Events (11 tools)
 - **getEvent** - Retrieve by ID
-- **findEvents** - Search with filters
-- **createEvent** - Create any event type (unified)
-- **editEvent** - Update event details
-- **createBookEvent** - Deprecated (use createEvent)
-- **createQuoteEvent** - Deprecated (use createEvent)
-- **createPatentEvent** - Deprecated (use createEvent)
-- **createDeathEvent** - Deprecated (use createEvent)
-- **createDocumentaryEvent** - Deprecated (use createEvent)
-- **createScientificStudyEvent** - Deprecated (use createEvent)
-- **createTransactionEvent** - Deprecated (use createEvent)
+- **find_events** - Search with filters
+- **create_event** - Create any event type (unified)
+- **edit_event** - Update event details
+- **createBookEvent** - Deprecated (use create_event)
+- **createQuoteEvent** - Deprecated (use create_event)
+- **createPatentEvent** - Deprecated (use create_event)
+- **createDeathEvent** - Deprecated (use create_event)
+- **createDocumentaryEvent** - Deprecated (use create_event)
+- **createScientificStudyEvent** - Deprecated (use create_event)
+- **createTransactionEvent** - Deprecated (use create_event)
 
 ### Links (4 tools)
 - **getLink** - Retrieve by ID
-- **findLinks** - Search with filters
-- **createLink** - Create web reference
-- **editLink** - Update link details
+- **find_links** - Search with filters
+- **create_link** - Create web reference
+- **edit_link** - Update link details
 
 ### Media (5 tools)
 - **getMedia** - Retrieve by ID
-- **findMedia** - Search with filters
+- **find_media** - Search with filters
 - **uploadMediaFromURL** - Create from web source
 - **uploadMediaFromFile** - Create from file upload
-- **editMedia** - Update media details
+- **edit_media** - Update media details
 
 ### Areas (4 tools)
 - **getArea** - Retrieve by ID
-- **findAreas** - Search with filters
-- **createArea** - Create geographical area
-- **editArea** - Update area details
+- **find_areas** - Search with filters
+- **create_area** - Create geographical area
+- **edit_area** - Update area details
 
 ### Nations (2 tools)
 - **getNation** - Retrieve by ID
-- **findNations** - Search with filters
+- **find_nations** - Search with filters
 
 ### Utilities (1 tool)
 - **formatMarkdown** - Format text for display
@@ -455,13 +455,13 @@ All tools return structured responses:
 
 ```typescript
 // Step 1: Find or create author
-const authors = findActors({ fullName: "Jane Smith" });
+const authors = find_actors({ fullName: "Jane Smith" });
 let authorId;
 
 if (authors.actors.length > 0) {
   authorId = authors.actors[0].id;
 } else {
-  const newAuthor = createActor({
+  const newAuthor = create_actor({
     username: "jane_smith",
     fullName: "Jane Smith"
   });
@@ -475,7 +475,7 @@ const media = uploadMediaFromURL({
 });
 
 // Step 3: Create event
-const event = createEvent({
+const event = create_event({
   type: "Book",
   date: "2024-01-15",
   title: "The Great Work",
@@ -493,11 +493,11 @@ const event = createEvent({
 
 ```typescript
 // Find the actor
-const results = findActors({ fullName: "John Doe" });
+const results = find_actors({ fullName: "John Doe" });
 const actor = results.actors[0];
 
 // Update only necessary fields
-const updated = editActor({
+const updated = edit_actor({
   id: actor.id,
   description: "Updated biography",
   excerpt: "Short summary"
@@ -509,11 +509,11 @@ const updated = editActor({
 
 ```typescript
 // Gather all participants
-const authors = findActors({ fullName: "Alice Johnson" });
-const publishers = findGroups({ name: "Academic Press" });
+const authors = find_actors({ fullName: "Alice Johnson" });
+const publishers = find_groups({ name: "Academic Press" });
 
 // Create event
-const event = createEvent({
+const event = create_event({
   type: "ScientificStudy",
   date: "2024-02-20",
   title: "Novel Research Findings",
@@ -567,7 +567,7 @@ const actor = getActor(actor_id);  // Throws if not found
 const media = getMedia(media_id);  // Throws if not found
 
 // Then create event with verified IDs
-createEvent({
+create_event({
   // Safe: we verified these exist
   payload: {
     authors: [{ type: "Actor", id: actor.id }]
@@ -586,14 +586,14 @@ For large datasets, use `start` and `end` parameters:
 
 ```typescript
 // Get first 10 results
-findActors({
+find_actors({
   fullName: "John",
   start: 0,
   end: 10
 })
 
 // Get next 10 results (results 11-20)
-findActors({
+find_actors({
   fullName: "John",
   start: 10,
   end: 20
@@ -605,19 +605,19 @@ findActors({
 **Good:** Batch operations together
 ```typescript
 // Search once for all needed entities
-const actors = findActors({ fullName });
-const groups = findGroups({ name });
+const actors = find_actors({ fullName });
+const groups = find_groups({ name });
 const media = uploadMediaFromURL({ url });
 
 // Then create event with all gathered IDs
-createEvent({ /* ... */ });
+create_event({ /* ... */ });
 ```
 
 **Avoid:** Multiple searches for same entity
 ```typescript
 // Don't do this repeatedly:
-findActors({ fullName });  // Call 1
-findActors({ fullName });  // Call 2 (duplicate)
+find_actors({ fullName });  // Call 1
+find_actors({ fullName });  // Call 2 (duplicate)
 ```
 
 ---
@@ -630,12 +630,12 @@ All 41 tools are available to agents by default.
 
 ### Recommended Tool Order (by frequency)
 
-1. **findActors** - Most used for searching
-2. **findGroups** - Searching organizations
-3. **findEvents** - Searching events
-4. **createEvent** - Creating events
-5. **editActor** - Updating entities
-6. **editEvent** - Updating events
+1. **find_actors** - Most used for searching
+2. **find_groups** - Searching organizations
+3. **find_events** - Searching events
+4. **create_event** - Creating events
+5. **edit_actor** - Updating entities
+6. **edit_event** - Updating events
 
 ### Decision-Making by Agents
 
@@ -675,7 +675,7 @@ Tools support the workflow:
 
 - All 8 specialized event creation tools (createBookEvent, etc.) still available
 - All old API contracts unchanged
-- New code should use `createEvent` (unified)
+- New code should use `create_event` (unified)
 - Old code using specialized tools continues to work
 
 **Migration path for legacy code:**
@@ -687,7 +687,7 @@ const event = createBookEvent({
 });
 
 // New way (preferred)
-const event = createEvent({
+const event = create_event({
   type: "Book",
   // ...
 });
@@ -725,19 +725,19 @@ services/api/src/routes/mcp/tools/
 
 | Tool | Purpose | Usage |
 |------|---------|-------|
-| **findActors** | Search for people | `findActors({ fullName })` |
-| **findGroups** | Search for organizations | `findGroups({ name })` |
-| **findEvents** | Search for events | `findEvents({ title })` |
-| **createEvent** | Create any event type | `createEvent({ type, date, payload })` |
-| **editActor** | Update person details | `editActor({ id, field })` |
-| **editEvent** | Update event details | `editEvent({ id, field })` |
+| **find_actors** | Search for people | `find_actors({ fullName })` |
+| **find_groups** | Search for organizations | `find_groups({ name })` |
+| **find_events** | Search for events | `find_events({ title })` |
+| **create_event** | Create any event type | `create_event({ type, date, payload })` |
+| **edit_actor** | Update person details | `edit_actor({ id, field })` |
+| **edit_event** | Update event details | `edit_event({ id, field })` |
 
 ### Critical Patterns
 
 | Pattern | Example |
 |---------|---------|
-| **Search first** | `findActors()` → check results before `createActor()` |
-| **Unified events** | Use `createEvent()` with `type` discriminator |
+| **Search first** | `find_actors()` → check results before `create_actor()` |
+| **Unified events** | Use `create_event()` with `type` discriminator |
 | **Partial updates** | Only provide fields to change in `edit*()` calls |
 | **Gather references** | Collect all UUIDs before creating complex objects |
 

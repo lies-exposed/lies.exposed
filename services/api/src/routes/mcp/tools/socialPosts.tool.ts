@@ -27,9 +27,9 @@ import { toControllerError } from "../../../io/ControllerError.js";
 import { defineMcpTool } from "./helpers.js";
 
 // --- Tool constants ---
-const FIND_SOCIAL_POSTS = "findSocialPosts";
-const CREATE_SOCIAL_POST = "createSocialPost";
-const EDIT_SOCIAL_POST = "editSocialPost";
+const FIND_SOCIAL_POSTS = "find_social_posts";
+const CREATE_SOCIAL_POST = "create_social_post";
+const EDIT_SOCIAL_POST = "edit_social_post";
 
 // --- Output helper ---
 const socialPostToOutput = (post: SocialPost): Record<string, unknown> => ({
@@ -58,7 +58,7 @@ export const registerSocialPostsTools = (
   server: McpServer,
   ctx: ServerContext,
 ) => {
-  // --- findSocialPosts ---
+  // --- find_social_posts ---
   const findSocialPostsTool = defineMcpTool(
     FindSocialPostsInputSchema,
     async (input) => {
@@ -204,7 +204,7 @@ export const registerSocialPostsTools = (
           ],
         };
       } catch (err) {
-        ctx.logger.error.log("findSocialPosts error: %O", err);
+        ctx.logger.error.log("find_social_posts error: %O", err);
         throw new Error(
           `Failed to find social posts: ${err instanceof Error ? err.message : String(err)}`,
           { cause: err },
@@ -216,16 +216,15 @@ export const registerSocialPostsTools = (
   server.registerTool(
     FIND_SOCIAL_POSTS,
     {
-      title: "Find social posts",
       description:
         "Search and list social posts in the database with filtering, sorting, and pagination.",
-      annotations: { title: "Find social posts", readOnlyHint: true },
+      annotations: { readOnlyHint: true },
       inputSchema: findSocialPostsTool.inputSchema,
     },
     findSocialPostsTool.handler,
   );
 
-  // --- createSocialPost ---
+  // --- create_social_post ---
   const createSocialPostTool = defineMcpTool(
     CreateSocialPostInputSchema,
     async (input) => {
@@ -326,7 +325,7 @@ export const registerSocialPostsTools = (
           ],
         };
       } catch (err) {
-        ctx.logger.error.log("createSocialPost error: %O", err);
+        ctx.logger.error.log("create_social_post error: %O", err);
         throw new Error(
           `Failed to create social post: ${err instanceof Error ? err.message : String(err)}`,
           { cause: err },
@@ -338,16 +337,14 @@ export const registerSocialPostsTools = (
   server.registerTool(
     CREATE_SOCIAL_POST,
     {
-      title: "Create social post",
       description:
         "Create a new social post in the database with optional media, actors, groups, and keywords.",
-      annotations: { title: "Create social post" },
       inputSchema: createSocialPostTool.inputSchema,
     },
     createSocialPostTool.handler,
   );
 
-  // --- editSocialPost ---
+  // --- edit_social_post ---
   const editSocialPostTool = defineMcpTool(
     EditSocialPostInputSchema,
     async (input) => {
@@ -450,7 +447,7 @@ export const registerSocialPostsTools = (
           ],
         };
       } catch (err) {
-        ctx.logger.error.log("editSocialPost error: %O", err);
+        ctx.logger.error.log("edit_social_post error: %O", err);
         throw new Error(
           `Failed to edit social post: ${err instanceof Error ? err.message : String(err)}`,
           { cause: err },
@@ -462,10 +459,8 @@ export const registerSocialPostsTools = (
   server.registerTool(
     EDIT_SOCIAL_POST,
     {
-      title: "Edit social post",
       description:
         "Edit an existing social post by ID. Only provided fields will be updated.",
-      annotations: { title: "Edit social post" },
       inputSchema: editSocialPostTool.inputSchema,
     },
     editSocialPostTool.handler,

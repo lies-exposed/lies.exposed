@@ -19,9 +19,8 @@ export const registerBlockNoteTools = (server: McpServer) => {
   server.registerTool(
     BLOCK_NOTE_TO_TEXT,
     {
-      title: "Convert BlockNote to text",
       description: "Convert BlockNote JSON to plain text.",
-      annotations: { title: "Convert BlockNote to text", readOnlyHint: true },
+      annotations: { readOnlyHint: true },
       inputSchema: inputSchema,
     },
     (opts) => {

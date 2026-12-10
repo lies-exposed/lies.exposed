@@ -14,18 +14,18 @@ agents: [auto, platform]
 Use the lookup for your resource type:
 
 ```
-findLinks({ "ids": ["<uuid>"] })       // url, title, description, publishDate, keywords
-findActors({ "ids": ["<uuid>"] })      // fullName, bornOn, diedOn, excerpt, memberIn
-findGroups({ "ids": ["<uuid>"] })      // name, kind, startDate, endDate, excerpt, members
-findMedia({ "ids": ["<uuid>"] })       // label, description, type, location
+find_links({ "ids": ["<uuid>"] })       // url, title, description, publishDate, keywords
+find_actors({ "ids": ["<uuid>"] })      // fullName, bornOn, diedOn, excerpt, memberIn
+find_groups({ "ids": ["<uuid>"] })      // name, kind, startDate, endDate, excerpt, members
+find_media({ "ids": ["<uuid>"] })       // label, description, type, location
 ```
 
-`excerpt` comes back as a rich-text document: convert it with `blockNoteToText({ "blocknote": ... })` before comparing text; do not guess from the JSON.
+`excerpt` comes back as a rich-text document: convert it with `block_note_to_text({ "blocknote": ... })` before comparing text; do not guess from the JSON.
 
 ## 2. Read the sources already attached to this record
 
 - **link** → its own `url`: `webScraping({ "url": "<url>" })`.
-- **actor / group** → the events it is attached to: `findEvents({ "actors": ["<uuid>"], "end": 50 })` for an actor, `findEvents({ "groups": ["<uuid>"], "end": 50 })` for a group. Then `findLinks({ "ids": [...] })` for those events' `links` and one `webScraping` per link url.
+- **actor / group** → the events it is attached to: `find_events({ "actors": ["<uuid>"], "end": 50 })` for an actor, `find_events({ "groups": ["<uuid>"], "end": 50 })` for a group. Then `find_links({ "ids": [...] })` for those events' `links` and one `webScraping` per link url.
 - **media** → its `location` (a PDF or page is readable with `webScraping`; an image/video you cannot read, so rely on the existing label and description).
 
 Use only sources the record already has. If it has none, say so and stop — do not search the web for a better source, do not add one. Never put a URL inside a proposed value.
@@ -52,7 +52,7 @@ Rules, identical to `event-enrich`:
 Actors and groups have no keyword relation — leave keywords out of their answer entirely.
 
 ```
-findKeywords({ "q": "<term>" })
+find_keywords({ "q": "<term>" })
 ```
 
 Return the `id` each lookup gave you; never a name, never an invented or example UUID. One lookup per term; several close matches → keep the one whose other usage agrees, and if you cannot tell them apart report it as ambiguous. Not found → do not invent one and do not create it: omit it and say in prose that the keyword does not exist yet.

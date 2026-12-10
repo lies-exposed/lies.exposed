@@ -55,7 +55,7 @@ const storyToOutput = (story: StoryEntity) => ({
 });
 
 export const registerStoriesTools = (server: McpServer, ctx: ServerContext) => {
-  // --- findStories ---
+  // --- find_stories ---
   const findStoriesTool = defineMcpTool(
     Schema.Struct({
       query: Schema.UndefinedOr(Schema.String).annotations({
@@ -149,7 +149,7 @@ export const registerStoriesTools = (server: McpServer, ctx: ServerContext) => {
           ],
         };
       } catch (err) {
-        ctx.logger.error.log("findStories error: %O", err);
+        ctx.logger.error.log("find_stories error: %O", err);
         throw new Error(
           `Failed to find stories: ${err instanceof Error ? err.message : String(err)}`,
           { cause: err },
@@ -161,16 +161,15 @@ export const registerStoriesTools = (server: McpServer, ctx: ServerContext) => {
   server.registerTool(
     FIND_STORIES,
     {
-      title: "Find stories",
       description:
         "Search and list stories in the database with filtering, sorting, and pagination.",
-      annotations: { title: "Find stories", readOnlyHint: true },
+      annotations: { readOnlyHint: true },
       inputSchema: findStoriesTool.inputSchema,
     },
     findStoriesTool.handler,
   );
 
-  // --- createStory ---
+  // --- create_story ---
   const createStoryTool = defineMcpTool(
     Schema.Struct({
       title: Schema.String.annotations({
@@ -302,7 +301,7 @@ export const registerStoriesTools = (server: McpServer, ctx: ServerContext) => {
           ],
         };
       } catch (err) {
-        ctx.logger.error.log("createStory error: %O", err);
+        ctx.logger.error.log("create_story error: %O", err);
         throw new Error(
           `Failed to create story: ${err instanceof Error ? err.message : String(err)}`,
           { cause: err },
@@ -314,16 +313,15 @@ export const registerStoriesTools = (server: McpServer, ctx: ServerContext) => {
   server.registerTool(
     CREATE_STORY,
     {
-      title: "Create story",
       description:
         "Create a new story in the database with title, path, date, and optional associations.",
-      annotations: { title: "Create story", destructiveHint: true },
+      annotations: { destructiveHint: true },
       inputSchema: createStoryTool.inputSchema,
     },
     createStoryTool.handler,
   );
 
-  // --- editStory ---
+  // --- edit_story ---
   const editStoryTool = defineMcpTool(
     Schema.Struct({
       id: UUID.annotations({
@@ -519,7 +517,7 @@ export const registerStoriesTools = (server: McpServer, ctx: ServerContext) => {
           ],
         };
       } catch (err) {
-        ctx.logger.error.log("editStory error: %O", err);
+        ctx.logger.error.log("edit_story error: %O", err);
         throw new Error(
           `Failed to edit story: ${err instanceof Error ? err.message : String(err)}`,
           { cause: err },
@@ -531,10 +529,9 @@ export const registerStoriesTools = (server: McpServer, ctx: ServerContext) => {
   server.registerTool(
     EDIT_STORY,
     {
-      title: "Edit story",
       description:
         "Update an existing story in the database. Provide the story ID and any fields to update.",
-      annotations: { title: "Edit story", destructiveHint: true },
+      annotations: { destructiveHint: true },
       inputSchema: editStoryTool.inputSchema,
     },
     editStoryTool.handler,

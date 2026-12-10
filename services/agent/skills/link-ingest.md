@@ -12,12 +12,12 @@ Use when the user shares a URL, references a link record (`links with ID <uuid>`
 ## 1. Identify the link
 
 - Raw URL → go to step 2.
-- Link UUID → `findLinks({ "ids": ["<uuid>"] })` to read its URL and metadata.
+- Link UUID → `find_links({ "ids": ["<uuid>"] })` to read its URL and metadata.
 - "the link I just shared" → use the context block or the previous message; never ask the user to paste the content.
 
 ## 2. Check the link already exists
 
-`findLinks({ "query": "<domain or title words>" })`. If the URL is already stored, reuse its UUID — do not create it again.
+`find_links({ "query": "<domain or title words>" })`. If the URL is already stored, reuse its UUID — do not create it again.
 
 ## 3. Scrape the content
 
@@ -36,23 +36,23 @@ Only what the text explicitly states:
 
 For each entity try several spellings (full name, surname only, acronym, native spelling):
 ```
-findActors({ "fullName": "<name>", "end": 10 })
-findGroups({ "query": "<name>", "end": 10 })
-findEvents({ "query": "<keywords>", "end": 10 })
+find_actors({ "fullName": "<name>", "end": 10 })
+find_groups({ "query": "<name>", "end": 10 })
+find_events({ "query": "<keywords>", "end": 10 })
 ```
 Record the UUID of every match.
 
 ## 6. Create what is missing
 
-- Missing actors → follow the `actor-profile` skill (avatar via `find_wikipedia_image` + `createMedia`).
+- Missing actors → follow the `actor-profile` skill (avatar via `find_wikipedia_image` + `create_media`).
 - Missing groups → follow the `group-profile` skill.
 - A clear, dated event described by the article → follow the `event-create` skill and pass the link UUID in `links`.
 
 ## 7. Save and connect the link
 
 ```
-createLink({ "url": "<url>" })                                   // only if step 2 found nothing
-editLink({ "id": "<link-uuid>", "events": ["<event-uuid>", "..."] })
+create_link({ "url": "<url>" })                                   // only if step 2 found nothing
+edit_link({ "id": "<link-uuid>", "events": ["<event-uuid>", "..."] })
 ```
 `events` replaces the list: include the link's existing event UUIDs too.
 

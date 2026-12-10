@@ -64,13 +64,13 @@ const createEventCalls = (
 ): ToolCallStartEvent[] =>
   toolCallStarts(events).filter(
     (e) =>
-      e.tool_call.name === "createEvent" &&
+      e.tool_call.name === "create_event" &&
       new RegExp(`"type"\\s*:\\s*"${type}"`).test(toolArgs(e)),
   );
 
 const expectCreateEventFinished = (events: ChatStreamEvent[]): void => {
   const end = toolCallEnds(events).find(
-    (e) => e.tool_call.name === "createEvent",
+    (e) => e.tool_call.name === "create_event",
   );
   expect(end, "expected the createEvent call to finish").toBeDefined();
 };

@@ -9,7 +9,7 @@ agents: [auto, platform]
 
 ## 1. Existing story?
 
-`findStories({ "query": "<title words>" })`. Editing → `findStories({ "ids": ["<uuid>"] })` first and keep what the user didn't ask to change.
+`find_stories({ "query": "<title words>" })`. Editing → `find_stories({ "ids": ["<uuid>"] })` first and keep what the user didn't ask to change.
 
 ## 2. Gather the material
 
@@ -25,10 +25,10 @@ Events, actors and groups the story is about (use `timeline-build` for a chronol
 
 Create as draft unless the user says to publish:
 ```
-createStory({ "title": "<title>", "path": "<slug>", "date": "YYYY-MM-DD", "draft": true, "events": ["<uuid>"], "actors": ["<uuid>"], "groups": ["<uuid>"], "media": ["<uuid>"] })
-editStory({ "id": "<uuid>", "body": <body> })
+create_story({ "title": "<title>", "path": "<slug>", "date": "YYYY-MM-DD", "draft": true, "events": ["<uuid>"], "actors": ["<uuid>"], "groups": ["<uuid>"], "media": ["<uuid>"] })
+edit_story({ "id": "<uuid>", "body": <body> })
 ```
-`path` is a lowercase URL slug of the title. `createStory` takes `body` as plain text (converted to a rich-text document, one paragraph per line) or a BlockNote document; `blockNoteToText` converts a stored body back to plain text. Array fields on `editStory` replace the current lists — merge with existing values.
+`path` is a lowercase URL slug of the title. `create_story` takes `body` as plain text (converted to a rich-text document, one paragraph per line) or a BlockNote document; `block_note_to_text` converts a stored body back to plain text. Array fields on `edit_story` replace the current lists — merge with existing values.
 
 ## 5. Report
 

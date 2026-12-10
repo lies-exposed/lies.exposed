@@ -134,12 +134,12 @@ describe("link-to-event (skill-driven)", () => {
         "expected the agent to call load_skill(link-ingest) for a bare URL",
       ).toBeDefined();
 
-      const linkCreateStart = toolCallsNamed(linkTurnEvents, "createLink")[0];
+      const linkCreateStart = toolCallsNamed(linkTurnEvents, "create_link")[0];
       expect(linkCreateStart, "expected a createLink tool call").toBeDefined();
       expect(toolArgs(linkCreateStart)).toContain(TEST_URL);
 
       const linkCreateEnd = toolCallEnds(linkTurnEvents).find(
-        (e) => e.tool_call.name === "createLink",
+        (e) => e.tool_call.name === "create_link",
       );
       expect(
         linkCreateEnd,
@@ -154,7 +154,7 @@ describe("link-to-event (skill-driven)", () => {
 
       const eventCreateStart = toolCallsNamed(
         eventTurnEvents,
-        "createEvent",
+        "create_event",
       ).find((e) => EVENT_TYPE_ARG.test(toolArgs(e)));
       expect(
         eventCreateStart,
@@ -162,7 +162,7 @@ describe("link-to-event (skill-driven)", () => {
       ).toBeDefined();
 
       const eventCreateEnd = toolCallEnds(eventTurnEvents).find(
-        (e) => e.tool_call.name === "createEvent",
+        (e) => e.tool_call.name === "create_event",
       );
       expect(
         eventCreateEnd,

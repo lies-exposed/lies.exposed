@@ -99,7 +99,7 @@ describe("actor operations", () => {
     const events = await collectEvents(ctx.ctx, "list the most recent actors");
     const calls = toolCallStarts(events);
 
-    const call = calls.find((e) => e.tool_call.name === "findActors");
+    const call = calls.find((e) => e.tool_call.name === "find_actors");
     expect(call, "expected a findActors tool call").toBeDefined();
   });
 
@@ -116,7 +116,7 @@ describe("actor operations", () => {
 
       const call = calls.find(
         (e) =>
-          e.tool_call.name === "findActors" && toolArgs(e).includes(actorId),
+          e.tool_call.name === "find_actors" && toolArgs(e).includes(actorId),
       );
       expect(call, "expected findActors with ids: [actorId]").toBeDefined();
       expect(toolArgs(call!)).toContain("ids");
@@ -133,7 +133,7 @@ describe("event operations", () => {
     const events = await collectEvents(ctx.ctx, "show me the latest events");
     const calls = toolCallStarts(events);
 
-    const call = calls.find((e) => e.tool_call.name === "findEvents");
+    const call = calls.find((e) => e.tool_call.name === "find_events");
     expect(call, "expected a findEvents tool call").toBeDefined();
   });
 });
@@ -147,7 +147,7 @@ describe("group operations", () => {
     const events = await collectEvents(ctx.ctx, "list all groups");
     const calls = toolCallStarts(events);
 
-    const call = calls.find((e) => e.tool_call.name === "findGroups");
+    const call = calls.find((e) => e.tool_call.name === "find_groups");
     expect(call, "expected a findGroups tool call").toBeDefined();
   });
 });
@@ -173,7 +173,7 @@ describe("multi-agent routing", () => {
       expect(content).not.toMatch(/^(platform|researcher)$/i);
 
       const call = toolCallStarts(events).find(
-        (e) => e.tool_call.name === "findActors",
+        (e) => e.tool_call.name === "find_actors",
       );
       expect(call).toBeDefined();
     },
@@ -248,13 +248,13 @@ describe.only("full flow with tool execution", () => {
 
       const toolStarts = toolCallStarts(events);
       const findCall = toolStarts.find(
-        (e) => e.tool_call.name === "findActors",
+        (e) => e.tool_call.name === "find_actors",
       );
       expect(findCall, "expected findActors tool call").toBeDefined();
 
       const toolEnds = toolCallEnds(events);
       const findResult = toolEnds.find(
-        (e) => e.tool_call.name === "findActors",
+        (e) => e.tool_call.name === "find_actors",
       );
       expect(
         findResult,

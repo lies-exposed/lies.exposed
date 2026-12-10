@@ -8,12 +8,12 @@ triggers: [money, funding, funded, funder, paid, payment, donation, donor, grant
 
 ## 1. Resolve the subject
 
-`findActors({ "fullName": "..." })` or `findGroups({ "query": "..." })` → UUID. Several matches → ask which one.
+`find_actors({ "fullName": "..." })` or `find_groups({ "query": "..." })` → UUID. Several matches → ask which one.
 
 ## 2. Direct transactions (platform)
 
 ```
-findEvents({ "actors": ["<uuid>"], "type": "Transaction", "end": 100 })   // or "groups": ["<uuid>"]
+find_events({ "actors": ["<uuid>"], "type": "Transaction", "end": 100 })   // or "groups": ["<uuid>"]
 ```
 For each: date, from (type + id), to (type + id), total, currency, links. Split into **incoming** and **outgoing**.
 

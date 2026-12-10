@@ -2,7 +2,7 @@
 
 Reference for the human-run `agent` CLI binary (`pnpm --filter agent cli ...`). All commands output JSON to stdout on success.
 
-> The AI agent does **not** use this CLI. It calls the API's MCP tools directly (`findActors`, `createActor`, `editActor`, and the same trio for groups, events, links, media, areas, stories, keywords and settings), plus `blockNoteToText` and the local `find_wikipedia_image` tool. To get a record by id, pass `ids: ["<uuid>"]` to the matching `find*` tool. Tool schemas live in `services/api/src/routes/mcp/tools/*.tool.ts`.
+> The AI agent does **not** use this CLI. It calls the API's MCP tools directly (`find_actors`, `create_actor`, `edit_actor`, and the same trio for groups, events, links, media, areas, stories, keywords and settings), plus `block_note_to_text` and the local `find_wikipedia_image` tool. To get a record by id, pass `ids: ["<uuid>"]` to the matching `find*` tool. Tool schemas live in `services/api/src/routes/mcp/tools/*.tool.ts`.
 
 When a command fails, report the error and do not retry the same command with the same arguments; only retry once you have fixed the root cause (wrong flag, missing argument, invalid UUID).
 

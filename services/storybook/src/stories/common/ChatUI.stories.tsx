@@ -424,7 +424,7 @@ export const MultipleToolCalls: Story = {
         role: "tool",
         content: JSON.stringify(
           {
-            tool: "findActors",
+            tool: "find_actors",
             arguments: JSON.stringify({
               query: "climate change",
               limit: 3,
@@ -449,7 +449,7 @@ export const MultipleToolCalls: Story = {
         role: "tool",
         content: JSON.stringify(
           {
-            tool: "findEvents",
+            tool: "find_events",
             arguments: JSON.stringify({
               query: "climate change",
               actors: ["1", "2", "3"],

@@ -9,7 +9,7 @@ agents: [auto, platform]
 
 ## 1. Dedupe
 
-`findAreas({ "query": "<name>" })` — also try the local-language name. Countries are **nations** (`findNations`), not areas: don't create an area for a whole country unless the user insists.
+`find_areas({ "query": "<name>" })` — also try the local-language name. Countries are **nations** (`find_nations`), not areas: don't create an area for a whole country unless the user insists.
 
 ## 2. Geometry
 
@@ -20,15 +20,15 @@ agents: [auto, platform]
 ## 3. Create
 
 ```
-createArea({ "label": "<Name>", "slug": "<name-slug>", "draft": false, "geometry": { "type": "Point", "coordinates": [30.52, 50.45] } })
+create_area({ "label": "<Name>", "slug": "<name-slug>", "draft": false, "geometry": { "type": "Point", "coordinates": [30.52, 50.45] } })
 ```
 
 ## 4. Connect
 
 ```
-editArea({ "id": "<uuid>", "events": ["<uuid>"], "media": ["<uuid>"], "featuredImage": "<media-uuid>" })
+edit_area({ "id": "<uuid>", "events": ["<uuid>"], "media": ["<uuid>"], "featuredImage": "<media-uuid>" })
 ```
-Lists replace current values — merge with existing ones from `findAreas({ "ids": ["<uuid>"] })`. Point an event at an area with `editEvent({ "id": "<uuid>", "location": "<area-uuid>" })` (Uncategorized and Death events).
+Lists replace current values — merge with existing ones from `find_areas({ "ids": ["<uuid>"] })`. Point an event at an area with `edit_event({ "id": "<uuid>", "location": "<area-uuid>" })` (Uncategorized and Death events).
 
 ## 5. Report
 

@@ -16,9 +16,9 @@ import { editMedia } from "#flows/media/editMedia.flow.js";
 import { fetchManyMedia } from "#queries/media/fetchManyMedia.query.js";
 
 // Tool names (mirrored from toolNames.constants.ts)
-const FIND_MEDIA = "findMedia";
-const CREATE_MEDIA = "createMedia";
-const EDIT_MEDIA = "editMedia";
+const FIND_MEDIA = "find_media";
+const CREATE_MEDIA = "create_media";
+const EDIT_MEDIA = "edit_media";
 
 const mediaToOutput = (media: MediaEntity) => ({
   id: media.id,
@@ -41,7 +41,7 @@ const mediaToOutput = (media: MediaEntity) => ({
 });
 
 export const registerMediaTools = (server: McpServer, ctx: ServerContext) => {
-  // --- findMedia ---
+  // --- find_media ---
   const findMediaInputSchema = effectToZodStruct(
     Schema.Struct({
       query: Schema.UndefinedOr(Schema.String).annotations({
@@ -79,10 +79,9 @@ export const registerMediaTools = (server: McpServer, ctx: ServerContext) => {
   server.registerTool(
     FIND_MEDIA,
     {
-      title: "Find media",
       description:
         "Search and list media files in the database with filtering, sorting, and pagination.",
-      annotations: { title: "Find media", readOnlyHint: true },
+      annotations: { readOnlyHint: true },
       inputSchema: findMediaInputSchema,
     },
     async (opts) => {
@@ -123,7 +122,7 @@ export const registerMediaTools = (server: McpServer, ctx: ServerContext) => {
           ],
         };
       } catch (err) {
-        ctx.logger.error.log("findMedia error: %O", err);
+        ctx.logger.error.log("find_media error: %O", err);
         throw new Error(
           `Failed to find media: ${err instanceof Error ? err.message : String(err)}`,
           { cause: err },
@@ -132,7 +131,7 @@ export const registerMediaTools = (server: McpServer, ctx: ServerContext) => {
     },
   );
 
-  // --- createMedia ---
+  // --- create_media ---
   const createMediaInputSchema = effectToZodStruct(
     Schema.Struct({
       location: Schema.String.annotations({
@@ -168,10 +167,9 @@ export const registerMediaTools = (server: McpServer, ctx: ServerContext) => {
   server.registerTool(
     CREATE_MEDIA,
     {
-      title: "Create media",
       description:
         "Create a new media entry in the database. The media will be processed and thumbnails generated.",
-      annotations: { title: "Create media", destructiveHint: true },
+      annotations: { destructiveHint: true },
       inputSchema: createMediaInputSchema,
     },
     async (opts, extra) => {
@@ -250,7 +248,7 @@ export const registerMediaTools = (server: McpServer, ctx: ServerContext) => {
           ],
         };
       } catch (err) {
-        ctx.logger.error.log("createMedia error: %O", err);
+        ctx.logger.error.log("create_media error: %O", err);
         throw new Error(
           `Failed to create media: ${err instanceof Error ? err.message : String(err)}`,
           { cause: err },
@@ -259,7 +257,7 @@ export const registerMediaTools = (server: McpServer, ctx: ServerContext) => {
     },
   );
 
-  // --- editMedia ---
+  // --- edit_media ---
   const editMediaInputSchema = effectToZodStruct(
     Schema.Struct({
       id: Schema.String.annotations({
@@ -332,10 +330,9 @@ export const registerMediaTools = (server: McpServer, ctx: ServerContext) => {
   server.registerTool(
     EDIT_MEDIA,
     {
-      title: "Edit media",
       description:
         "Update an existing media entry in the database. Provide the media ID and any fields to update.",
-      annotations: { title: "Edit media", destructiveHint: true },
+      annotations: { destructiveHint: true },
       inputSchema: editMediaInputSchema,
     },
     async (opts) => {
@@ -411,7 +408,7 @@ export const registerMediaTools = (server: McpServer, ctx: ServerContext) => {
         });
 
         if (fp.E.isLeft(decoded)) {
-          throw new Error(`Invalid editMedia input: ${decoded.left.message}`);
+          throw new Error(`Invalid edit_media input: ${decoded.left.message}`);
         }
 
         const flowInput = decoded.right;
@@ -441,7 +438,7 @@ export const registerMediaTools = (server: McpServer, ctx: ServerContext) => {
           ],
         };
       } catch (err) {
-        ctx.logger.error.log("editMedia error: %O", err);
+        ctx.logger.error.log("edit_media error: %O", err);
         throw new Error(
           `Failed to edit media: ${err instanceof Error ? err.message : String(err)}`,
           { cause: err },

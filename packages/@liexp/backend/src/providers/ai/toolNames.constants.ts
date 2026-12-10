@@ -1,38 +1,38 @@
-export const FIND_ACTORS = "findActors";
-export const CREATE_ACTOR = "createActor";
-export const EDIT_ACTOR = "editActor";
+export const FIND_ACTORS = "find_actors";
+export const CREATE_ACTOR = "create_actor";
+export const EDIT_ACTOR = "edit_actor";
 
-export const BLOCK_NOTE_TO_TEXT = "blockNoteToText";
+export const BLOCK_NOTE_TO_TEXT = "block_note_to_text";
 
-export const FIND_LINKS = "findLinks";
-export const CREATE_LINK = "createLink";
-export const EDIT_LINK = "editLink";
+export const FIND_LINKS = "find_links";
+export const CREATE_LINK = "create_link";
+export const EDIT_LINK = "edit_link";
 
-export const FIND_GROUPS = "findGroups";
-export const CREATE_GROUP = "createGroup";
-export const EDIT_GROUP = "editGroup";
-export const CREATE_GROUP_MEMBER = "createGroupMember";
+export const FIND_GROUPS = "find_groups";
+export const CREATE_GROUP = "create_group";
+export const EDIT_GROUP = "edit_group";
+export const CREATE_GROUP_MEMBER = "create_group_member";
 
-export const FIND_EVENTS = "findEvents";
-export const CREATE_EVENT = "createEvent";
-export const EDIT_EVENT = "editEvent";
+export const FIND_EVENTS = "find_events";
+export const CREATE_EVENT = "create_event";
+export const EDIT_EVENT = "edit_event";
 
-export const FIND_SETTINGS = "findSettings";
-export const CREATE_SETTING = "createSetting";
-export const EDIT_SETTING = "editSetting";
+export const FIND_SETTINGS = "find_settings";
+export const CREATE_SETTING = "create_setting";
+export const EDIT_SETTING = "edit_setting";
 
-export const FIND_AREAS = "findAreas";
-export const CREATE_AREA = "createArea";
-export const EDIT_AREA = "editArea";
+export const FIND_AREAS = "find_areas";
+export const CREATE_AREA = "create_area";
+export const EDIT_AREA = "edit_area";
 
-export const FIND_MEDIA = "findMedia";
-export const CREATE_MEDIA = "createMedia";
-export const EDIT_MEDIA = "editMedia";
+export const FIND_MEDIA = "find_media";
+export const CREATE_MEDIA = "create_media";
+export const EDIT_MEDIA = "edit_media";
 
-export const FIND_STORIES = "findStories";
-export const CREATE_STORY = "createStory";
-export const EDIT_STORY = "editStory";
+export const FIND_STORIES = "find_stories";
+export const CREATE_STORY = "create_story";
+export const EDIT_STORY = "edit_story";
 
-export const FIND_KEYWORDS = "findKeywords";
-export const CREATE_KEYWORD = "createKeyword";
-export const EDIT_KEYWORD = "editKeyword";
+export const FIND_KEYWORDS = "find_keywords";
+export const CREATE_KEYWORD = "create_keyword";
+export const EDIT_KEYWORD = "edit_keyword";

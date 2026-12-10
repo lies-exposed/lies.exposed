@@ -45,7 +45,7 @@ const areaToOutput = (area: AreaEntity | Area): Record<string, unknown> => ({
 });
 
 export const registerAreasTools = (server: McpServer, ctx: ServerContext) => {
-  // --- findAreas ---
+  // --- find_areas ---
   const findAreasInputSchema = effectToZodStruct(
     Schema.Struct({
       query: Schema.UndefinedOr(Schema.String).annotations({
@@ -83,10 +83,9 @@ export const registerAreasTools = (server: McpServer, ctx: ServerContext) => {
   server.registerTool(
     FIND_AREAS,
     {
-      title: "Find areas",
       description:
         "Search and list areas in the database with filtering, sorting, and pagination.",
-      annotations: { title: "Find areas", readOnlyHint: true },
+      annotations: { readOnlyHint: true },
       inputSchema: findAreasInputSchema,
     },
     async (opts) => {
@@ -129,7 +128,7 @@ export const registerAreasTools = (server: McpServer, ctx: ServerContext) => {
           ],
         };
       } catch (err) {
-        ctx.logger.error.log("findAreas error: %O", err);
+        ctx.logger.error.log("find_areas error: %O", err);
         throw new Error(
           `Failed to find areas: ${err instanceof Error ? err.message : String(err)}`,
           { cause: err },
@@ -138,7 +137,7 @@ export const registerAreasTools = (server: McpServer, ctx: ServerContext) => {
     },
   );
 
-  // --- createArea ---
+  // --- create_area ---
   const createAreaInputSchema = effectToZodStruct(
     Schema.Struct({
       label: Schema.String.annotations({
@@ -170,9 +169,7 @@ export const registerAreasTools = (server: McpServer, ctx: ServerContext) => {
   server.registerTool(
     CREATE_AREA,
     {
-      title: "Create area",
       description: "Create a new area (geographic location) in the database.",
-      annotations: { title: "Create area" },
       inputSchema: createAreaInputSchema,
     },
     async (opts) => {
@@ -253,7 +250,7 @@ export const registerAreasTools = (server: McpServer, ctx: ServerContext) => {
           ],
         };
       } catch (err) {
-        ctx.logger.error.log("createArea error: %O", err);
+        ctx.logger.error.log("create_area error: %O", err);
         throw new Error(
           `Failed to create area: ${err instanceof Error ? err.message : String(err)}`,
           { cause: err },
@@ -262,7 +259,7 @@ export const registerAreasTools = (server: McpServer, ctx: ServerContext) => {
     },
   );
 
-  // --- editArea ---
+  // --- edit_area ---
   const editAreaInputSchema = effectToZodStruct(
     Schema.Struct({
       id: Schema.String.annotations({
@@ -329,9 +326,8 @@ export const registerAreasTools = (server: McpServer, ctx: ServerContext) => {
   server.registerTool(
     EDIT_AREA,
     {
-      title: "Edit area",
       description: "Update an existing area in the database.",
-      annotations: { title: "Edit area", destructiveHint: true },
+      annotations: { destructiveHint: true },
       inputSchema: editAreaInputSchema,
     },
     async (opts) => {
@@ -393,7 +389,7 @@ export const registerAreasTools = (server: McpServer, ctx: ServerContext) => {
           ],
         };
       } catch (err) {
-        ctx.logger.error.log("editArea error: %O", err);
+        ctx.logger.error.log("edit_area error: %O", err);
         throw new Error(
           `Failed to edit area: ${err instanceof Error ? err.message : String(err)}`,
           { cause: err },

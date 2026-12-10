@@ -23,9 +23,9 @@ triggers: [summarize, summary, summarise, excerpt, tldr, tl;dr, brief, short des
 
 Use the record's excerpt field as plain text:
 ```
-editActor({ "id": "<uuid>", "excerpt": "<summary>" })
-editGroup({ "id": "<uuid>", "excerpt": "<summary>" })
-editEvent({ "id": "<uuid>", "excerpt": "<summary>" })
-editLink({ "id": "<uuid>", "description": "<summary>" })
+edit_actor({ "id": "<uuid>", "excerpt": "<summary>" })
+edit_group({ "id": "<uuid>", "excerpt": "<summary>" })
+edit_event({ "id": "<uuid>", "excerpt": "<summary>" })
+edit_link({ "id": "<uuid>", "description": "<summary>" })
 ```
 Show the summary before saving if it replaces an existing non-empty excerpt.

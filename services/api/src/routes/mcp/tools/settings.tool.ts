@@ -22,7 +22,7 @@ export const registerSettingsTools = (
   server: McpServer,
   ctx: ServerContext,
 ) => {
-  // --- findSettings ---
+  // --- find_settings ---
   const findSettingsInputSchema = effectToZodStruct(
     Schema.Struct({
       q: Schema.UndefinedOr(Schema.String).annotations({
@@ -55,10 +55,9 @@ export const registerSettingsTools = (
   server.registerTool(
     FIND_SETTINGS,
     {
-      title: "Find settings",
       description:
         "Search and list settings in the database with filtering, sorting, and pagination.",
-      annotations: { title: "Find settings", readOnlyHint: true },
+      annotations: { readOnlyHint: true },
       inputSchema: findSettingsInputSchema,
     },
     async (opts) => {
@@ -112,7 +111,7 @@ export const registerSettingsTools = (
           ],
         };
       } catch (err) {
-        ctx.logger.error.log("findSettings error: %O", err);
+        ctx.logger.error.log("find_settings error: %O", err);
         throw new Error(
           `Failed to find settings: ${err instanceof Error ? err.message : String(err)}`,
           { cause: err },
@@ -121,7 +120,7 @@ export const registerSettingsTools = (
     },
   );
 
-  // --- createSetting ---
+  // --- create_setting ---
   const createSettingInputSchema = effectToZodStruct(
     Schema.Struct({
       key: Schema.String.annotations({
@@ -136,10 +135,9 @@ export const registerSettingsTools = (
   server.registerTool(
     CREATE_SETTING,
     {
-      title: "Create setting",
       description:
         "Create a new setting in the database. Admin-only operation.",
-      annotations: { title: "Create setting", destructiveHint: true },
+      annotations: { destructiveHint: true },
       inputSchema: createSettingInputSchema,
     },
     async (opts) => {
@@ -176,7 +174,7 @@ export const registerSettingsTools = (
           ],
         };
       } catch (err) {
-        ctx.logger.error.log("createSetting error: %O", err);
+        ctx.logger.error.log("create_setting error: %O", err);
         throw new Error(
           `Failed to create setting: ${err instanceof Error ? err.message : String(err)}`,
           { cause: err },
@@ -185,7 +183,7 @@ export const registerSettingsTools = (
     },
   );
 
-  // --- editSetting ---
+  // --- edit_setting ---
   const editSettingInputSchema = effectToZodStruct(
     Schema.Struct({
       id: Schema.String.annotations({
@@ -203,10 +201,9 @@ export const registerSettingsTools = (
   server.registerTool(
     EDIT_SETTING,
     {
-      title: "Edit setting",
       description:
         "Update an existing setting in the database. Admin-only operation.",
-      annotations: { title: "Edit setting", destructiveHint: true },
+      annotations: { destructiveHint: true },
       inputSchema: editSettingInputSchema,
     },
     async (opts) => {
@@ -246,7 +243,7 @@ export const registerSettingsTools = (
           ],
         };
       } catch (err) {
-        ctx.logger.error.log("editSetting error: %O", err);
+        ctx.logger.error.log("edit_setting error: %O", err);
         throw new Error(
           `Failed to edit setting: ${err instanceof Error ? err.message : String(err)}`,
           { cause: err },

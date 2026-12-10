@@ -17,10 +17,10 @@ This guide demonstrates the recommended workflows for using MCP tools effectivel
 
 ### Step 1: Search for Actors
 ```
-findActors({ fullName: "Event Organizer Name" })
+find_actors({ fullName: "Event Organizer Name" })
 → Returns: [{ id: "actor-uuid-1", ... }]
 
-findActors({ fullName: "Keynote Speaker" })
+find_actors({ fullName: "Keynote Speaker" })
 → Returns: [{ id: "actor-uuid-2", ... }]
 ```
 
@@ -30,7 +30,7 @@ findActors({ fullName: "Keynote Speaker" })
 
 ### Step 2: Search for Groups
 ```
-findGroups({ name: "Hosting Organization" })
+find_groups({ name: "Hosting Organization" })
 → Returns: [{ id: "group-uuid-1", ... }]
 ```
 
@@ -74,11 +74,11 @@ With collected IDs:
 
 ```
 Step 1: Search for authors
-findActors({ fullName: "Author Name" }) → [{ id: "author-uuid" }]
-findActors({ fullName: "Another Author" }) → [{ id: "author-uuid-2" }]
+find_actors({ fullName: "Author Name" }) → [{ id: "author-uuid" }]
+find_actors({ fullName: "Another Author" }) → [{ id: "author-uuid-2" }]
 
 Step 2: Search for publisher
-findGroups({ name: "Publisher Name" }) → [{ id: "publisher-uuid" }]
+find_groups({ name: "Publisher Name" }) → [{ id: "publisher-uuid" }]
 
 Step 3: Get or upload book cover
 uploadMediaFromURL({ url: "cover.jpg", type: "image" }) → { id: "media-uuid" }
@@ -114,12 +114,12 @@ Step 4: Create book event
 
 ```
 Step 1: Search for authors
-findActors({ fullName: "Dr. Jane Smith" }) → found
-findActors({ fullName: "Dr. John Doe" }) → found
-findActors({ fullName: "Anonymous Researcher" }) → NOT found
+find_actors({ fullName: "Dr. Jane Smith" }) → found
+find_actors({ fullName: "Dr. John Doe" }) → found
+find_actors({ fullName: "Anonymous Researcher" }) → NOT found
 
 Step 2: Search for publisher (journal/institution)
-findGroups({ name: "Nature Journal" }) → found
+find_groups({ name: "Nature Journal" }) → found
 
 Step 3: Get study image (optional)
 uploadMediaFromURL({ url: "study-thumbnail.jpg" }) → { id: "image-uuid" }
@@ -148,9 +148,9 @@ Step 4: Create study event with collected IDs
 
 ```
 Step 1: Search with multiple name variations
-findActors({ fullName: "Donald Trump" })
-findActors({ fullName: "Trump" })
-findActors({ fullName: "D. Trump" })
+find_actors({ fullName: "Donald Trump" })
+find_actors({ fullName: "Trump" })
+find_actors({ fullName: "D. Trump" })
 
 Step 2: If NOT found in any search, create:
 {
@@ -167,7 +167,7 @@ Step 2: If NOT found in any search, create:
 **Key Points:**
 - Always search first with multiple variations
 - Color: System can generate random if you omit (but currently required)
-- Nationalities: Use findNations to get UUIDs
+- Nationalities: Use find_nations to get UUIDs
 - Avatar: Must be existing media UUID or null
 
 ---
@@ -180,12 +180,12 @@ Step 2: If NOT found in any search, create:
 
 ```
 Step 1: Search with multiple name variations
-findGroups({ name: "World Health Organization" })
-findGroups({ name: "WHO" })
-findGroups({ name: "Health Organization" })
+find_groups({ name: "World Health Organization" })
+find_groups({ name: "WHO" })
+find_groups({ name: "Health Organization" })
 
 Step 2: If NOT found, search for members
-findActors({ fullName: "Director Name" })
+find_actors({ fullName: "Director Name" })
 
 Step 3: Create group
 {
@@ -208,7 +208,7 @@ Step 3: Create group
 
 ```
 Step 1: Search for the quote author
-findActors({ fullName: "Speaker Name" })
+find_actors({ fullName: "Speaker Name" })
 
 Step 2: Create quote
 {
@@ -230,10 +230,10 @@ Step 2: Create quote
 
 ```
 Step 1: Find who paid
-findActors({ fullName: "Company A" })  OR  findGroups({ name: "Company A" })
+find_actors({ fullName: "Company A" })  OR  find_groups({ name: "Company A" })
 
 Step 2: Find who received
-findActors({ fullName: "Company B" })  OR  findGroups({ name: "Company B" })
+find_actors({ fullName: "Company B" })  OR  find_groups({ name: "Company B" })
 
 Step 3: Create transaction
 {
@@ -257,7 +257,7 @@ Step 1: Get the event
 getEvent({ id: "event-uuid" })
 
 Step 2: Search if adding new actors/groups
-findActors({ fullName: "New Actor" })
+find_actors({ fullName: "New Actor" })
 
 Step 3: Edit event with new information
 {
@@ -341,7 +341,7 @@ findActorAvatar({ fullName: "Barack Obama" })
 → Returns: { media_id: "uuid123", content: [...] }
 
 Step 2: Create actor using the media ID
-createActor({
+create_actor({
   username: "barack-obama",
   fullName: "Barack Obama",
   bornOn: "1961-08-04",
@@ -358,7 +358,7 @@ createActor({
 - **Fallback**: If high-res is unavailable, automatically falls back to thumbnail
 
 **Important Notes:**
-- Always call `findActorAvatar` **before** `createActor` — the image must be uploaded first
+- Always call `findActorAvatar` **before** `create_actor` — the image must be uploaded first
 - The returned `media_id` can be used immediately in `config.avatar`
 - If Wikipedia has no image, proceed with `config: { avatar: null }`
 
@@ -376,7 +376,7 @@ findGroupAvatar({ name: "United Nations" })
 → Returns: { media_id: "uuid456", content: [...] }
 
 Step 2: Create group using the media ID
-createGroup({
+create_group({
   username: "united-nations",
   name: "United Nations",
   startDate: "1945-10-24",
@@ -398,8 +398,8 @@ createGroup({
 For 80% of use cases, follow this simple pattern:
 
 ```
-1. findActors for main people
-2. findGroups for organizations
+1. find_actors for main people
+2. find_groups for organizations
 3. Create event with found IDs (or empty arrays)
 
 Done!

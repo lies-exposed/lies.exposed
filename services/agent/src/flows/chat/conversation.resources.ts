@@ -16,23 +16,35 @@ const UUID_RE =
 const isUUID = (v: unknown): v is string =>
   typeof v === "string" && UUID_RE.test(v);
 
-/** MCP tool entity suffix -> react-admin resource name. */
+/** MCP tool entity suffix (snake_case) -> react-admin resource name. */
 const TOOL_ENTITY_RESOURCE: Record<string, string> = {
-  Actor: "actors",
-  Area: "areas",
-  Event: "events",
-  Graph: "graphs",
-  Group: "groups",
-  Keyword: "keywords",
-  Link: "links",
-  Media: "media",
-  SocialPost: "social-posts",
-  Story: "stories",
+  actor: "actors",
+  area: "areas",
+  event: "events",
+  graph: "graphs",
+  group: "groups",
+  keyword: "keywords",
+  link: "links",
+  media: "media",
+  social_post: "social-posts",
+  story: "stories",
 };
 
-// Tool names may carry an MCP server prefix (e.g. "liexp__createEvent").
+const snakeToCamel = (s: string): string =>
+  s.replace(/(^|_)([a-z])/g, (_, __, c: string) => c.toUpperCase());
+
+const camelToSnake = (s: string): string =>
+  s.replace(/[A-Z]/g, (c, i: number) => (i > 0 ? "_" : "") + c.toLowerCase());
+
+// Tool names may carry an MCP server prefix (e.g. "lies_exposed-create_event").
+// Tools are snake_case (create_event); camelCase (createEvent) is still matched
+// so conversations stored before the rename keep resolving.
 const TOOL_NAME_RE = new RegExp(
-  `(create|edit)(${Object.keys(TOOL_ENTITY_RESOURCE).join("|")})$`,
+  `(create|edit)(?:_(${Object.keys(TOOL_ENTITY_RESOURCE).join("|")})|(${Object.keys(
+    TOOL_ENTITY_RESOURCE,
+  )
+    .map(snakeToCamel)
+    .join("|")}))$`,
 );
 
 const parseJSON = (v: unknown): unknown => {
@@ -80,7 +92,8 @@ export const resourcesFromToolCalls = (
   calls.flatMap((c): ConversationResource[] => {
     const match = TOOL_NAME_RE.exec(c.name);
     if (!match) return [];
-    const [, op, entity] = match;
+    const [, op, snake, camel] = match;
+    const entity = snake ?? camelToSnake(camel ?? "");
     const resource = TOOL_ENTITY_RESOURCE[entity];
     // edit: id is an input; create: id comes back in the result
     const recordId =
