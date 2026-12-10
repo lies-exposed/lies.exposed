@@ -1,78 +1,55 @@
 import { hash } from "@liexp/backend/lib/utils/encode.utils.js";
 import { type UUID } from "@liexp/io/lib/http/Common/index.js";
 import { type NetworkGroupBy } from "@liexp/io/lib/http/Network/Network.js";
-import * as O from "effect/Option";
+import { type Option } from "effect/Option";
+import {
+  normaliseDate,
+  normaliseList,
+  sortedParts,
+  unwrapOption,
+} from "../cacheKey.utils.js";
 
 export interface GraphCacheKeyInput {
   readonly type: string;
   readonly ids: readonly (UUID | string)[];
   readonly query: {
-    readonly actors?: O.Option<readonly UUID[]> | readonly string[];
-    readonly groups?: O.Option<readonly UUID[]> | readonly string[];
-    readonly keywords?: O.Option<readonly UUID[]> | readonly string[];
-    readonly startDate?: O.Option<string | Date> | string | Date;
-    readonly endDate?: O.Option<string | Date> | string | Date;
-    readonly relations?:
-      O.Option<readonly NetworkGroupBy[]> | readonly string[];
-    readonly emptyRelations?: O.Option<boolean> | boolean;
+    readonly actors?: Option<readonly UUID[]> | readonly string[];
+    readonly groups?: Option<readonly UUID[]> | readonly string[];
+    readonly keywords?: Option<readonly UUID[]> | readonly string[];
+    readonly startDate?: Option<string | Date> | string | Date;
+    readonly endDate?: Option<string | Date> | string | Date;
+    readonly relations?: Option<readonly NetworkGroupBy[]> | readonly string[];
+    readonly emptyRelations?: Option<boolean> | boolean;
   };
   readonly isAdmin: boolean;
 }
 
-const isOption = <A>(o: unknown): o is O.Option<A> =>
-  typeof o === "object" && o !== null && "_tag" in o;
-
-/** Unwraps an effect Option, tolerating plain (non-Option) values. */
-const unwrap = <A>(o: O.Option<A> | A | null | undefined): A | undefined => {
-  if (o == null) {
-    return undefined;
-  }
-
-  if (!isOption<A>(o)) {
-    return o;
-  }
-
-  return O.isNone(o) ? undefined : o.value;
-};
-
-/** Trims, drops empties, de-duplicates and sorts, so ordering is irrelevant. */
-const normaliseList = (values: readonly string[]): string =>
-  Array.from(new Set(values.map((v) => v.trim()).filter((v) => v.length > 0)))
-    .sort()
-    .join(",");
-
 const normaliseIds = (
-  ids:
-    O.Option<readonly UUID[]> | readonly (UUID | string)[] | null | undefined,
+  ids: Option<readonly UUID[]> | readonly (UUID | string)[] | null | undefined,
 ): string => {
-  const value = unwrap(ids as O.Option<readonly UUID[]>);
+  const value = unwrapOption(ids as Option<readonly UUID[]>);
   return value == null ? "" : normaliseList(value.map((id) => String(id)));
 };
 
-const normaliseDate = (d: string | Date): string => {
-  const date = d instanceof Date ? d : new Date(d);
-  return Number.isNaN(date.getTime()) ? String(d).trim() : date.toISOString();
-};
-
 const normaliseOptionDate = (
-  d: O.Option<string | Date> | string | Date | null | undefined,
+  d: Option<string | Date> | string | Date | null | undefined,
 ): string => {
-  const value = unwrap(d as O.Option<string | Date>);
+  const value = unwrapOption(d as Option<string | Date>);
   return value == null ? "" : normaliseDate(value);
 };
 
 const normaliseBoolean = (
-  b: O.Option<boolean> | boolean | null | undefined,
+  b: Option<boolean> | boolean | null | undefined,
 ): string => {
-  const value = unwrap(b as O.Option<boolean>);
+  const value = unwrapOption(b as Option<boolean>);
   return value == null ? "" : value ? "true" : "false";
 };
 
 const normaliseRelations = (
   relations:
-    O.Option<readonly NetworkGroupBy[]> | readonly string[] | null | undefined,
+    Option<readonly NetworkGroupBy[]> | readonly string[] | null | undefined,
 ): string => {
-  const value = unwrap(relations as O.Option<readonly NetworkGroupBy[]>);
+  const value = unwrapOption(relations as Option<readonly NetworkGroupBy[]>);
   return value == null ? "" : normaliseList(value.map((r) => String(r)));
 };
 
@@ -97,12 +74,7 @@ export const normaliseGraphCacheKeyParts = (
     isAdmin: input.isAdmin ? "true" : "false",
   };
 
-  return Object.keys(parts)
-    .sort()
-    .reduce<Record<string, string>>((acc, key) => {
-      acc[key] = parts[key];
-      return acc;
-    }, {});
+  return sortedParts(parts);
 };
 
 /**
