@@ -7,6 +7,7 @@ import {
 } from "@liexp/backend/lib/providers/ai/toolNames.constants.js";
 import { fetchKeywords } from "@liexp/backend/lib/queries/keywords/fetchKeywords.query.js";
 import { fp, pipe } from "@liexp/core/lib/fp/index.js";
+import { Tag } from "@liexp/io/lib/http/Common/Tag.js";
 import type { UUID } from "@liexp/io/lib/http/Common/UUID.js";
 import type { GetKeywordListQuery } from "@liexp/io/lib/http/Keyword.js";
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
@@ -129,7 +130,7 @@ export const registerKeywordsTools = (
   // --- create_keyword ---
   const createKeywordTool = defineMcpTool(
     Schema.Struct({
-      tag: Schema.String.annotations({
+      tag: Tag.annotations({
         description: "Tag identifier for the keyword (required)",
       }),
       color: Schema.optional(Schema.String).annotations({
@@ -202,7 +203,7 @@ export const registerKeywordsTools = (
       id: Schema.String.annotations({
         description: "UUID of the keyword to edit (required)",
       }),
-      tag: Schema.optional(Schema.String).annotations({
+      tag: Schema.optional(Tag).annotations({
         description: "Tag identifier or undefined to keep current",
       }),
       color: Schema.optional(Schema.String).annotations({

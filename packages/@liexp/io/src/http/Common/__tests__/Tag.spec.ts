@@ -14,15 +14,25 @@ describe("Tag codec", () => {
     const fastCheckTest = ["tag", "tag1", "another"];
 
     expect(E.isRight(decode(fastCheckTest))).toBe(true);
+
+    const hyphenAndUnderscoreTags = [
+      "historical-quotes",
+      "tag_with_underscore",
+      "tag-1",
+      "Mixed-Case_Tag",
+    ];
+
+    expect(E.isRight(decode(hyphenAndUnderscoreTags))).toBe(true);
   });
 
   test("Should failed to decode given input", () => {
     const tags = [
       "not a valid keyword",
-      "not-a-valid-keyword",
       "notavalidkeyword$",
       "#not-a-valid-keyword",
       "$notvalid",
+      "-leading-hyphen",
+      "_leading-underscore",
     ];
 
     expect(E.isLeft(decode(tags))).toBe(true);
