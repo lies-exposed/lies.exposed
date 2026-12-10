@@ -33,12 +33,14 @@ import { type WorkerTest, GetAppTest } from "./WorkerTest.js";
  * Calendar day of a `date` column value. The pg driver returns local
  * midnight, so `toISOString()` shifts it a day back when TZ is east of UTC.
  */
-const localDay = (d: Date | null | undefined): string | undefined =>
-  d
-    ? [d.getFullYear(), d.getMonth() + 1, d.getDate()]
-        .map((n) => String(n).padStart(2, "0"))
-        .join("-")
-    : undefined;
+const localDay = (d: Date | string | null | undefined): string | undefined =>
+  typeof d === "string"
+    ? d.slice(0, 10)
+    : d
+      ? [d.getFullYear(), d.getMonth() + 1, d.getDate()]
+          .map((n) => String(n).padStart(2, "0"))
+          .join("-")
+      : undefined;
 
 const ENRICH_TYPE = "openai-enrich-resource";
 
