@@ -3,7 +3,6 @@ import { Group, Keyword, type Actor } from "@liexp/io/lib/http/index.js";
 import { formatDate } from "@liexp/shared/lib/utils/date.utils.js";
 import { subYears } from "date-fns";
 import * as React from "react";
-import { GroupHierarchyEdgeBundlingGraph } from "../components/Graph/GroupHierarchyEdgeBundlingGraph.js";
 import { GroupPageContent } from "../components/GroupPageContent.js";
 import QueriesRenderer from "../components/QueriesRenderer.js";
 import SEO from "../components/SEO.js";
@@ -12,6 +11,7 @@ import { EventsPanelBox } from "../containers/EventsPanel.js";
 import { StatsPanelBox } from "../containers/StatsPanelBox.js";
 import { EventsFlowGraphBox } from "../containers/graphs/EventsFlowGraphBox.js";
 import { EventNetworkGraphBoxWithFilters } from "../containers/graphs/EventsNetworkGraphBox/EventsNetworkGraphBox.js";
+import { HierarchyNetworkGraphBox } from "../containers/graphs/HierarchyNetworkGraphBox.js";
 import { type SearchEventsQueryInputNoPagination } from "../state/queries/SearchEventsQuery.js";
 import { SplitPageTemplate } from "./SplitPageTemplate.js";
 
@@ -167,22 +167,15 @@ export const GroupTemplate: React.FC<GroupTemplateProps> = ({
                 onQueryChange={() => {}}
               />
 
-              <GroupHierarchyEdgeBundlingGraph
-                group={group.id}
-                width={400}
-                onNodeClick={(n) => {
-                  onEventClick(n.data as unknown as SearchEvent.SearchEvent);
+              <HierarchyNetworkGraphBox
+                type={Group.GROUPS.literals[0]}
+                id={group.id}
+                query={{
+                  ...query,
+                  startDate: formatDate(subYears(new Date(), 2)),
+                  endDate: formatDate(new Date()),
                 }}
-                onLinkClick={() => {
-                  // navigateTo.events(
-                  //   {},
-                  //   {
-                  //     hash: queryToHash({
-                  //       groups: ll.map((l) => l.data.id),
-                  //     }),
-                  //   }
-                  // );
-                }}
+                onEventClick={onEventClick}
               />
             </SplitPageTemplate>
           </Box>
