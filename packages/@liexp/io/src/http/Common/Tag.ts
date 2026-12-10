@@ -7,7 +7,9 @@ export interface TagBrand {
   readonly Tag: unique symbol;
 }
 
-const tagPattern = /^((?!_)[A-Za-z0-9]+)(?:$)/i;
+// Tags must start with a letter or digit, then may contain letters, digits,
+// hyphens and underscores (e.g. "historical-quotes", "tag_1").
+const tagPattern = /^[A-Za-z0-9][A-Za-z0-9_-]*$/i;
 
 export const Tag = Schema.String.pipe(
   Schema.filter((s) =>
