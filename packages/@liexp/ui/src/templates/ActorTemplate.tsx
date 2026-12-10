@@ -18,7 +18,6 @@ import { subYears } from "date-fns";
 import { Schema } from "effect/index";
 import * as React from "react";
 import { ActorPageContent } from "../components/ActorPageContent.js";
-import { ActorHierarchyEdgeBundlingGraph } from "../components/Graph/ActorHierarchyEdgeBundlingGraph.js";
 import QueriesRenderer from "../components/QueriesRenderer.js";
 import SEO from "../components/SEO.js";
 import { ActorFamilyTree } from "../components/actors/ActorFamilyTree.js";
@@ -27,6 +26,7 @@ import { EventsPanelBox } from "../containers/EventsPanel.js";
 import { StatsPanelBox } from "../containers/StatsPanelBox.js";
 import { EventsFlowGraphBox } from "../containers/graphs/EventsFlowGraphBox.js";
 import { EventNetworkGraphBoxWithFilters } from "../containers/graphs/EventsNetworkGraphBox/EventsNetworkGraphBox.js";
+import { HierarchyNetworkGraphBox } from "../containers/graphs/HierarchyNetworkGraphBox.js";
 import { type SearchEventsQueryInputNoPagination } from "../state/queries/SearchEventsQuery.js";
 import { SplitPageTemplate } from "./SplitPageTemplate.js";
 
@@ -213,11 +213,15 @@ export const ActorTemplate: React.FC<ActorTemplateProps> = ({
                   );
                 }}
               />
-              <ActorHierarchyEdgeBundlingGraph
-                actor={actor.id}
-                width={500}
-                onNodeClick={(_n) => {}}
-                onLinkClick={(_ll) => {}}
+              <HierarchyNetworkGraphBox
+                type={ACTORS.literals[0]}
+                id={actor.id}
+                query={{
+                  ...query,
+                  startDate: formatDate(subYears(new Date(), 2)),
+                  endDate: formatDate(new Date()),
+                }}
+                onEventClick={onEventClick}
               />
 
               <ActorFamilyTree actorId={actor.id} />

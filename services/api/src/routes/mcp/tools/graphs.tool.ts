@@ -1,23 +1,28 @@
 import { GraphEntity } from "@liexp/backend/lib/entities/Graph.entity.js";
 import { fp, pipe } from "@liexp/core/lib/fp/index.js";
 import { uuid } from "@liexp/io/lib/http/Common/UUID.js";
+import type { GetTemporalNetworkQuery } from "@liexp/io/lib/http/Network/TemporalNetwork.js";
 import type { Graph } from "@liexp/io/lib/http/graphs/Graph.js";
 import {
   CreateGraphInputSchema,
   EditGraphInputSchema,
   FindGraphsInputSchema,
+  GetTemporalNetworkInputSchema,
 } from "@liexp/shared/lib/mcp/schemas/graphs.schemas.js";
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
+import * as O from "effect/Option";
 import * as TE from "fp-ts/lib/TaskEither.js";
 import { Equal } from "typeorm";
 import { type ServerContext } from "../../../context/context.type.js";
 import { GraphIO } from "../../graphs/graph.io.js";
 import { defineMcpTool } from "./helpers.js";
+import { createTemporalNetworkGraph } from "#flows/networks/createTemporalNetworkGraph.flow.js";
 
 // --- Tool constants ---
 const FIND_GRAPHS = "find_graphs";
 const CREATE_GRAPH = "create_graph";
 const EDIT_GRAPH = "edit_graph";
+const GET_TEMPORAL_NETWORK = "get_temporal_network";
 
 // --- Output helper ---
 const graphToOutput = (g: Graph): Record<string, unknown> => ({
@@ -235,5 +240,60 @@ export const registerGraphsTools = (server: McpServer, ctx: ServerContext) => {
       inputSchema: editGraphTool.inputSchema,
     },
     editGraphTool.handler,
+  );
+
+  // --- get_temporal_network ---
+  const getTemporalNetworkTool = defineMcpTool(
+    GetTemporalNetworkInputSchema,
+    async (input) => {
+      try {
+        const query: GetTemporalNetworkQuery = {
+          ids: input.ids != null ? O.some(input.ids) : O.none(),
+          from: input.from != null ? O.some(input.from) : O.none(),
+          to: input.to != null ? O.some(input.to) : O.none(),
+          bucket: input.bucket != null ? O.some(input.bucket) : O.none(),
+          kinds: input.kinds != null ? O.some(input.kinds) : O.none(),
+          depth: input.depth != null ? O.some(input.depth) : O.none(),
+        };
+
+        const result = await pipe(
+          createTemporalNetworkGraph(query, true)(ctx),
+          TE.map((network) => JSON.stringify(network)),
+        )();
+
+        if (fp.E.isLeft(result)) {
+          throw new Error(
+            (result.left as Error).message ??
+              "Failed to build temporal network",
+          );
+        }
+
+        return {
+          content: [
+            {
+              text: result.right,
+              type: "text" as const,
+            },
+          ],
+        };
+      } catch (err) {
+        ctx.logger.error.log("get_temporal_network error: %O", err);
+        throw new Error(
+          `Failed to build temporal network: ${err instanceof Error ? err.message : String(err)}`,
+          { cause: err },
+        );
+      }
+    },
+  );
+
+  server.registerTool(
+    GET_TEMPORAL_NETWORK,
+    {
+      description:
+        "Build a time bucketed network over entity edges: nodes with a lifespan, edges with per bucket weights and the events behind each bucket.",
+      annotations: { readOnlyHint: true },
+      inputSchema: getTemporalNetworkTool.inputSchema,
+    },
+    getTemporalNetworkTool.handler,
   );
 };

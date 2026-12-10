@@ -13,6 +13,7 @@ import * as Link from "./Link.js";
 import * as Media from "./Media/index.js";
 import * as Nation from "./Nation.js";
 import * as Network from "./Network/Network.js";
+import * as TemporalNetwork from "./Network/TemporalNetwork.js";
 import * as Page from "./Page.js";
 import * as Query from "./Query/index.js";
 import * as Queue from "./Queue/index.js";
@@ -43,6 +44,7 @@ export {
   Media,
   Nation,
   Network,
+  TemporalNetwork,
   Page,
   Query,
   Queue,

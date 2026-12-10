@@ -1,4 +1,8 @@
 import { UUID } from "@liexp/io/lib/http/Common/UUID.js";
+import {
+  EntityEdgeKind,
+  TemporalBucketUnit,
+} from "@liexp/io/lib/http/Network/TemporalNetwork.js";
 import { Schema } from "effect";
 import { PageIndexSchema } from "./pagination.schemas.js";
 
@@ -84,3 +88,27 @@ export const EditGraphInputSchema = Schema.Struct({
   }),
 });
 export type EditGraphInputSchema = typeof EditGraphInputSchema.Type;
+
+export const GetTemporalNetworkInputSchema = Schema.Struct({
+  ids: Schema.UndefinedOr(Schema.Array(UUID)).annotations({
+    description: "Entity ids to build the network around (default: all)",
+  }),
+  from: Schema.UndefinedOr(Schema.String).annotations({
+    description: "Start of the time window (ISO date)",
+  }),
+  to: Schema.UndefinedOr(Schema.String).annotations({
+    description: "End of the time window (ISO date)",
+  }),
+  bucket: Schema.UndefinedOr(TemporalBucketUnit).annotations({
+    description:
+      'Bucket width: "day", "week", "month" or "year" (default: month)',
+  }),
+  kinds: Schema.UndefinedOr(Schema.Array(EntityEdgeKind)).annotations({
+    description: "Keep only edges of these kinds (default: all)",
+  }),
+  depth: Schema.UndefinedOr(Schema.NumberFromString).annotations({
+    description: "Hops to walk out from the ids (default: 1)",
+  }),
+});
+export type GetTemporalNetworkInputSchema =
+  typeof GetTemporalNetworkInputSchema.Type;

@@ -6,6 +6,10 @@ import {
   GetNetworkQuery,
   NetworkGraphOutput,
 } from "@liexp/io/lib/http/Network/Network.js";
+import {
+  GetTemporalNetworkQuery,
+  TemporalNetworkOutput,
+} from "@liexp/io/lib/http/Network/TemporalNetwork.js";
 import { GetListQuery } from "@liexp/io/lib/http/Query/index.js";
 import { StatsType } from "@liexp/io/lib/http/Stats.js";
 import { Endpoint, ResourceEndpoints } from "@ts-endpoint/core";
@@ -15,6 +19,19 @@ const SingleOutput = Output(NetworkGraphOutput).annotations({
   title: "Network",
 });
 const OutputList = ListOutput(Schema.Any, "NetworkList");
+const TemporalOutput = Output(TemporalNetworkOutput).annotations({
+  title: "TemporalNetwork",
+});
+
+export const Temporal = Endpoint({
+  Method: "GET",
+  getPath: () => "/networks/temporal",
+  Input: {
+    Query: GetTemporalNetworkQuery,
+    Params: undefined,
+  },
+  Output: TemporalOutput,
+});
 
 export const List = Endpoint({
   Method: "GET",
@@ -77,5 +94,7 @@ export const networks = ResourceEndpoints({
   List,
   Create,
   Delete,
-  Custom: {},
+  Custom: {
+    Temporal,
+  },
 });

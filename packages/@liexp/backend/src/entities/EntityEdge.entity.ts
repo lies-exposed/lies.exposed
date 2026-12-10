@@ -1,32 +1,17 @@
 import { type UUID } from "@liexp/io/lib/http/Common/index.js";
+import {
+  EDGE_ENDPOINT_TYPES,
+  EDGE_KINDS,
+  type EntityEdgeEndpointType,
+  type EntityEdgeKind,
+} from "@liexp/io/lib/http/Network/TemporalNetwork.js";
 import { Column, Entity, Index } from "typeorm";
 import { DeletableEntity } from "./abstract/deletable.entity.js";
 
 export const ENTITY_EDGE_ENTITY_NAME = "entity_edge";
 
-export const EDGE_KINDS = [
-  "co_occurrence",
-  "membership",
-  "family",
-  "transaction",
-  "authorship",
-  "quote",
-  "death",
-  "keyword",
-] as const;
-
-export type EntityEdgeKind = (typeof EDGE_KINDS)[number];
-
-export const EDGE_ENDPOINT_TYPES = [
-  "actor",
-  "area",
-  "group",
-  "group_member",
-  "keyword",
-  "event",
-] as const;
-
-export type EntityEdgeEndpointType = (typeof EDGE_ENDPOINT_TYPES)[number];
+export { EDGE_ENDPOINT_TYPES, EDGE_KINDS };
+export type { EntityEdgeEndpointType, EntityEdgeKind };
 
 export const EDGE_SOURCE_KINDS = [
   "event",

@@ -1,22 +1,25 @@
 import { ACTORS } from "@liexp/io/lib/http/Actor.js";
-import {
-  EventTotalsMonoid,
-  type EventTotals,
-} from "@liexp/io/lib/http/Events/EventTotals.js";
-import { EventType } from "@liexp/io/lib/http/Events/index.js";
+import { type SearchEvent } from "@liexp/io/lib/http/Events/SearchEvents/SearchEvent.js";
 import { GROUPS } from "@liexp/io/lib/http/Group.js";
 import { KEYWORDS } from "@liexp/io/lib/http/Keyword.js";
 import { type NetworkGroupBy } from "@liexp/io/lib/http/Network/Network.js";
+import {
+  type TemporalNetworkNode,
+  type TemporalNetworkOutput,
+} from "@liexp/io/lib/http/Network/TemporalNetwork.js";
 import { type StatsType } from "@liexp/io/lib/http/Stats.js";
 import { parseDate } from "@liexp/shared/lib/utils/date.utils.js";
 import { ParentSize } from "@visx/responsive";
 import * as React from "react";
+import { DateRangeSlider } from "../../components/Common/DateRangePicker.js";
 import {
-  HierarchyNetworkGraph,
-  type HierarchyNetworkGraphProps,
-} from "../../components/Graph/HierarchyNetworkGraph.js";
+  bucketForScale,
+  EgoTimelineGraph,
+  filterNetworkByRelationTypes,
+  filterTemporalNetwork,
+} from "../../components/Graph/EgoTimelineGraph.js";
+import { type HierarchyNetworkGraphProps } from "../../components/Graph/HierarchyNetworkGraph.js";
 import QueriesRenderer from "../../components/QueriesRenderer.js";
-import EventsAppBar from "../../components/events/filters/EventsAppBar.js";
 import {
   Box,
   Checkbox,
@@ -43,106 +46,71 @@ export interface HierarchyNetworkGraphBoxProps extends Omit<
     endDate: string;
   };
   onRelationsChange?: (relations: NetworkGroupBy[]) => void;
+  onNodeClick?: (node: TemporalNetworkNode) => void;
 }
 
-const HierarchyNetworkGraphBoxWrapper: React.FC<
-  HierarchyNetworkGraphBoxProps & {
-    hash: string;
-    filters?: (
-      opts: Omit<HierarchyNetworkGraphProps, "width" | "height"> & {
-        minDate: Date;
-        maxDate: Date;
-        totals: EventTotals;
-      },
-    ) => React.ReactNode | null;
-    children: (
-      opts: HierarchyNetworkGraphProps & {
-        minDate: Date;
-        maxDate: Date;
-        totals: EventTotals;
-      },
-    ) => React.ReactNode;
-  }
+const EMPTY_NETWORK: TemporalNetworkOutput = {
+  nodes: [],
+  edges: [],
+  domain: { from: null, to: null },
+};
+
+export const HierarchyNetworkGraphBox: React.FC<
+  HierarchyNetworkGraphBoxProps
 > = ({
   count: _count,
   id,
-  query: { ids: _ids, eventType: _queryType, ...query },
-  type,
-  selectedActorIds: _selectedActorIds,
-  selectedGroupIds: _selectedGroupIds,
-  selectedKeywordIds: _selectedKeywordIds,
-  relations: _relations = [KEYWORDS.literals[0]],
+  type: _type,
+  relations: _relations = [
+    ACTORS.literals[0],
+    GROUPS.literals[0],
+    KEYWORDS.literals[0],
+  ],
   onRelationsChange,
   showRelations = true,
-  ...props
+  query: { ids: _ids, eventType: _eventType, ...query },
+  scale,
+  onEventClick,
+  onNodeClick,
 }) => {
-  const startDate = parseDate(query.startDate);
-  const endDate = parseDate(query.endDate);
-
+  const [range, setRange] = React.useState<
+    { from: Date; to: Date } | undefined
+  >(undefined);
   const [relations, setRelations] = onRelationsChange
     ? [_relations, onRelationsChange]
     : React.useState(_relations);
 
+  React.useEffect(() => {
+    setRange(undefined);
+  }, [id, query.startDate, query.endDate]);
+
   const handleRelationChange =
     (r: NetworkGroupBy) =>
-    (_: React.ChangeEvent<HTMLInputElement>, c: boolean) => {
+    (_: React.ChangeEvent<HTMLInputElement>, checked: boolean) => {
       setRelations(
-        !c ? relations.filter((rr) => rr !== r) : relations.concat(r),
+        !checked ? relations.filter((rr) => rr !== r) : relations.concat(r),
       );
     };
+
+  const startDate = parseDate(query.startDate);
+  const endDate = parseDate(query.endDate);
+
   return (
-    <Box style={{ height: "100%" }}>
+    <Box style={{ width: "100%", height: "100%" }}>
       <QueriesRenderer
         queries={(Q) => ({
-          stats: Q.Stats.get.useQuery({ type, id }),
+          temporal: Q.Networks.Custom.Temporal.useQuery(undefined, {
+            ids: [id],
+            from: query.startDate,
+            to: query.endDate,
+            bucket: bucketForScale(scale ?? "month"),
+          }),
         })}
-        render={({ stats: _stats }) => {
-          // console.log(stats);
-
-          // const minDate = events.at(events.length - 1).date;
-          // const maxDate = events.at(0).date;
-
-          // // console.log({ nodes, links });
-
-          // const totals = events.reduce(
-          //   (acc, e) => {
-          //     // console.log(e.type);
-          //     return {
-          //       uncategorized:
-          //         acc.uncategorized + (UNCATEGORIZED.is(e.type) ? 1 : 0),
-          //       scientificStudies:
-          //         acc.scientificStudies + (SCIENTIFIC_STUDY.is(e.type) ? 1 : 0),
-          //       transactions:
-          //         acc.transactions + (TRANSACTION.is(e.type) ? 1 : 0),
-          //       patents: acc.patents + (PATENT.is(e.type) ? 1 : 0),
-          //       deaths: acc.deaths + (DEATH.is(e.type) ? 1 : 0),
-          //       documentaries:
-          //         acc.documentaries + (DOCUMENTARY.is(e.type) ? 1 : 0),
-          //       quotes: acc.quotes + (QUOTE.is(e.type) ? 1 : 0),
-          //     };
-          //   },
-          //   {
-          //     uncategorized: 0,
-          //     transactions: 0,
-          //     patents: 0,
-          //     deaths: 0,
-          //     documentaries: 0,
-          //     quotes: 0,
-          //     scientificStudies: 0,
-          //   }
-          // );
-
-          const innerProps = {
-            events: [],
-            actors: [],
-            groups: [],
-            keywords: [],
-            // graph: stats,
-            graph: { nodes: [], links: [] },
-            totals: EventTotalsMonoid.empty,
-            minDate: startDate,
-            maxDate: endDate,
-          };
+        render={({ temporal }) => {
+          const network = temporal.data ?? EMPTY_NETWORK;
+          const domainFrom = network.domain.from ?? startDate;
+          const domainTo = network.domain.to ?? endDate;
+          const effectiveRange = range ?? { from: startDate, to: endDate };
 
           return (
             <Box
@@ -153,37 +121,57 @@ const HierarchyNetworkGraphBoxWrapper: React.FC<
                 flexDirection: "column",
               }}
             >
-              {props.filters ? (
-                <Box
-                  style={{
-                    display: "flex",
-                    width: "100%",
-                    flexShrink: 1,
-                    height: "30%",
+              <Box style={{ padding: 8, flexShrink: 0 }}>
+                <DateRangeSlider
+                  key={`${domainFrom.getTime()}-${domainTo.getTime()}`}
+                  from={startDate}
+                  to={endDate}
+                  minDate={domainFrom}
+                  maxDate={domainTo}
+                  onDateRangeChange={([from, to]) => {
+                    setRange({
+                      from: from ?? domainFrom,
+                      to: to ?? domainTo,
+                    });
                   }}
-                >
-                  {props.filters({ ...innerProps })}
-                </Box>
-              ) : null}
-
+                />
+              </Box>
               <Box
                 style={{
                   display: "flex",
                   width: "100%",
-                  height: props.filters ? "70%" : "100%",
-                  // flexGrow: 1
+                  flexGrow: 1,
+                  minHeight: 0,
                 }}
               >
-                <ParentSize debounceTime={1000}>
-                  {({ width, height }) => {
-                    return props.children({
-                      ...props,
-                      ...innerProps,
-                      width,
-                      height,
-                    });
-                  }}
-                </ParentSize>
+                <Box style={{ display: "flex", flexGrow: 1, minWidth: 0 }}>
+                  <ParentSize debounceTime={1000}>
+                    {({ width, height }) => {
+                      const visible = filterNetworkByRelationTypes(
+                        filterTemporalNetwork(network, effectiveRange),
+                        relations,
+                      );
+                      return (
+                        <EgoTimelineGraph
+                          width={width}
+                          height={height}
+                          network={visible}
+                          scale={scale}
+                          egoId={id}
+                          onEventClick={
+                            onEventClick !== undefined
+                              ? (eventId) =>
+                                  onEventClick({
+                                    id: eventId,
+                                  } as unknown as SearchEvent)
+                              : undefined
+                          }
+                          onNodeClick={onNodeClick}
+                        />
+                      );
+                    }}
+                  </ParentSize>
+                </Box>
                 {showRelations ? (
                   <Box
                     style={{
@@ -232,35 +220,6 @@ const HierarchyNetworkGraphBoxWrapper: React.FC<
   );
 };
 
-export const HierarchyNetworkGraphBox: React.FC<
-  HierarchyNetworkGraphBoxProps
-> = ({ query, id, ...props }) => {
-  const hash = `event-network-graph-box`;
-  return (
-    <Box style={{ width: "100%", height: "100%" }}>
-      <HierarchyNetworkGraphBoxWrapper
-        {...props}
-        id={id}
-        query={{ ...query }}
-        hash={hash}
-      >
-        {({ width, height, ...otherProps }) => {
-          // console.log({ width, height });
-
-          // return <div style={{ width, height: 600, background: "red" }} />;
-          return (
-            <HierarchyNetworkGraph
-              width={width}
-              height={height}
-              {...otherProps}
-            />
-          );
-        }}
-      </HierarchyNetworkGraphBoxWrapper>
-    </Box>
-  );
-};
-
 interface HierarchyNetworkGraphBoxWithFiltersProps extends Omit<
   HierarchyNetworkGraphBoxProps,
   "relations" | "onRelationsChange"
@@ -281,22 +240,6 @@ export const HierarchyNetworkGraphBoxWithFilters: React.FC<
   onQueryChange: _onQueryChange,
   ...props
 }) => {
-  const [state, setState] = React.useState<{
-    startDate: string;
-    endDate: string;
-    type: readonly EventType[] | undefined;
-    selectedActorIds: string[];
-    selectedGroupIds: string[];
-    selectedKeywordIds: string[];
-  }>({
-    startDate: query.startDate,
-    type: query.eventType ?? EventType.members.map((t) => t.literals[0]),
-    endDate: query.endDate,
-    selectedActorIds: props.selectedActorIds ?? [],
-    selectedGroupIds: props.selectedGroupIds ?? [],
-    selectedKeywordIds: props.selectedKeywordIds ?? [],
-  });
-
   return (
     <Box
       style={{
@@ -305,110 +248,7 @@ export const HierarchyNetworkGraphBoxWithFilters: React.FC<
         width: "100%",
       }}
     >
-      <HierarchyNetworkGraphBoxWrapper
-        {...props}
-        hash={"event-network-graph-box-wrapper"}
-        query={{
-          ...query,
-          eventType: state.type,
-          startDate: state.startDate,
-          endDate: state.endDate,
-        }}
-        type={type}
-        selectedActorIds={state.selectedActorIds}
-        selectedGroupIds={state.selectedGroupIds}
-        selectedKeywordIds={state.selectedKeywordIds}
-        filters={({
-          actors,
-          events,
-          totals,
-          groups,
-          keywords,
-          minDate,
-          maxDate,
-        }) => {
-          return (
-            <EventsAppBar
-              layout={{ dateRangeBox: { columns: 12, variant: "slider" } }}
-              events={events}
-              totals={totals}
-              query={{
-                hash: "",
-                ...query,
-                eventType: state.type,
-                actors: state.selectedActorIds,
-                startDate: state.startDate,
-                endDate: state.endDate,
-              }}
-              dateRange={[minDate, maxDate]}
-              keywords={keywords.map((k) => ({
-                ...k,
-                selected: state.selectedKeywordIds.includes(k.id),
-              }))}
-              actors={actors.map((a) => ({
-                ...a,
-                selected: state.selectedActorIds.includes(a.id),
-              }))}
-              groups={groups.map((g) => ({
-                ...g,
-                selected: state.selectedGroupIds.includes(g.id),
-              }))}
-              groupsMembers={[]}
-              onQueryChange={(q) => {
-                setState((s) => ({
-                  ...s,
-                  type: q.eventType ?? undefined,
-                  startDate: q.startDate ?? state.startDate,
-                  endDate: q.endDate ?? state.endDate,
-                  selectedActorIds: [...(q.actors ?? [])],
-                  selectedGroupIds: [...(q.groups ?? [])],
-                  selectedKeywordIds: [...(q.keywords ?? [])],
-                }));
-              }}
-              onQueryClear={() => {
-                setState({
-                  type: undefined,
-                  startDate: query.startDate,
-                  endDate: query.endDate,
-                  selectedActorIds: props.selectedActorIds ?? [],
-                  selectedGroupIds: props.selectedGroupIds ?? [],
-                  selectedKeywordIds: props.selectedKeywordIds ?? [],
-                });
-              }}
-            />
-          );
-        }}
-      >
-        {({
-          actors,
-          groups,
-          keywords,
-          totals: _totals,
-          events,
-          minDate: _minDate,
-          maxDate: _maxDate,
-          width,
-          height,
-          ...otherProps
-        }) => {
-          // console.log({ width, height });
-          // return <div style={{ width, height, background: "red" }} />;
-          return (
-            <HierarchyNetworkGraph
-              {...otherProps}
-              width={width}
-              height={height}
-              events={events}
-              selectedActorIds={state.selectedActorIds}
-              selectedGroupIds={state.selectedGroupIds}
-              selectedKeywordIds={state.selectedKeywordIds}
-              actors={actors}
-              groups={groups}
-              keywords={keywords}
-            />
-          );
-        }}
-      </HierarchyNetworkGraphBoxWrapper>
+      <HierarchyNetworkGraphBox {...props} type={type} query={query} />
     </Box>
   );
 };
