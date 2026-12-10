@@ -33,12 +33,14 @@ import { type WorkerTest, GetAppTest } from "./WorkerTest.js";
  * Calendar day of a `date` column value. The pg driver returns local
  * midnight, so `toISOString()` shifts it a day back when TZ is east of UTC.
  */
-const localDay = (d: Date | null | undefined): string | undefined =>
-  d
-    ? [d.getFullYear(), d.getMonth() + 1, d.getDate()]
-        .map((n) => String(n).padStart(2, "0"))
-        .join("-")
-    : undefined;
+const localDay = (d: Date | string | null | undefined): string | undefined =>
+  typeof d === "string"
+    ? d.slice(0, 10)
+    : d
+      ? [d.getFullYear(), d.getMonth() + 1, d.getDate()]
+          .map((n) => String(n).padStart(2, "0"))
+          .join("-")
+      : undefined;
 
 const ENRICH_TYPE = "openai-enrich-resource";
 
@@ -333,7 +335,7 @@ describe("processDoneJob - openai-enrich-resource", () => {
       expect(getTextContents(filled.excerpt as never)).toContain(
         "AI biography",
       );
-      expect(String(filled.bornOn)).toContain("1901-02-02");
+      expect(localDay(filled.bornOn)).toEqual("1901-02-02");
       expect(filled.diedOn).toBeNull();
 
       const untouched = await pipe(
@@ -346,8 +348,8 @@ describe("processDoneJob - openai-enrich-resource", () => {
         "Existing biography",
       );
       // the proposal still fills the dates an actor has none of.
-      expect(String(untouched.bornOn)).toContain("1900-01-01");
-      expect(String(untouched.diedOn)).toContain("1970-01-01");
+      expect(localDay(untouched.bornOn)).toEqual("1900-01-01");
+      expect(localDay(untouched.diedOn)).toEqual("1970-01-01");
     } finally {
       await deleteQueueRow(Test, withText.id);
       await deleteQueueRow(Test, empty.id);
