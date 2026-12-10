@@ -70,7 +70,7 @@ const actorToOutput = (actor: ActorEntity | Actor) => ({
 });
 
 export const registerActorsTools = (server: McpServer, ctx: ServerContext) => {
-  // --- findActors ---
+  // --- find_actors ---
   const findActorsTool = defineMcpTool(
     Schema.Struct({
       fullName: Schema.UndefinedOr(Schema.String).annotations({
@@ -158,7 +158,7 @@ export const registerActorsTools = (server: McpServer, ctx: ServerContext) => {
           ],
         };
       } catch (err) {
-        ctx.logger.error.log("findActors error: %O", err);
+        ctx.logger.error.log("find_actors error: %O", err);
         throw new Error(
           `Failed to find actors: ${err instanceof Error ? err.message : String(err)}`,
           { cause: err },
@@ -170,16 +170,15 @@ export const registerActorsTools = (server: McpServer, ctx: ServerContext) => {
   server.registerTool(
     FIND_ACTORS,
     {
-      title: "Find actors",
       description:
         "Search and list actors in the database with filtering, sorting, and pagination.",
-      annotations: { title: "Find actors", readOnlyHint: true },
+      annotations: { readOnlyHint: true },
       inputSchema: findActorsTool.inputSchema,
     },
     findActorsTool.handler,
   );
 
-  // --- createActor ---
+  // --- create_actor ---
   const createActorTool = defineMcpTool(
     Schema.Struct({
       username: Schema.String.annotations({
@@ -254,7 +253,7 @@ export const registerActorsTools = (server: McpServer, ctx: ServerContext) => {
           ],
         };
       } catch (err) {
-        ctx.logger.error.log("createActor error: %O", err);
+        ctx.logger.error.log("create_actor error: %O", err);
         throw new Error(
           `Failed to create actor: ${err instanceof Error ? err.message : String(err)}`,
           { cause: err },
@@ -266,16 +265,15 @@ export const registerActorsTools = (server: McpServer, ctx: ServerContext) => {
   server.registerTool(
     CREATE_ACTOR,
     {
-      title: "Create actor",
       description:
         "Create a new actor in the database. Provide username, fullName, and optional fields.",
-      annotations: { title: "Create actor", destructiveHint: true },
+      annotations: { destructiveHint: true },
       inputSchema: createActorTool.inputSchema,
     },
     createActorTool.handler,
   );
 
-  // --- editActor ---
+  // --- edit_actor ---
   const editActorTool = defineMcpTool(
     Schema.Struct({
       id: Schema.String.annotations({
@@ -380,7 +378,7 @@ export const registerActorsTools = (server: McpServer, ctx: ServerContext) => {
           ],
         };
       } catch (err) {
-        ctx.logger.error.log("editActor error: %O", err);
+        ctx.logger.error.log("edit_actor error: %O", err);
         throw new Error(
           `Failed to edit actor: ${err instanceof Error ? err.message : String(err)}`,
           { cause: err },
@@ -392,10 +390,9 @@ export const registerActorsTools = (server: McpServer, ctx: ServerContext) => {
   server.registerTool(
     EDIT_ACTOR,
     {
-      title: "Edit actor",
       description:
         "Update an existing actor in the database. Provide the actor ID and any fields to update.",
-      annotations: { title: "Edit actor", destructiveHint: true },
+      annotations: { destructiveHint: true },
       inputSchema: editActorTool.inputSchema,
     },
     editActorTool.handler,

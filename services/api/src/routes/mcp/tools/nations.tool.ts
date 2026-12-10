@@ -6,7 +6,7 @@ import { Schema } from "effect";
 import * as TE from "fp-ts/lib/TaskEither.js";
 import type { ServerContext } from "#context/context.type.js";
 
-const FIND_NATIONS = "findNations";
+const FIND_NATIONS = "find_nations";
 
 const nationToOutput = (nation: NationEntity): Record<string, unknown> => ({
   id: nation.id,
@@ -19,7 +19,7 @@ const nationToOutput = (nation: NationEntity): Record<string, unknown> => ({
 });
 
 export const registerNationsTools = (server: McpServer, ctx: ServerContext) => {
-  // --- findNations ---
+  // --- find_nations ---
   const findNationsInputSchema = effectToZodStruct(
     Schema.Struct({
       name: Schema.UndefinedOr(Schema.String).annotations({
@@ -37,10 +37,9 @@ export const registerNationsTools = (server: McpServer, ctx: ServerContext) => {
   server.registerTool(
     FIND_NATIONS,
     {
-      title: "Find nations",
       description:
         "Search and list nations in the database with filtering and pagination.",
-      annotations: { title: "Find nations", readOnlyHint: true },
+      annotations: { readOnlyHint: true },
       inputSchema: findNationsInputSchema,
     },
     async (opts) => {
@@ -86,7 +85,7 @@ export const registerNationsTools = (server: McpServer, ctx: ServerContext) => {
           ],
         };
       } catch (err) {
-        ctx.logger.error.log("findNations error: %O", err);
+        ctx.logger.error.log("find_nations error: %O", err);
         throw new Error(
           `Failed to find nations: ${err instanceof Error ? err.message : String(err)}`,
           { cause: err },

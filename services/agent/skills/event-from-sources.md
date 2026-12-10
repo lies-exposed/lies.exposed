@@ -11,8 +11,8 @@ Use when the user gives several URLs/link UUIDs or pasted text and wants **one**
 
 ## 1. Collect sources
 
-- URLs → `findLinks({ "query": "<domain/title>" })` to reuse, else `createLink({ "url": "<url>" })`. Keep every link UUID.
-- Link UUIDs → `findLinks({ "ids": ["<uuid>"] })` for the URL, then `webScraping` it.
+- URLs → `find_links({ "query": "<domain/title>" })` to reuse, else `create_link({ "url": "<url>" })`. Keep every link UUID.
+- Link UUIDs → `find_links({ "ids": ["<uuid>"] })` for the URL, then `webScraping` it.
 - Pasted text → treat as a source; if it names its origin, find and save that URL too.
 
 ## 2. Build a fact table (in your head, not in output)
@@ -26,11 +26,11 @@ Date = when it happened. If only a month/year is known, use the first day and sa
 
 ## 3. Resolve participants
 
-Actors/groups via `actor-profile` / `group-profile` dedupe rules. Area via `findAreas({ "query": "..." })`.
+Actors/groups via `actor-profile` / `group-profile` dedupe rules. Area via `find_areas({ "query": "..." })`.
 
 ## 4. Create
 
-Load `event-create` for the type table and fields, then call `createEvent` with **all** collected link UUIDs in `links`.
+Load `event-create` for the type table and fields, then call `create_event` with **all** collected link UUIDs in `links`.
 
 ## 5. Report
 

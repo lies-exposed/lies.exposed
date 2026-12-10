@@ -40,7 +40,7 @@ const linkToOutput = (link: LinkEntity) => ({
 });
 
 export const registerLinksTools = (server: McpServer, ctx: ServerContext) => {
-  // --- findLinks ---
+  // --- find_links ---
   const findLinksTool = defineMcpTool(
     Schema.Struct({
       query: Schema.UndefinedOr(Schema.String).annotations({
@@ -120,7 +120,7 @@ export const registerLinksTools = (server: McpServer, ctx: ServerContext) => {
           ],
         };
       } catch (err) {
-        ctx.logger.error.log("findLinks error: %O", err);
+        ctx.logger.error.log("find_links error: %O", err);
         throw new Error(
           `Failed to find links: ${err instanceof Error ? err.message : String(err)}`,
           { cause: err },
@@ -132,16 +132,15 @@ export const registerLinksTools = (server: McpServer, ctx: ServerContext) => {
   server.registerTool(
     FIND_LINKS,
     {
-      title: "Find links",
       description:
         "Search and list links in the database with filtering, sorting, and pagination.",
-      annotations: { title: "Find links", readOnlyHint: true },
+      annotations: { readOnlyHint: true },
       inputSchema: findLinksTool.inputSchema,
     },
     findLinksTool.handler,
   );
 
-  // --- createLink ---
+  // --- create_link ---
   const createLinkTool = defineMcpTool(
     Schema.Struct({
       url: Schema.String.annotations({
@@ -201,7 +200,7 @@ export const registerLinksTools = (server: McpServer, ctx: ServerContext) => {
           ],
         };
       } catch (err) {
-        ctx.logger.error.log("createLink error: %O", err);
+        ctx.logger.error.log("create_link error: %O", err);
         throw new Error(
           `Failed to create link: ${err instanceof Error ? err.message : String(err)}`,
           { cause: err },
@@ -213,16 +212,15 @@ export const registerLinksTools = (server: McpServer, ctx: ServerContext) => {
   server.registerTool(
     CREATE_LINK,
     {
-      title: "Create link",
       description:
         "Create a new link with URL deduplication and metadata enrichment. If a link with the same URL exists, returns it. Otherwise fetches metadata from the URL and creates a new link.",
-      annotations: { title: "Create link", destructiveHint: true },
+      annotations: { destructiveHint: true },
       inputSchema: createLinkTool.inputSchema,
     },
     createLinkTool.handler,
   );
 
-  // --- editLink ---
+  // --- edit_link ---
   const editLinkTool = defineMcpTool(
     Schema.Struct({
       id: Schema.String.annotations({
@@ -320,7 +318,7 @@ export const registerLinksTools = (server: McpServer, ctx: ServerContext) => {
           ],
         };
       } catch (err) {
-        ctx.logger.error.log("editLink error: %O", err);
+        ctx.logger.error.log("edit_link error: %O", err);
         return {
           content: [
             {
@@ -338,10 +336,9 @@ export const registerLinksTools = (server: McpServer, ctx: ServerContext) => {
   server.registerTool(
     EDIT_LINK,
     {
-      title: "Edit link",
       description:
         "Update a link's title, description, url, status, publishDate, events, or keywords. Only provided fields are updated.",
-      annotations: { title: "Edit link", destructiveHint: true },
+      annotations: { destructiveHint: true },
       inputSchema: editLinkTool.inputSchema,
     },
     editLinkTool.handler,

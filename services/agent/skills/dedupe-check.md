@@ -16,10 +16,10 @@ For a name: full name, surname only, without middle names/titles, native spellin
 ## 2. Search each variant
 
 ```
-findActors({ "fullName": "<variant>", "end": 20 })
-findGroups({ "query": "<variant>", "end": 20 })
-findEvents({ "query": "<keywords>", "startDate": "<d-7>", "endDate": "<d+7>", "end": 20 })
-findLinks({ "query": "<domain or path fragment>", "end": 20 })
+find_actors({ "fullName": "<variant>", "end": 20 })
+find_groups({ "query": "<variant>", "end": 20 })
+find_events({ "query": "<keywords>", "startDate": "<d-7>", "endDate": "<d+7>", "end": 20 })
+find_links({ "query": "<domain or path fragment>", "end": 20 })
 ```
 
 ## 3. Compare candidates

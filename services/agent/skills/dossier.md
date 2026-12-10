@@ -11,10 +11,10 @@ Read-only: do not create or edit records unless the user asks afterwards.
 ## 1. Platform record (if you have the platform MCP tools)
 
 ```
-findActors({ "fullName": "<name>" })               // or findGroups({ "query": "<name>" })
-findActors({ "ids": ["<uuid>"] })                  // or findGroups
-findEvents({ "actors": ["<uuid>"], "end": 50 })    // or "groups": [...]
-findEvents({ "actors": ["<uuid>"], "type": "Transaction", "end": 50 })
+find_actors({ "fullName": "<name>" })               // or find_groups({ "query": "<name>" })
+find_actors({ "ids": ["<uuid>"] })                  // or find_groups
+find_events({ "actors": ["<uuid>"], "end": 50 })    // or "groups": [...]
+find_events({ "actors": ["<uuid>"], "type": "Transaction", "end": 50 })
 ```
 For groups also read the members; for actors, the groups they belong to.
 

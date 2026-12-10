@@ -45,7 +45,7 @@ const groupToOutput = (group: Group): Record<string, unknown> => ({
 });
 
 export const registerGroupsTools = (server: McpServer, ctx: ServerContext) => {
-  // --- findGroups ---
+  // --- find_groups ---
   const findGroupsTool = defineMcpTool(
     Schema.Struct({
       query: Schema.UndefinedOr(Schema.String).annotations({
@@ -149,7 +149,7 @@ export const registerGroupsTools = (server: McpServer, ctx: ServerContext) => {
           ],
         };
       } catch (err) {
-        ctx.logger.error.log("findGroups error: %O", err);
+        ctx.logger.error.log("find_groups error: %O", err);
         throw new Error(
           `Failed to find groups: ${err instanceof Error ? err.message : String(err)}`,
           { cause: err },
@@ -161,16 +161,15 @@ export const registerGroupsTools = (server: McpServer, ctx: ServerContext) => {
   server.registerTool(
     FIND_GROUPS,
     {
-      title: "Find groups",
       description:
         "Search and list groups in the database with filtering, sorting, and pagination.",
-      annotations: { title: "Find groups", readOnlyHint: true },
+      annotations: { readOnlyHint: true },
       inputSchema: findGroupsTool.inputSchema,
     },
     findGroupsTool.handler,
   );
 
-  // --- createGroup ---
+  // --- create_group ---
   const createGroupTool = defineMcpTool(
     Schema.Struct({
       name: Schema.String.annotations({
@@ -289,7 +288,7 @@ export const registerGroupsTools = (server: McpServer, ctx: ServerContext) => {
           ],
         };
       } catch (err) {
-        ctx.logger.error.log("createGroup error: %O", err);
+        ctx.logger.error.log("create_group error: %O", err);
         throw new Error(
           `Failed to create group: ${err instanceof Error ? err.message : String(err)}`,
           { cause: err },
@@ -301,16 +300,15 @@ export const registerGroupsTools = (server: McpServer, ctx: ServerContext) => {
   server.registerTool(
     CREATE_GROUP,
     {
-      title: "Create group",
       description:
         "Create a new group in the database. Provide name, username, color, and optionally a Wikipedia search query.",
-      annotations: { title: "Create group", destructiveHint: true },
+      annotations: { destructiveHint: true },
       inputSchema: createGroupTool.inputSchema,
     },
     createGroupTool.handler,
   );
 
-  // --- editGroup ---
+  // --- edit_group ---
   const editGroupTool = defineMcpTool(
     Schema.Struct({
       id: Schema.String.annotations({
@@ -380,7 +378,7 @@ export const registerGroupsTools = (server: McpServer, ctx: ServerContext) => {
         });
 
         if (fp.E.isLeft(decoded)) {
-          throw new Error(`Invalid editGroup input: ${decoded.left.message}`);
+          throw new Error(`Invalid edit_group input: ${decoded.left.message}`);
         }
 
         const editBody = { ...decoded.right, id: input.id as UUID };
@@ -388,7 +386,7 @@ export const registerGroupsTools = (server: McpServer, ctx: ServerContext) => {
         const result = await pipe(
           editGroup(editBody),
           fp.RTE.mapLeft((err) => {
-            ctx.logger.error.log("editGroup error: %O", err);
+            ctx.logger.error.log("edit_group error: %O", err);
             return err;
           }),
           throwRTE(ctx),
@@ -405,7 +403,7 @@ export const registerGroupsTools = (server: McpServer, ctx: ServerContext) => {
           ],
         };
       } catch (err) {
-        ctx.logger.error.log("editGroup error: %O", err);
+        ctx.logger.error.log("edit_group error: %O", err);
         throw new Error(
           `Failed to edit group: ${err instanceof Error ? err.message : String(err)}`,
           { cause: err },
@@ -417,15 +415,14 @@ export const registerGroupsTools = (server: McpServer, ctx: ServerContext) => {
   server.registerTool(
     EDIT_GROUP,
     {
-      title: "Edit group",
       description: "Edit an existing group in the database.",
-      annotations: { title: "Edit group", destructiveHint: true },
+      annotations: { destructiveHint: true },
       inputSchema: editGroupTool.inputSchema,
     },
     editGroupTool.handler,
   );
 
-  // --- createGroupMember ---
+  // --- create_group_member ---
   const createGroupMemberTool = defineMcpTool(
     Schema.Struct({
       group: Schema.String.annotations({
@@ -500,7 +497,7 @@ export const registerGroupsTools = (server: McpServer, ctx: ServerContext) => {
           ],
         };
       } catch (err) {
-        ctx.logger.error.log("createGroupMember error: %O", err);
+        ctx.logger.error.log("create_group_member error: %O", err);
         throw new Error(
           `Failed to create group member: ${err instanceof Error ? err.message : String(err)}`,
           { cause: err },
@@ -512,10 +509,9 @@ export const registerGroupsTools = (server: McpServer, ctx: ServerContext) => {
   server.registerTool(
     CREATE_GROUP_MEMBER,
     {
-      title: "Create group member",
       description:
         "Add an actor to a group as a member (creates the membership). Provide the group UUID, actor UUID and start date; optionally end date and a body describing the role.",
-      annotations: { title: "Create group member", destructiveHint: false },
+      annotations: { destructiveHint: false },
       inputSchema: createGroupMemberTool.inputSchema,
     },
     createGroupMemberTool.handler,

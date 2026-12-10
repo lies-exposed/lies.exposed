@@ -12,7 +12,7 @@ const WikipediaImageInput = Schema.Struct({
 
 /**
  * Local tool: resolve the main Wikipedia image for a name. The agent then
- * registers it with the MCP `createMedia` tool (location = imageUrl, type =
+ * registers it with the MCP `create_media` tool (location = imageUrl, type =
  * type) and uses the returned media id as an avatar.
  */
 export const createWikipediaImageTool = () =>
@@ -31,8 +31,8 @@ export const createWikipediaImageTool = () =>
       name: "find_wikipedia_image",
       description:
         "Find the main Wikipedia image URL for a person/group name. Returns JSON {imageUrl, type}. " +
-        "To set an avatar: call this, then call createMedia with location=imageUrl and the returned type, " +
-        "then pass the new media id as the avatar of createActor/editActor/createGroup/editGroup.",
+        "To set an avatar: call this, then call create_media with location=imageUrl and the returned type, " +
+        "then pass the new media id as the avatar of create_actor/editActor/createGroup/editGroup.",
       schema: effectToZodObject(WikipediaImageInput.fields),
     },
   );

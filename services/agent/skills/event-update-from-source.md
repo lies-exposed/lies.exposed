@@ -9,11 +9,11 @@ agents: [auto, platform]
 
 ## 1. Load the current event
 
-`findEvents({ "ids": ["<uuid>"] })`. Note its `type`; type-specific fields (see `event-create`) are edited through the same `editEvent` tool.
+`find_events({ "ids": ["<uuid>"] })`. Note its `type`; type-specific fields (see `event-create`) are edited through the same `edit_event` tool.
 
 ## 2. Read the new source
 
-Save/reuse the link (`findLinks({ "query": "..." })` / `createLink({ "url": "..." })`), then `webScraping` it.
+Save/reuse the link (`find_links({ "query": "..." })` / `create_link({ "url": "..." })`), then `webScraping` it.
 
 ## 3. Diff
 
@@ -26,12 +26,12 @@ List each field where the source differs from or adds to the event: date, title,
 
 Edit semantics: omitted fields keep current values; array fields (`links`, `media`, `keywords`, …) **replace** the list — always pass existing UUIDs **plus** the new ones.
 ```
-editEvent({ "id": "<uuid>", "links": ["<existing...>", "<new-link-uuid>"], "excerpt": "<updated text>" })
+edit_event({ "id": "<uuid>", "links": ["<existing...>", "<new-link-uuid>"], "excerpt": "<updated text>" })
 ```
 
 ### Scope — do only what was asked
 
-- Resolve each participant once with its full name (`findActors` / `findGroups`); do not retry with partial names or surnames. Not found → **report it, do not create it**.
+- Resolve each participant once with its full name (`find_actors` / `find_groups`); do not retry with partial names or surnames. Not found → **report it, do not create it**.
 - Do **not** load `actor-profile` / `group-profile`, create actors/groups/media, or look up avatars unless the user explicitly asks for it in this request.
 - Only touch the event (and attach the source link). Edit an actor/group record only if the user named it.
 

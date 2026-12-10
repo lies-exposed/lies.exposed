@@ -117,13 +117,13 @@ describe("link ingestion (skill-driven)", () => {
       ).toBeDefined();
 
       const linkCreateStart = toolCallStarts(events).find(
-        (e) => e.tool_call.name === "createLink",
+        (e) => e.tool_call.name === "create_link",
       );
       expect(linkCreateStart, "expected a createLink tool call").toBeDefined();
       expect(toolArgs(linkCreateStart!)).toContain(TEST_URL);
 
       const linkCreateEnd = toolCallEnds(events).find(
-        (e) => e.tool_call.name === "createLink",
+        (e) => e.tool_call.name === "create_link",
       );
       expect(
         linkCreateEnd,

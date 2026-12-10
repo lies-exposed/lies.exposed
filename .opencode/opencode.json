@@ -2,19 +2,9 @@
   "$schema": "https://opencode.ai/config.json",
   "mcp": {
     "servers": {
-      "hub-coding": {
+      "hub-lies-exposed": {
         "type": "remote",
-        "url": "https://mcp.ascariandrea.it/mcp/coding",
-        "oauth": false,
-        "headers": {
-          "Authorization": "Bearer {file:~/.config/opencode/secrets/mcphub-lies-exposed-key}",
-          "CF-Access-Client-Id": "{file:~/.config/opencode/secrets/mcphub-cf-access-client-id}",
-          "CF-Access-Client-Secret": "{file:~/.config/opencode/secrets/mcphub-cf-access-client-secret}"
-        }
-      },
-      "hub-ops": {
-        "type": "remote",
-        "url": "https://mcp.ascariandrea.it/mcp/ops",
+        "url": "https://mcp.ascariandrea.it/mcp/lies-exposed",
         "oauth": false,
         "headers": {
           "Authorization": "Bearer {file:~/.config/opencode/secrets/mcphub-lies-exposed-key}",
@@ -25,12 +15,21 @@
     },
     "codegraph": {
       "type": "local",
-      "command": ["codegraph", "serve", "--mcp"],
+      "command": [
+        "codegraph",
+        "serve",
+        "--mcp"
+      ],
       "enabled": true
     },
     "lies-exposed-local": {
       "type": "local",
-      "command": ["npx", "-y", "mcp-remote", "https://api.liexp.dev/mcp"],
+      "command": [
+        "npx",
+        "-y",
+        "mcp-remote",
+        "https://api.liexp.dev/mcp"
+      ],
       "environment": {
         "NODE_EXTRA_CA_CERTS": "./_data/certs/liexp.dev.crt"
       },

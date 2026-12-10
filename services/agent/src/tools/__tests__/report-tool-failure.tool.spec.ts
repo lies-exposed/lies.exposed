@@ -102,7 +102,7 @@ describe("report_tool_failure", () => {
     const result = await parse(
       tool,
       {
-        tool: "findActors",
+        tool: "find_actors",
         error: "500 Internal Server Error",
         repro_hint: "searched for 'Alice'",
       },
@@ -110,7 +110,7 @@ describe("report_tool_failure", () => {
     );
 
     expect(result.status).toBe("filed");
-    expect(result.tool).toBe("findActors");
+    expect(result.tool).toBe("find_actors");
     expect(typeof result.request_id).toBe("string");
     expect(result.request_id).toMatch(
       /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/,
@@ -121,7 +121,7 @@ describe("report_tool_failure", () => {
     expect(hub.calls[0].name.endsWith("paperclip_search_tasks")).toBe(true);
     expect(hub.calls[0].args).toMatchObject({
       companyId: "company-1",
-      query: "findActors",
+      query: "find_actors",
       limit: 25,
       offset: 0,
     });
@@ -129,7 +129,7 @@ describe("report_tool_failure", () => {
     const create = createCall(hub);
     expect(create).toBeDefined();
     expect(create?.args.companyId).toBe("company-1");
-    expect(create?.args.title).toContain("findActors");
+    expect(create?.args.title).toContain("find_actors");
     expect(String(create?.args.title).length).toBeLessThanOrEqual(200);
     const description = String(create?.args.description);
     expect(description).toContain("500 Internal Server Error");
@@ -146,7 +146,7 @@ describe("report_tool_failure", () => {
     const tool = makeTool(hub, clock);
 
     const result = await parse(tool, {
-      tool: "findActors",
+      tool: "find_actors",
       error: "boom",
       repro_hint: null,
     });
@@ -162,16 +162,16 @@ describe("report_tool_failure", () => {
     const clock = makeClock();
     const tool = makeTool(hub, clock);
 
-    const first = await parse(tool, { tool: "findActors", error: "boom" });
+    const first = await parse(tool, { tool: "find_actors", error: "boom" });
     expect(first.status).toBe("filed");
     const callsAfterFirst = hub.calls.length;
 
-    const second = await parse(tool, { tool: "findActors", error: "boom" });
+    const second = await parse(tool, { tool: "find_actors", error: "boom" });
     expect(second.status).toBe("skipped_cooldown");
     expect(hub.calls).toHaveLength(callsAfterFirst); // no new hub calls
 
     // A different tool is not affected by the cooldown
-    const other = await parse(tool, { tool: "createEvent", error: "boom" });
+    const other = await parse(tool, { tool: "create_event", error: "boom" });
     expect(other.status).toBe("filed");
   });
 
@@ -180,10 +180,10 @@ describe("report_tool_failure", () => {
     const clock = makeClock();
     const tool = makeTool(hub, clock);
 
-    await parse(tool, { tool: "findActors", error: "boom" });
+    await parse(tool, { tool: "find_actors", error: "boom" });
     clock.advance(COOLDOWN_MS); // exactly at the boundary
 
-    const again = await parse(tool, { tool: "findActors", error: "boom" });
+    const again = await parse(tool, { tool: "find_actors", error: "boom" });
     expect(again.status).toBe("filed");
     expect(
       hub.calls.filter((c) => c.name.endsWith("paperclip_create_task")),
@@ -197,7 +197,7 @@ describe("report_tool_failure", () => {
           {
             id: "t1",
             identifier: "HOM-1145",
-            title: "Tool failure: findActors",
+            title: "Tool failure: find_actors",
             status: "in_progress",
           },
         ],
@@ -206,7 +206,7 @@ describe("report_tool_failure", () => {
     const clock = makeClock();
     const tool = makeTool(hub, clock);
 
-    const result = await parse(tool, { tool: "findActors", error: "boom" });
+    const result = await parse(tool, { tool: "find_actors", error: "boom" });
 
     expect(result.status).toBe("skipped_duplicate");
     expect(result.existing_task).toBe("HOM-1145");
@@ -217,15 +217,15 @@ describe("report_tool_failure", () => {
     const hub = makeFakeHub({
       searchResult: {
         tasks: [
-          { id: "t1", title: "Tool failure: findActors", status: "done" },
-          { id: "t2", title: "Tool failure: findActors", status: "cancelled" },
+          { id: "t1", title: "Tool failure: find_actors", status: "done" },
+          { id: "t2", title: "Tool failure: find_actors", status: "cancelled" },
         ],
       },
     });
     const clock = makeClock();
     const tool = makeTool(hub, clock);
 
-    const result = await parse(tool, { tool: "findActors", error: "boom" });
+    const result = await parse(tool, { tool: "find_actors", error: "boom" });
 
     expect(result.status).toBe("filed");
     expect(createCall(hub)).toBeDefined();
@@ -241,13 +241,13 @@ describe("report_tool_failure", () => {
     ]) {
       const hub = makeFakeHub({
         searchResult: {
-          tasks: [{ id: "t1", title: "Tool failure: findActors", status }],
+          tasks: [{ id: "t1", title: "Tool failure: find_actors", status }],
         },
       });
       const clock = makeClock();
       const tool = makeTool(hub, clock);
 
-      const result = await parse(tool, { tool: "findActors", error: "boom" });
+      const result = await parse(tool, { tool: "find_actors", error: "boom" });
       expect(result.status).toBe("skipped_duplicate");
     }
   });
@@ -262,7 +262,7 @@ describe("report_tool_failure", () => {
     const clock = makeClock();
     const tool = makeTool(hub, clock);
 
-    const result = await parse(tool, { tool: "findActors", error: "boom" });
+    const result = await parse(tool, { tool: "find_actors", error: "boom" });
 
     expect(result.status).toBe("filed");
     expect(hub.calls.map((c) => c.name)).toEqual([
@@ -278,7 +278,7 @@ describe("report_tool_failure", () => {
     const clock = makeClock();
     const tool = makeTool(hub, clock);
 
-    const result = await parse(tool, { tool: "findActors", error: "boom" });
+    const result = await parse(tool, { tool: "find_actors", error: "boom" });
 
     expect(result.status).toBe("filed");
   });
@@ -290,7 +290,7 @@ describe("report_tool_failure", () => {
           {
             id: "t1",
             identifier: "HOM-9",
-            title: "Tool failure: findActors",
+            title: "Tool failure: find_actors",
             status: "todo",
           },
         ],
@@ -299,7 +299,7 @@ describe("report_tool_failure", () => {
     const clock = makeClock();
     const tool = makeTool(hub, clock);
 
-    const result = await parse(tool, { tool: "findActors", error: "boom" });
+    const result = await parse(tool, { tool: "find_actors", error: "boom" });
 
     expect(result.status).toBe("skipped_duplicate");
     expect(result.existing_task).toBe("HOM-9");
@@ -315,7 +315,7 @@ describe("report_tool_failure", () => {
                 {
                   id: "t1",
                   identifier: "HOM-10",
-                  title: "Tool failure: findActors",
+                  title: "Tool failure: find_actors",
                   status: "backlog",
                 },
               ],
@@ -327,7 +327,7 @@ describe("report_tool_failure", () => {
     const clock = makeClock();
     const tool = makeTool(hub, clock);
 
-    const result = await parse(tool, { tool: "findActors", error: "boom" });
+    const result = await parse(tool, { tool: "find_actors", error: "boom" });
 
     expect(result.status).toBe("skipped_duplicate");
   });
@@ -340,7 +340,7 @@ describe("report_tool_failure", () => {
             {
               id: "t1",
               identifier: "HOM-11",
-              title: "Tool failure: findActors",
+              title: "Tool failure: find_actors",
               status: "todo",
             },
           ],
@@ -350,7 +350,7 @@ describe("report_tool_failure", () => {
     const clock = makeClock();
     const tool = makeTool(hub, clock);
 
-    const result = await parse(tool, { tool: "findActors", error: "boom" });
+    const result = await parse(tool, { tool: "find_actors", error: "boom" });
 
     expect(result.status).toBe("skipped_duplicate");
   });
@@ -360,7 +360,7 @@ describe("report_tool_failure", () => {
     const clock = makeClock();
     const tool = makeTool(hub, clock);
 
-    const result = await parse(tool, { tool: "findActors", error: "boom" });
+    const result = await parse(tool, { tool: "find_actors", error: "boom" });
 
     expect(result.status).toBe("skipped_unavailable");
     expect(hub.calls).toHaveLength(0); // no search/create attempted
@@ -371,7 +371,7 @@ describe("report_tool_failure", () => {
     const clock = makeClock();
     const tool = makeTool(hub, clock);
 
-    const result = await parse(tool, { tool: "findActors", error: "boom" });
+    const result = await parse(tool, { tool: "find_actors", error: "boom" });
 
     expect(result.status).toBe("error");
     expect(String(result.detail)).toContain("connection refused");
@@ -382,7 +382,7 @@ describe("report_tool_failure", () => {
     const clock = makeClock();
     const tool = makeTool(hub, clock);
 
-    const result = await parse(tool, { tool: "findActors", error: "boom" });
+    const result = await parse(tool, { tool: "find_actors", error: "boom" });
 
     expect(result.status).toBe("error");
     expect(String(result.detail)).toContain("502 bad gateway");
@@ -393,7 +393,7 @@ describe("report_tool_failure", () => {
     const clock = makeClock();
     const tool = makeTool(hub, clock);
 
-    const result = await parse(tool, { tool: "findActors", error: "boom" });
+    const result = await parse(tool, { tool: "find_actors", error: "boom" });
 
     expect(result.status).toBe("filed");
     const description = String(createCall(hub)?.args.description);

@@ -28,7 +28,12 @@ describe("conversation resources", () => {
   test("edit tool takes the id from its args", () => {
     expect(
       resourcesFromToolCalls(
-        [{ name: "editActor", args: JSON.stringify({ id: A, fullName: "x" }) }],
+        [
+          {
+            name: "edit_actor",
+            args: JSON.stringify({ id: A, fullName: "x" }),
+          },
+        ],
         NOW,
       ),
     ).toEqual([
@@ -41,10 +46,29 @@ describe("conversation resources", () => {
     ]);
   });
 
+  test("matches hub-prefixed snake_case and legacy camelCase names", () => {
+    const links = resourcesFromToolCalls(
+      [
+        {
+          name: "lies_exposed-create_social_post",
+          args: {},
+          result: JSON.stringify({ id: A }),
+        },
+        { name: "editSocialPost", args: { id: B } },
+        { name: "create_group_member", args: {}, result: { id: A } },
+      ],
+      NOW,
+    );
+    expect(links.map((l) => [l.resource, l.recordId])).toEqual([
+      ["social-posts", A],
+      ["social-posts", B],
+    ]);
+  });
+
   test("create tool takes the id from its result, any shape", () => {
     const links = resourcesFromToolCalls(
       [
-        { name: "createEvent", args: {}, result: JSON.stringify({ id: A }) },
+        { name: "create_event", args: {}, result: JSON.stringify({ id: A }) },
         {
           name: "liexp__createLink",
           args: {},
@@ -62,7 +86,7 @@ describe("conversation resources", () => {
   test("edit tool args wrapped in a LangChain input string", () => {
     expect(
       resourcesFromToolCalls(
-        [{ name: "editEvent", args: { input: JSON.stringify({ id: B }) } }],
+        [{ name: "edit_event", args: { input: JSON.stringify({ id: B }) } }],
         NOW,
       ).map((l) => l.recordId),
     ).toEqual([B]);
@@ -72,9 +96,9 @@ describe("conversation resources", () => {
     expect(
       resourcesFromToolCalls(
         [
-          { name: "findActors", args: { ids: [A] }, result: "[]" },
-          { name: "createActor", args: {}, result: "Error: boom" },
-          { name: "createGroupMember", args: {}, result: { id: A } },
+          { name: "find_actors", args: { ids: [A] }, result: "[]" },
+          { name: "create_actor", args: {}, result: "Error: boom" },
+          { name: "create_group_member", args: {}, result: { id: A } },
         ],
         NOW,
       ),

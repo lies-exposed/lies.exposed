@@ -12,8 +12,8 @@ Load only when the user explicitly asked to create, profile or enrich a group. A
 ## 1. Dedupe first — always
 
 ```
-findGroups({ "query": "<name>", "end": 10 })
-findGroups({ "query": "<acronym or short name>", "end": 10 })
+find_groups({ "query": "<name>", "end": 10 })
+find_groups({ "query": "<acronym or short name>", "end": 10 })
 ```
 Try acronym ↔ full name ("WHO" / "World Health Organization"), with/without legal suffix (Inc, Ltd, GmbH, S.p.A.). If found, go to **Enrich**.
 
@@ -27,23 +27,23 @@ If kind is genuinely unclear, ask the user.
 
 ## 3. Avatar
 
-`find_wikipedia_image({ "name": "<name>" })` → `{ imageUrl, type }`, then `createMedia({ "location": "<imageUrl>", "type": "<type>", "label": "<name>" })`; the returned media id is the avatar. Continue without it on failure.
+`find_wikipedia_image({ "name": "<name>" })` → `{ imageUrl, type }`, then `create_media({ "location": "<imageUrl>", "type": "<type>", "label": "<name>" })`; the returned media id is the avatar. Continue without it on failure.
 
 ## 4. Create
 
 `username` is a lowercase slug (`world-health-organization`).
 ```
-createGroup({ "name": "<Name>", "username": "<slug>", "color": "<hex without #>", "kind": "Public" | "Private", "avatar": "<media-uuid>", "startDate": "YYYY-MM-DD" })
+create_group({ "name": "<Name>", "username": "<slug>", "color": "<hex without #>", "kind": "Public" | "Private", "avatar": "<media-uuid>", "startDate": "YYYY-MM-DD" })
 ```
-`color` is required (hex without `#`). `excerpt`/`body` accept plain text (converted to a rich-text document) or a BlockNote document. The avatar (media UUID) can be set at creation or later with `editGroup`.
+`color` is required (hex without `#`). `excerpt`/`body` accept plain text (converted to a rich-text document) or a BlockNote document. The avatar (media UUID) can be set at creation or later with `edit_group`.
 ```
 ```
 
 ## Enrich / members
 
-1. `findGroups({ "ids": ["<uuid>"] })` — read current values and members.
-2. Resolve each member with `findActors({ "fullName": "..." })` (create through `actor-profile` if the user wants).
-3. `createGroupMember({ "group": "<group-uuid>", "actor": "<actor-uuid>", "startDate": "YYYY-MM-DD", "endDate": "YYYY-MM-DD", "body": "<role>" })` — one call per member (`endDate`/`body` optional). Do **not** pass actor or group UUIDs to `editGroup.members` / `editActor.memberIn`: strings there are existing group-member row ids.
+1. `find_groups({ "ids": ["<uuid>"] })` — read current values and members.
+2. Resolve each member with `find_actors({ "fullName": "..." })` (create through `actor-profile` if the user wants).
+3. `create_group_member({ "group": "<group-uuid>", "actor": "<actor-uuid>", "startDate": "YYYY-MM-DD", "endDate": "YYYY-MM-DD", "body": "<role>" })` — one call per member (`endDate`/`body` optional). Do **not** pass actor or group UUIDs to `edit_group.members` / `edit_actor.memberIn`: strings there are existing group-member row ids.
 
 ## Report
 

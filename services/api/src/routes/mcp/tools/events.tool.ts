@@ -46,7 +46,7 @@ const eventToOutput = (event: EventV2Entity): Record<string, unknown> => ({
 });
 
 export const registerEventsTools = (server: McpServer, ctx: ServerContext) => {
-  // --- findEvents ---
+  // --- find_events ---
   const findEventsTool = defineMcpTool(
     Schema.Struct({
       query: Schema.UndefinedOr(Schema.String).annotations({
@@ -171,7 +171,7 @@ export const registerEventsTools = (server: McpServer, ctx: ServerContext) => {
           ],
         };
       } catch (err) {
-        ctx.logger.error.log("findEvents error: %O", err);
+        ctx.logger.error.log("find_events error: %O", err);
         throw new Error(
           `Failed to find events: ${err instanceof Error ? err.message : String(err)}`,
           { cause: err },
@@ -183,16 +183,14 @@ export const registerEventsTools = (server: McpServer, ctx: ServerContext) => {
   server.registerTool(
     FIND_EVENTS,
     {
-      title: "Find events",
       description:
         "Search and list events in the database with filtering, sorting, and pagination.",
-      annotations: { title: "Find events" },
       inputSchema: findEventsTool.inputSchema,
     },
     findEventsTool.handler,
   );
 
-  // --- createEvent ---
+  // --- create_event ---
   const createEventTool = defineMcpTool(
     Schema.Struct({
       type: EventTypeSchema.annotations({
@@ -274,7 +272,7 @@ export const registerEventsTools = (server: McpServer, ctx: ServerContext) => {
           ],
         };
       } catch (err) {
-        ctx.logger.error.log("createEvent error: %O", err);
+        ctx.logger.error.log("create_event error: %O", err);
         throw new Error(
           `Failed to create event: ${err instanceof Error ? err.message : String(err)}`,
           { cause: err },
@@ -286,16 +284,15 @@ export const registerEventsTools = (server: McpServer, ctx: ServerContext) => {
   server.registerTool(
     CREATE_EVENT,
     {
-      title: "Create event",
       description:
         "Create a new event of any type (Uncategorized, Death, Quote, Transaction, ScientificStudy, Book, Patent, Documentary). Set `type`, the common fields and ONLY the type-specific fields listed for that type in each field description.",
-      annotations: { title: "Create event", destructiveHint: true },
+      annotations: { destructiveHint: true },
       inputSchema: createEventTool.inputSchema,
     },
     createEventTool.handler,
   );
 
-  // --- editEvent ---
+  // --- edit_event ---
   const editEventTool = defineMcpTool(
     Schema.Struct({
       id: Schema.String.annotations({
@@ -391,7 +388,7 @@ export const registerEventsTools = (server: McpServer, ctx: ServerContext) => {
           ],
         };
       } catch (err) {
-        ctx.logger.error.log("editEvent error: %O", err);
+        ctx.logger.error.log("edit_event error: %O", err);
         throw new Error(
           `Failed to edit event: ${err instanceof Error ? err.message : String(err)}`,
           { cause: err },
@@ -403,10 +400,9 @@ export const registerEventsTools = (server: McpServer, ctx: ServerContext) => {
   server.registerTool(
     EDIT_EVENT,
     {
-      title: "Edit event",
       description:
         "Edit an existing event. Provide the event ID and only the fields to change; type-specific fields are merged into the existing payload.",
-      annotations: { title: "Edit event", destructiveHint: true },
+      annotations: { destructiveHint: true },
       inputSchema: editEventTool.inputSchema,
     },
     editEventTool.handler,

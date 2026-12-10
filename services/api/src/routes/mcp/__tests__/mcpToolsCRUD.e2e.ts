@@ -162,7 +162,7 @@ describe("MCP CRUD Tools E2E Tests", () => {
       const result = await callMcpTool(
         Test,
         serviceClientToken,
-        "findActors",
+        "find_actors",
         {},
       );
       expect(result).toHaveProperty("actors");
@@ -172,16 +172,21 @@ describe("MCP CRUD Tools E2E Tests", () => {
     });
 
     test("findActors - ids filter restricts results to given UUIDs", async () => {
-      const result = await callMcpTool(Test, serviceClientToken, "findActors", {
-        ids: ["00000000-0000-4000-8000-000000000000"],
-      });
+      const result = await callMcpTool(
+        Test,
+        serviceClientToken,
+        "find_actors",
+        {
+          ids: ["00000000-0000-4000-8000-000000000000"],
+        },
+      );
       expect(result.actors).toEqual([]);
       expect(result.total).toBe(0);
     });
 
     test("findActors - validates input schema (invalid sort field)", async () => {
       await expect(
-        callMcpTool(Test, serviceClientToken, "findActors", {
+        callMcpTool(Test, serviceClientToken, "find_actors", {
           sort: "invalidField",
         }),
       ).rejects.toThrow();
@@ -189,13 +194,13 @@ describe("MCP CRUD Tools E2E Tests", () => {
 
     test("createActor - validates input schema (missing required fields)", async () => {
       await expect(
-        callMcpTool(Test, serviceClientToken, "createActor", {}),
+        callMcpTool(Test, serviceClientToken, "create_actor", {}),
       ).rejects.toThrow();
     });
 
     test("editActor - validates input schema (missing id)", async () => {
       await expect(
-        callMcpTool(Test, serviceClientToken, "editActor", {
+        callMcpTool(Test, serviceClientToken, "edit_actor", {
           fullName: "No ID actor",
         }),
       ).rejects.toThrow();
@@ -210,7 +215,7 @@ describe("MCP CRUD Tools E2E Tests", () => {
       const result = await callMcpTool(
         Test,
         serviceClientToken,
-        "findGroups",
+        "find_groups",
         {},
       );
       expect(result).toHaveProperty("groups");
@@ -219,9 +224,14 @@ describe("MCP CRUD Tools E2E Tests", () => {
     });
 
     test("findGroups - ids filter restricts results to given UUIDs", async () => {
-      const result = await callMcpTool(Test, serviceClientToken, "findGroups", {
-        ids: ["00000000-0000-4000-8000-000000000000"],
-      });
+      const result = await callMcpTool(
+        Test,
+        serviceClientToken,
+        "find_groups",
+        {
+          ids: ["00000000-0000-4000-8000-000000000000"],
+        },
+      );
       expect(result.groups).toEqual([]);
       expect(result.total).toBe(0);
     });
@@ -233,7 +243,7 @@ describe("MCP CRUD Tools E2E Tests", () => {
           const created = (await callMcpTool(
             Test,
             serviceClientToken,
-            "createGroup",
+            "create_group",
             {
               name: `MCP Paging ${tag} ${suffix}`,
               username: `mcp-paging-${tag}-${suffix}`,
@@ -245,13 +255,18 @@ describe("MCP CRUD Tools E2E Tests", () => {
         }),
       );
 
-      const first = (await callMcpTool(Test, serviceClientToken, "findGroups", {
-        ids,
-        sort: "id",
-        order: "ASC",
-        start: 0,
-        end: 1,
-      })) as { groups: { id: string }[]; total: number };
+      const first = (await callMcpTool(
+        Test,
+        serviceClientToken,
+        "find_groups",
+        {
+          ids,
+          sort: "id",
+          order: "ASC",
+          start: 0,
+          end: 1,
+        },
+      )) as { groups: { id: string }[]; total: number };
 
       expect(first.groups.length).toBe(1);
       expect(first.total).toBe(ids.length);
@@ -259,7 +274,7 @@ describe("MCP CRUD Tools E2E Tests", () => {
       const second = (await callMcpTool(
         Test,
         serviceClientToken,
-        "findGroups",
+        "find_groups",
         {
           ids,
           sort: "id",
@@ -280,7 +295,7 @@ describe("MCP CRUD Tools E2E Tests", () => {
           const created = (await callMcpTool(
             Test,
             serviceClientToken,
-            "createGroup",
+            "create_group",
             {
               name: `MCP PagingStr ${tag} ${suffix}`,
               username: `mcp-pagingstr-${tag}-${suffix}`,
@@ -292,20 +307,25 @@ describe("MCP CRUD Tools E2E Tests", () => {
         }),
       );
 
-      const first = (await callMcpTool(Test, serviceClientToken, "findGroups", {
-        ids,
-        sort: "id",
-        order: "ASC",
-        start: "0",
-        end: "1",
-      })) as { groups: { id: string }[] };
+      const first = (await callMcpTool(
+        Test,
+        serviceClientToken,
+        "find_groups",
+        {
+          ids,
+          sort: "id",
+          order: "ASC",
+          start: "0",
+          end: "1",
+        },
+      )) as { groups: { id: string }[] };
 
       expect(first.groups.length).toBe(1);
 
       const second = (await callMcpTool(
         Test,
         serviceClientToken,
-        "findGroups",
+        "find_groups",
         {
           ids,
           sort: "id",
@@ -320,7 +340,7 @@ describe("MCP CRUD Tools E2E Tests", () => {
 
       // unparsable offsets are rejected instead of silently paging with NaN
       await expect(
-        callMcpTool(Test, serviceClientToken, "findGroups", {
+        callMcpTool(Test, serviceClientToken, "find_groups", {
           ids,
           start: "abc",
         }),
@@ -328,7 +348,7 @@ describe("MCP CRUD Tools E2E Tests", () => {
     });
 
     test("findLinks - accepts paging arguments", async () => {
-      const result = await callMcpTool(Test, serviceClientToken, "findLinks", {
+      const result = await callMcpTool(Test, serviceClientToken, "find_links", {
         start: 0,
         end: 5,
       });
@@ -337,7 +357,7 @@ describe("MCP CRUD Tools E2E Tests", () => {
       const asStrings = await callMcpTool(
         Test,
         serviceClientToken,
-        "findLinks",
+        "find_links",
         {
           start: "0",
           end: "5",
@@ -347,16 +367,21 @@ describe("MCP CRUD Tools E2E Tests", () => {
     });
 
     test("findEvents - accepts paging arguments", async () => {
-      const result = await callMcpTool(Test, serviceClientToken, "findEvents", {
-        start: 0,
-        end: 5,
-      });
+      const result = await callMcpTool(
+        Test,
+        serviceClientToken,
+        "find_events",
+        {
+          start: 0,
+          end: 5,
+        },
+      );
       expect(Array.isArray(result.events)).toBe(true);
 
       const asStrings = await callMcpTool(
         Test,
         serviceClientToken,
-        "findEvents",
+        "find_events",
         { start: "0", end: "5" },
       );
       expect(Array.isArray(asStrings.events)).toBe(true);
@@ -364,7 +389,7 @@ describe("MCP CRUD Tools E2E Tests", () => {
 
     test("findGroups - validates input schema (invalid sort field)", async () => {
       await expect(
-        callMcpTool(Test, serviceClientToken, "findGroups", {
+        callMcpTool(Test, serviceClientToken, "find_groups", {
           sort: "invalidField",
         }),
       ).rejects.toThrow();
@@ -372,7 +397,7 @@ describe("MCP CRUD Tools E2E Tests", () => {
 
     test("createGroup - validates input schema (missing required fields)", async () => {
       await expect(
-        callMcpTool(Test, serviceClientToken, "createGroup", {}),
+        callMcpTool(Test, serviceClientToken, "create_group", {}),
       ).rejects.toThrow();
     });
 
@@ -381,7 +406,7 @@ describe("MCP CRUD Tools E2E Tests", () => {
       const created = (await callMcpTool(
         Test,
         serviceClientToken,
-        "createGroup",
+        "create_group",
         {
           name: `MCP Group ${suffix}`,
           username: `mcp-group-${suffix}`,
@@ -390,11 +415,16 @@ describe("MCP CRUD Tools E2E Tests", () => {
         },
       )) as { group: { id: string } };
 
-      const edited = (await callMcpTool(Test, serviceClientToken, "editGroup", {
-        id: created.group.id,
-        name: `MCP Group Edited ${suffix}`,
-        body: "first\nsecond",
-      })) as { group: { name: string; body: unknown } };
+      const edited = (await callMcpTool(
+        Test,
+        serviceClientToken,
+        "edit_group",
+        {
+          id: created.group.id,
+          name: `MCP Group Edited ${suffix}`,
+          body: "first\nsecond",
+        },
+      )) as { group: { name: string; body: unknown } };
 
       expect(edited.group.name).toBe(`MCP Group Edited ${suffix}`);
       expect(Array.isArray(edited.group.body)).toBe(true);
@@ -412,7 +442,7 @@ describe("MCP CRUD Tools E2E Tests", () => {
       const created = (await callMcpTool(
         Test,
         serviceClientToken,
-        "createGroup",
+        "create_group",
         {
           name: `MCP Group ${suffix}`,
           username: `mcp-group-m-${suffix}`,
@@ -421,12 +451,17 @@ describe("MCP CRUD Tools E2E Tests", () => {
         },
       )) as { group: { id: string } };
 
-      const edited = (await callMcpTool(Test, serviceClientToken, "editGroup", {
-        id: created.group.id,
-        members: [
-          { actor: actor[0].id, startDate: "2020-01-01", body: "founder" },
-        ],
-      })) as { group: { members: unknown[] } };
+      const edited = (await callMcpTool(
+        Test,
+        serviceClientToken,
+        "edit_group",
+        {
+          id: created.group.id,
+          members: [
+            { actor: actor[0].id, startDate: "2020-01-01", body: "founder" },
+          ],
+        },
+      )) as { group: { members: unknown[] } };
 
       expect(edited.group.members).toHaveLength(1);
     });
@@ -436,7 +471,7 @@ describe("MCP CRUD Tools E2E Tests", () => {
       const created = (await callMcpTool(
         Test,
         serviceClientToken,
-        "createGroup",
+        "create_group",
         {
           name: `MCP Members ${suffix}`,
           username: `mcp-members-${suffix}`,
@@ -451,7 +486,7 @@ describe("MCP CRUD Tools E2E Tests", () => {
       const result = (await callMcpTool(
         Test,
         serviceClientToken,
-        "createGroupMember",
+        "create_group_member",
         {
           group: created.group.id,
           actor: actor.id,
@@ -474,7 +509,7 @@ describe("MCP CRUD Tools E2E Tests", () => {
 
     test("createGroupMember - rejects invalid start date", async () => {
       await expect(
-        callMcpTool(Test, serviceClientToken, "createGroupMember", {
+        callMcpTool(Test, serviceClientToken, "create_group_member", {
           group: "00000000-0000-4000-8000-000000000000",
           actor: "00000000-0000-4000-8000-000000000001",
           startDate: "not-a-date",
@@ -484,7 +519,7 @@ describe("MCP CRUD Tools E2E Tests", () => {
 
     test("editGroup - validates input schema (missing id)", async () => {
       await expect(
-        callMcpTool(Test, serviceClientToken, "editGroup", {
+        callMcpTool(Test, serviceClientToken, "edit_group", {
           name: "No ID group",
         }),
       ).rejects.toThrow();
@@ -499,7 +534,7 @@ describe("MCP CRUD Tools E2E Tests", () => {
       const result = await callMcpTool(
         Test,
         serviceClientToken,
-        "findEvents",
+        "find_events",
         {},
       );
       expect(result).toHaveProperty("events");
@@ -509,13 +544,13 @@ describe("MCP CRUD Tools E2E Tests", () => {
 
     test("createEvent - validates input schema (missing required fields)", async () => {
       await expect(
-        callMcpTool(Test, serviceClientToken, "createEvent", {}),
+        callMcpTool(Test, serviceClientToken, "create_event", {}),
       ).rejects.toThrow();
     });
 
     test("createEvent - rejects a Death event without victim", async () => {
       await expect(
-        callMcpTool(Test, serviceClientToken, "createEvent", {
+        callMcpTool(Test, serviceClientToken, "create_event", {
           type: "Death",
           date: "2024-01-01",
         }),
@@ -529,7 +564,7 @@ describe("MCP CRUD Tools E2E Tests", () => {
       const created = (await callMcpTool(
         Test,
         serviceClientToken,
-        "createEvent",
+        "create_event",
         {
           type: "Death",
           date: "2024-01-01",
@@ -541,22 +576,32 @@ describe("MCP CRUD Tools E2E Tests", () => {
       expect(created.event.payload.victim).toBe(victim.id);
 
       // the event must be really persisted: fetchable by id
-      const found = (await callMcpTool(Test, serviceClientToken, "findEvents", {
-        ids: [created.event.id],
-      })) as { events: { id: string; payload: { victim: string } }[] };
+      const found = (await callMcpTool(
+        Test,
+        serviceClientToken,
+        "find_events",
+        {
+          ids: [created.event.id],
+        },
+      )) as { events: { id: string; payload: { victim: string } }[] };
       expect(found.events.map((e) => e.id)).toEqual([created.event.id]);
 
       // payload edits must not be silently dropped
-      const edited = (await callMcpTool(Test, serviceClientToken, "editEvent", {
-        id: created.event.id,
-        victim: other.id,
-      })) as { event: { payload: { victim: string } } };
+      const edited = (await callMcpTool(
+        Test,
+        serviceClientToken,
+        "edit_event",
+        {
+          id: created.event.id,
+          victim: other.id,
+        },
+      )) as { event: { payload: { victim: string } } };
       expect(edited.event.payload.victim).toBe(other.id);
     });
 
     test("editEvent - validates input schema (missing id)", async () => {
       await expect(
-        callMcpTool(Test, serviceClientToken, "editEvent", {
+        callMcpTool(Test, serviceClientToken, "edit_event", {
           name: "No ID event",
         }),
       ).rejects.toThrow();
@@ -571,7 +616,7 @@ describe("MCP CRUD Tools E2E Tests", () => {
       const result = await callMcpTool(
         Test,
         serviceClientToken,
-        "findLinks",
+        "find_links",
         {},
       );
       expect(result).toHaveProperty("links");
@@ -580,7 +625,7 @@ describe("MCP CRUD Tools E2E Tests", () => {
     });
 
     test("findLinks - ids filter restricts results to given UUIDs", async () => {
-      const result = await callMcpTool(Test, serviceClientToken, "findLinks", {
+      const result = await callMcpTool(Test, serviceClientToken, "find_links", {
         ids: ["00000000-0000-4000-8000-000000000000"],
       });
       expect(result.links).toEqual([]);
@@ -589,7 +634,7 @@ describe("MCP CRUD Tools E2E Tests", () => {
 
     test("findLinks - validates input schema (invalid sort)", async () => {
       await expect(
-        callMcpTool(Test, serviceClientToken, "findLinks", {
+        callMcpTool(Test, serviceClientToken, "find_links", {
           sort: "invalidField",
         }),
       ).rejects.toThrow();
@@ -597,13 +642,13 @@ describe("MCP CRUD Tools E2E Tests", () => {
 
     test("createLink - validates input schema (missing url)", async () => {
       await expect(
-        callMcpTool(Test, serviceClientToken, "createLink", {}),
+        callMcpTool(Test, serviceClientToken, "create_link", {}),
       ).rejects.toThrow();
     });
 
     test("editLink - validates input schema (missing id)", async () => {
       await expect(
-        callMcpTool(Test, serviceClientToken, "editLink", {
+        callMcpTool(Test, serviceClientToken, "edit_link", {
           title: "No ID link",
         }),
       ).rejects.toThrow();
@@ -623,14 +668,14 @@ describe("MCP CRUD Tools E2E Tests", () => {
       Test.mocks.redis.publish.mockResolvedValue(1);
 
       const id = Math.random().toString(36).slice(2);
-      const created = await callMcpTool(Test, token, "createMedia", {
+      const created = await callMcpTool(Test, token, "create_media", {
         location: `https://www.youtube.com/watch?v=${id}`,
         type: "iframe/video",
         label: `mcp-${id}`,
       });
       const [{ id: mediaId }] = (created.media ?? created) as { id: string }[];
 
-      const edited = (await callMcpTool(Test, token, "editMedia", {
+      const edited = (await callMcpTool(Test, token, "edit_media", {
         id: mediaId,
         description: "edited by agent",
       })) as { description?: string; label?: string };
@@ -656,7 +701,7 @@ describe("MCP CRUD Tools E2E Tests", () => {
       Test.mocks.redis.publish.mockResolvedValue(1);
 
       const id = Math.random().toString(36).slice(2);
-      const result = await callMcpTool(Test, token, "createMedia", {
+      const result = await callMcpTool(Test, token, "create_media", {
         location: `https://www.youtube.com/watch?v=${id}`,
         type: "iframe/video",
         label: `mcp-${id}`,

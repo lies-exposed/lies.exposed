@@ -15,9 +15,9 @@ import { GraphIO } from "../../graphs/graph.io.js";
 import { defineMcpTool } from "./helpers.js";
 
 // --- Tool constants ---
-const FIND_GRAPHS = "findGraphs";
-const CREATE_GRAPH = "createGraph";
-const EDIT_GRAPH = "editGraph";
+const FIND_GRAPHS = "find_graphs";
+const CREATE_GRAPH = "create_graph";
+const EDIT_GRAPH = "edit_graph";
 
 // --- Output helper ---
 const graphToOutput = (g: Graph): Record<string, unknown> => ({
@@ -40,7 +40,7 @@ const graphEntityToOutput = (g: GraphEntity): Record<string, unknown> => ({
 
 // --- Register tools ---
 export const registerGraphsTools = (server: McpServer, ctx: ServerContext) => {
-  // --- findGraphs ---
+  // --- find_graphs ---
   const findGraphsTool = defineMcpTool(FindGraphsInputSchema, async (input) => {
     const { q, sort, order, start, end } = input;
 
@@ -93,7 +93,7 @@ export const registerGraphsTools = (server: McpServer, ctx: ServerContext) => {
         ],
       };
     } catch (err) {
-      ctx.logger.error.log("findGraphs error: %O", err);
+      ctx.logger.error.log("find_graphs error: %O", err);
       throw new Error(
         `Failed to find graphs: ${err instanceof Error ? err.message : String(err)}`,
         { cause: err },
@@ -104,16 +104,15 @@ export const registerGraphsTools = (server: McpServer, ctx: ServerContext) => {
   server.registerTool(
     FIND_GRAPHS,
     {
-      title: "Find graphs",
       description:
         "Search and list graphs in the database with filtering, sorting, and pagination.",
-      annotations: { title: "Find graphs", readOnlyHint: true },
+      annotations: { readOnlyHint: true },
       inputSchema: findGraphsTool.inputSchema,
     },
     findGraphsTool.handler,
   );
 
-  // --- createGraph ---
+  // --- create_graph ---
   const createGraphTool = defineMcpTool(
     CreateGraphInputSchema,
     async (input) => {
@@ -160,7 +159,7 @@ export const registerGraphsTools = (server: McpServer, ctx: ServerContext) => {
           ],
         };
       } catch (err) {
-        ctx.logger.error.log("createGraph error: %O", err);
+        ctx.logger.error.log("create_graph error: %O", err);
         throw new Error(
           `Failed to create graph: ${err instanceof Error ? err.message : String(err)}`,
           { cause: err },
@@ -172,16 +171,14 @@ export const registerGraphsTools = (server: McpServer, ctx: ServerContext) => {
   server.registerTool(
     CREATE_GRAPH,
     {
-      title: "Create graph",
       description:
         "Create a new graph with the specified type, label, slug, data, and options.",
-      annotations: { title: "Create graph" },
       inputSchema: createGraphTool.inputSchema,
     },
     createGraphTool.handler,
   );
 
-  // --- editGraph ---
+  // --- edit_graph ---
   const editGraphTool = defineMcpTool(EditGraphInputSchema, async (input) => {
     const { id, type, label, slug, data, options } = input;
 
@@ -222,7 +219,7 @@ export const registerGraphsTools = (server: McpServer, ctx: ServerContext) => {
         ],
       };
     } catch (err) {
-      ctx.logger.error.log("editGraph error: %O", err);
+      ctx.logger.error.log("edit_graph error: %O", err);
       throw new Error(
         `Failed to edit graph: ${err instanceof Error ? err.message : String(err)}`,
         { cause: err },
@@ -233,10 +230,8 @@ export const registerGraphsTools = (server: McpServer, ctx: ServerContext) => {
   server.registerTool(
     EDIT_GRAPH,
     {
-      title: "Edit graph",
       description:
         "Edit an existing graph by ID. Only provided fields will be updated.",
-      annotations: { title: "Edit graph" },
       inputSchema: editGraphTool.inputSchema,
     },
     editGraphTool.handler,

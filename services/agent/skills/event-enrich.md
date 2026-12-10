@@ -12,17 +12,17 @@ agents: [auto, platform]
 ## 1. Read the event
 
 ```
-findEvents({ "ids": ["<uuid>"] })
+find_events({ "ids": ["<uuid>"] })
 ```
 
-Note `type`, `date`, `draft`, `excerpt`, `body`, `payload`, and the three relation lists (`links`, `media`, `keywords` — all UUID arrays). `excerpt`/`body` come back as rich-text documents: convert them with `blockNoteToText({ "blocknote": ... })` before comparing text, do not guess from the JSON.
+Note `type`, `date`, `draft`, `excerpt`, `body`, `payload`, and the three relation lists (`links`, `media`, `keywords` — all UUID arrays). `excerpt`/`body` come back as rich-text documents: convert them with `block_note_to_text({ "blocknote": ... })` before comparing text, do not guess from the JSON.
 
 The event's `type` decides which fields exist (see `event-create` for the table): `title` exists on Uncategorized/Transaction/Book/Patent/ScientificStudy/Documentary; `quote`/`details` only on Quote; `total`/`currency` only on Transaction; `endDate` and plain `actors`/`groups` only on Uncategorized.
 
 ## 2. Read the sources already attached to this event
 
 ```
-findLinks({ "ids": ["<link id>", "..."] })     // url, title, publishDate
+find_links({ "ids": ["<link id>", "..."] })     // url, title, publishDate
 webScraping({ "url": "<url>" })                 // one call per link
 ```
 
@@ -43,10 +43,10 @@ Compare the sources against what is stored: date (and endDate), title where the 
 Resolve every proposed relation to the UUID a lookup returned — never a name, never an invented or example UUID. One full-name lookup per entity; do not retry with partial names or surnames. `location` is an area UUID, `keywords` are keyword UUIDs.
 
 ```
-findActors({ "fullName": "<full name>" })
-findGroups({ "query": "<name>" })
-findKeywords({ "q": "<term>" })
-findAreas({ "query": "<place>" })      // location expects an area UUID
+find_actors({ "fullName": "<full name>" })
+find_groups({ "query": "<name>" })
+find_keywords({ "q": "<term>" })
+find_areas({ "query": "<place>" })      // location expects an area UUID
 ```
 
 Several close matches → keep the one whose other details (dates, nationality, memberships) agree; if you cannot tell them apart, report it as ambiguous. Not found → put the name in `missing`, never put a UUID there and never load `actor-profile` / `group-profile`. Existing identifiers stay in the list; you only add.

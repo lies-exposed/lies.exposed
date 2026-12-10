@@ -10,7 +10,7 @@ agents: [auto, platform]
 ## 1. Scope
 
 - One record → the matching `find*` tool with `ids: ["<uuid>"]`.
-- A batch → e.g. `findActors({ "sort": "createdAt", "order": "DESC", "end": 20 })`, `findGroups({ "sort": "createdAt", "order": "DESC", "end": 20 })`, `findEvents({ "end": 20 })`, `findLinks({ "sort": "createdAt", "order": "DESC", "end": 20 })`.
+- A batch → e.g. `find_actors({ "sort": "createdAt", "order": "DESC", "end": 20 })`, `find_groups({ "sort": "createdAt", "order": "DESC", "end": 20 })`, `find_events({ "end": 20 })`, `find_links({ "sort": "createdAt", "order": "DESC", "end": 20 })`.
 
 ## 2. Checks
 

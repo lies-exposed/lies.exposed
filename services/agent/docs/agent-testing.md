@@ -43,7 +43,7 @@ These use `GetAgentTest()` which loads a real context with mocked agent factory.
 
 ### Eval tests — `*.eval.ts`
 Use when testing **actual LLM behavior** — what the agent does with real prompts:
-- Does the agent call the right MCP tool (e.g. `findActors`) with the right arguments?
+- Does the agent call the right MCP tool (e.g. `find_actors`) with the right arguments?
 - Does it skip platform tools for web research requests?
 - Does the stream shape match expectations?
 
@@ -156,10 +156,10 @@ let ctx: AgentContext;
 beforeAll(async () => { ctx = await loadEvalContext(); });
 
 describe("agent behavior", () => {
-  cachedTest("agent calls findActors for actor queries", async () => {
+  cachedTest("agent calls find_actors for actor queries", async () => {
     const events = await collectEvents(ctx, "list actors");
     const cliCalls = events.filter(e => 
-      e.type === "tool_call_start" && e.tool_call?.name === "findActors"
+      e.type === "tool_call_start" && e.tool_call?.name === "find_actors"
     );
     expect(cliCalls.length).toBeGreaterThan(0);
   });

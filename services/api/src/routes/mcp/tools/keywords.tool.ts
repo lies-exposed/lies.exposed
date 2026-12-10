@@ -33,7 +33,7 @@ export const registerKeywordsTools = (
   server: McpServer,
   ctx: ServerContext,
 ) => {
-  // --- findKeywords ---
+  // --- find_keywords ---
   const findKeywordsTool = defineMcpTool(
     Schema.Struct({
       q: Schema.UndefinedOr(Schema.String).annotations({
@@ -106,7 +106,7 @@ export const registerKeywordsTools = (
           ],
         };
       } catch (err) {
-        ctx.logger.error.log("findKeywords error: %O", err);
+        ctx.logger.error.log("find_keywords error: %O", err);
         throw new Error(
           `Failed to find keywords: ${err instanceof Error ? err.message : String(err)}`,
           { cause: err },
@@ -118,16 +118,15 @@ export const registerKeywordsTools = (
   server.registerTool(
     FIND_KEYWORDS,
     {
-      title: "Find keywords",
       description:
         "Search and list keywords in the database with filtering, sorting, and pagination.",
-      annotations: { title: "Find keywords", readOnlyHint: true },
+      annotations: { readOnlyHint: true },
       inputSchema: findKeywordsTool.inputSchema,
     },
     findKeywordsTool.handler,
   );
 
-  // --- createKeyword ---
+  // --- create_keyword ---
   const createKeywordTool = defineMcpTool(
     Schema.Struct({
       tag: Schema.String.annotations({
@@ -177,7 +176,7 @@ export const registerKeywordsTools = (
           ],
         };
       } catch (err) {
-        ctx.logger.error.log("createKeyword error: %O", err);
+        ctx.logger.error.log("create_keyword error: %O", err);
         throw new Error(
           `Failed to create keyword: ${err instanceof Error ? err.message : String(err)}`,
           { cause: err },
@@ -189,16 +188,15 @@ export const registerKeywordsTools = (
   server.registerTool(
     CREATE_KEYWORD,
     {
-      title: "Create keyword",
       description:
         "Create a new keyword in the database. Requires admin privileges.",
-      annotations: { title: "Create keyword", destructiveHint: true },
+      annotations: { destructiveHint: true },
       inputSchema: createKeywordTool.inputSchema,
     },
     createKeywordTool.handler,
   );
 
-  // --- editKeyword ---
+  // --- edit_keyword ---
   const editKeywordTool = defineMcpTool(
     Schema.Struct({
       id: Schema.String.annotations({
@@ -249,7 +247,7 @@ export const registerKeywordsTools = (
           ],
         };
       } catch (err) {
-        ctx.logger.error.log("editKeyword error: %O", err);
+        ctx.logger.error.log("edit_keyword error: %O", err);
         throw new Error(
           `Failed to edit keyword: ${err instanceof Error ? err.message : String(err)}`,
           { cause: err },
@@ -261,10 +259,9 @@ export const registerKeywordsTools = (
   server.registerTool(
     EDIT_KEYWORD,
     {
-      title: "Edit keyword",
       description:
         "Update an existing keyword in the database. Requires admin privileges.",
-      annotations: { title: "Edit keyword", destructiveHint: true },
+      annotations: { destructiveHint: true },
       inputSchema: editKeywordTool.inputSchema,
     },
     editKeywordTool.handler,
