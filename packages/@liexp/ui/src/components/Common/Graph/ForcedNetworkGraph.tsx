@@ -32,6 +32,9 @@ interface SimulationNode extends d3.SimulationNodeDatum {
 const isOneOf = (values: readonly string[], value: string): boolean =>
   values.includes(value);
 
+/** Alpha used when a simulation is warm started from cached positions. */
+const WARM_START_ALPHA = 0.6;
+
 interface SimulationLink extends d3.SimulationLinkDatum<SimulationNode> {
   index: number;
   value?: number;
@@ -162,6 +165,10 @@ export interface ForcedNetworkGraphProps {
     index?: number;
     id?: string | number;
   }) => void;
+  // keep node positions across re-renders, so that re-running the simulation
+  // for a new slice of the data moves nodes instead of re-laying them out.
+  // Defaults to true; set to false to recompute the layout from scratch.
+  stableLayout?: boolean;
 }
 
 export const ForcedNetworkGraph: React.FC<ForcedNetworkGraphProps> = ({
@@ -190,8 +197,12 @@ export const ForcedNetworkGraph: React.FC<ForcedNetworkGraphProps> = ({
   height = 400,
   invalidation = null,
   onClick,
+  stableLayout = true,
 }) => {
   const svgRef = React.useRef<SVGSVGElement>(null);
+  const positionCache = React.useRef<Map<string, { x: number; y: number }>>(
+    new Map(),
+  );
 
   React.useEffect(() => {
     const svg = d3.select(svgRef.current!).html(null);
@@ -220,13 +231,20 @@ export const ForcedNetworkGraph: React.FC<ForcedNetworkGraphProps> = ({
       nodeGroup == null ? null : d3.scaleOrdinal(nodeGroups, colors);
 
     // Replace the input nodes and links with mutable objects for the simulation.
+    const cached = stableLayout ? positionCache.current : null;
+
     const nodes: SimulationNode[] = d3.map(
       _nodes,
-      ({ data: _, index: idx }, i) => ({
-        index: idx ?? i,
-        id: String(N[i]),
-        data: _ as NetworkNodeData,
-      }),
+      ({ data: _, index: idx }, i) => {
+        const id = String(N[i]);
+        const position = cached?.get(id);
+        return {
+          index: idx ?? i,
+          id,
+          data: _ as NetworkNodeData,
+          ...(position === undefined ? {} : { x: position.x, y: position.y }),
+        };
+      },
     );
 
     const links: SimulationLink[] = d3.map(_links, (_, i) => ({
@@ -302,11 +320,16 @@ export const ForcedNetworkGraph: React.FC<ForcedNetworkGraphProps> = ({
     });
 
     const simulation = d3
-      .forceSimulation<SimulationNode>()
+      .forceSimulation<SimulationNode>(nodes)
       .force("link", forceLink)
       .force("charge", forceNode)
       .force("center", d3.forceCenter())
       .on("tick", ticked);
+
+    // A warm started simulation only has to settle, not lay out from scratch.
+    if (cached !== null && cached.size > 0) {
+      simulation.alpha(WARM_START_ALPHA);
+    }
 
     // event icons svg
     const eventIconDefs = eventIconsSvgDefs(g, 10);
@@ -529,8 +552,8 @@ export const ForcedNetworkGraph: React.FC<ForcedNetworkGraphProps> = ({
       });
     }
 
-    if (W) link.attr("stroke-width", ({ index: i }) => (i ? W[i] : null));
-    if (L) link.attr("stroke", ({ index: i }) => (i ? L[i] : null));
+    if (W) link.attr("stroke-width", ({ index: i }) => W[i] ?? null);
+    if (L) link.attr("stroke", ({ index: i }) => L[i] ?? null);
     // if (G) node.attr("fill", ({ index: i }) => color?.(G[i]) ?? null);
 
     node.exit().remove();
@@ -556,6 +579,12 @@ export const ForcedNetworkGraph: React.FC<ForcedNetworkGraphProps> = ({
     }
 
     function ticked(): void {
+      if (cached !== null) {
+        for (const n of nodes) {
+          cached.set(n.id, { x: n.x ?? 0, y: n.y ?? 0 });
+        }
+      }
+
       link
         .attr("x1", (d) => (d.source as SimulationNode).x ?? 0)
         .attr("y1", (d) => (d.source as SimulationNode).y ?? 0)

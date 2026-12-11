@@ -14,6 +14,7 @@ import {
   EventsNetworkGraphBox,
   type EventNetworkGraphBoxProps,
 } from "@liexp/ui/lib/containers/graphs/EventsNetworkGraphBox/EventsNetworkGraphBox.js";
+import { TemporalEventsNetworkGraphBox } from "@liexp/ui/lib/containers/graphs/EventsNetworkGraphBox/TemporalEventsNetworkGraphBox.js";
 import { type Meta, type StoryObj } from "@storybook/react-vite";
 import { subWeeks } from "date-fns";
 import fc from "fast-check";
@@ -228,10 +229,39 @@ const OneEventNetwork: Story = {
   },
 };
 
+const TemporalEventsNetwork: Story = {
+  args: {
+    count: 20,
+    type: ACTORS.literals[0],
+    relations: [ACTORS.literals[0], KEYWORDS.literals[0]],
+    query: {
+      ...commonQuery,
+      ids: [actorId],
+    },
+  },
+  render: (args) => (
+    <Box style={{ display: "flex", height: 800 }}>
+      <TemporalEventsNetworkGraphBox
+        id={actorId}
+        scale="month"
+        tau={30}
+        windowDays={60}
+        stepDays={14}
+        query={{
+          ids: args.query.ids ?? [actorId],
+          from: args.query.startDate ?? undefined,
+          to: args.query.endDate ?? undefined,
+        }}
+      />
+    </Box>
+  ),
+};
+
 export {
   EventsByActors,
   EventsByKeywords,
   EventsByGroups,
   EventsTimelineNetwork,
   OneEventNetwork,
+  TemporalEventsNetwork,
 };
