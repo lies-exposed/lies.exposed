@@ -1,5 +1,43 @@
 # Changelog
 
+## [0.10.0](https://github.com/lies-exposed/lies.exposed/compare/lies.exposed@0.9.0...api@0.10.0) (2026-12-11)
+
+
+### Features
+
+* **admin:** AI Enrich button for links, actors, groups and media ([#4231](https://github.com/lies-exposed/lies.exposed/issues/4231)) ([dba615d](https://github.com/lies-exposed/lies.exposed/commit/dba615d50f6f68256a421e39deb08846fd1e70a0))
+* **agent,admin:** link chat conversations to platform records ([#4249](https://github.com/lies-exposed/lies.exposed/issues/4249)) ([c7a300f](https://github.com/lies-exposed/lies.exposed/commit/c7a300f56013e893eae8812cbf6ae75ecc983e48))
+* **api:** GET /networks/temporal endpoint (HOM-1802) ([#4278](https://github.com/lies-exposed/lies.exposed/issues/4278)) ([dc2a5a4](https://github.com/lies-exposed/lies.exposed/commit/dc2a5a48ec6fcefdfa13fc359390203ed81e2978))
+* **api:** server-side startDate/endDate for networks and flow graphs ([#4269](https://github.com/lies-exposed/lies.exposed/issues/4269)) ([cf7f618](https://github.com/lies-exposed/lies.exposed/commit/cf7f618587224013b8d0638b6fadd91e4d2dab53))
+* **edges:** materialise entity_edge temporal edge model (HOM-1801) ([#4268](https://github.com/lies-exposed/lies.exposed/issues/4268)) ([107d951](https://github.com/lies-exposed/lies.exposed/commit/107d951c63c39a4918192c3a1e10ee6b7869a015))
+
+
+### Bug Fixes
+
+* **api:** honour regenerate flag on network edit ([#4264](https://github.com/lies-exposed/lies.exposed/issues/4264)) ([6236a01](https://github.com/lies-exposed/lies.exposed/commit/6236a014d101ae7e719ecc3a5879dbc0746e144c))
+* **api:** remove implicit 20-event cap from flow graph ([#4265](https://github.com/lies-exposed/lies.exposed/issues/4265)) ([ee0291a](https://github.com/lies-exposed/lies.exposed/commit/ee0291ad103a23771fa49f177cf0658560b540b3))
+* **keywords:** allow hyphens and underscores in Tag schema and validate MCP keyword tools ([#4285](https://github.com/lies-exposed/lies.exposed/issues/4285)) ([15ac739](https://github.com/lies-exposed/lies.exposed/commit/15ac73940f2ec587d2dd1a08b6c762888e0b7422))
+* **shared,api:** make MCP paging accept start/end as number or string ([#4232](https://github.com/lies-exposed/lies.exposed/issues/4232)) ([fbaf5fd](https://github.com/lies-exposed/lies.exposed/commit/fbaf5fd3157fd74fd9f2cef156c3c8b691a65f08))
+* **workspace:** clean up leftover test config issues ([#4220](https://github.com/lies-exposed/lies.exposed/issues/4220)) ([151ffde](https://github.com/lies-exposed/lies.exposed/commit/151ffde87dc283a5b2b89feec758f14e361208e0))
+
+
+### Miscellaneous
+
+* **api:** restore local dev DB from prod via kubectl ([#4251](https://github.com/lies-exposed/lies.exposed/issues/4251)) ([ade2de8](https://github.com/lies-exposed/lies.exposed/commit/ade2de87a6420df081b3bd8961cb5d409a661e4b))
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * dependencies
+    * @liexp/backend bumped to 0.10.0
+    * @liexp/core bumped to 0.10.0
+    * @liexp/io bumped to 0.10.0
+    * @liexp/shared bumped to 0.10.0
+  * devDependencies
+    * @liexp/eslint-config bumped to 0.10.0
+    * @liexp/test bumped to 0.10.0
+
 ## [0.9.0](https://github.com/lies-exposed/lies.exposed/compare/lies.exposed@0.8.0...api@0.9.0) (2026-11-23)
 
 
