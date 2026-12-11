@@ -1,5 +1,25 @@
 # Changelog
 
+## [0.10.0](https://github.com/lies-exposed/lies.exposed/compare/lies.exposed@0.9.0...@liexp/storybook@0.10.0) (2026-12-11)
+
+
+### Features
+
+* **api:** GET /networks/temporal endpoint (HOM-1802) ([#4278](https://github.com/lies-exposed/lies.exposed/issues/4278)) ([dc2a5a4](https://github.com/lies-exposed/lies.exposed/commit/dc2a5a48ec6fcefdfa13fc359390203ed81e2978))
+* **ui:** time scrubbed force network with playback (HOM-1847) ([#4288](https://github.com/lies-exposed/lies.exposed/issues/4288)) ([23e0d70](https://github.com/lies-exposed/lies.exposed/commit/23e0d70a58b84241f7822079cb2fc169c04644bf))
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * dependencies
+    * @liexp/io bumped to 0.10.0
+    * @liexp/shared bumped to 0.10.0
+    * @liexp/test bumped to 0.10.0
+    * @liexp/ui bumped to 0.10.0
+  * devDependencies
+    * @liexp/eslint-config bumped to 0.10.0
+
 ## [0.9.0](https://github.com/lies-exposed/lies.exposed/compare/lies.exposed@0.8.0...@liexp/storybook@0.9.0) (2026-11-23)
 
 

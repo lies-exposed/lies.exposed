@@ -1,5 +1,43 @@
 # Changelog
 
+## [0.10.0](https://github.com/lies-exposed/lies.exposed/compare/lies.exposed@0.9.0...@liexp/ui@0.10.0) (2026-12-11)
+
+
+### Features
+
+* **admin,ui:** single AI Enrich Event button with JSON result review ([#4225](https://github.com/lies-exposed/lies.exposed/issues/4225)) ([e1c66dc](https://github.com/lies-exposed/lies.exposed/commit/e1c66dcf586db9618bce3d32170289c4ffd132a5))
+* **admin:** AI Enrich button for links, actors, groups and media ([#4231](https://github.com/lies-exposed/lies.exposed/issues/4231)) ([dba615d](https://github.com/lies-exposed/lies.exposed/commit/dba615d50f6f68256a421e39deb08846fd1e70a0))
+* **agent,admin:** link chat conversations to platform records ([#4249](https://github.com/lies-exposed/lies.exposed/issues/4249)) ([c7a300f](https://github.com/lies-exposed/lies.exposed/commit/c7a300f56013e893eae8812cbf6ae75ecc983e48))
+* **api:** GET /networks/temporal endpoint (HOM-1802) ([#4278](https://github.com/lies-exposed/lies.exposed/issues/4278)) ([dc2a5a4](https://github.com/lies-exposed/lies.exposed/commit/dc2a5a48ec6fcefdfa13fc359390203ed81e2978))
+* **chat:** list only localai-gateway aliases in model picker and refresh it ([#4266](https://github.com/lies-exposed/lies.exposed/issues/4266)) ([c0e4c7c](https://github.com/lies-exposed/lies.exposed/commit/c0e4c7cef47b5d83c0043f1387e258a350c228cb))
+* **ui:** storyline (swimlane) view replacing the xyflow events flow graph (HOM-1804) ([#4287](https://github.com/lies-exposed/lies.exposed/issues/4287)) ([9dc37ef](https://github.com/lies-exposed/lies.exposed/commit/9dc37ef8e87b5e81024ca14cac3459f06587f23b))
+* **ui:** time scrubbed force network with playback (HOM-1847) ([#4288](https://github.com/lies-exposed/lies.exposed/issues/4288)) ([23e0d70](https://github.com/lies-exposed/lies.exposed/commit/23e0d70a58b84241f7822079cb2fc169c04644bf))
+
+
+### Bug Fixes
+
+* **admin:** keep chat panel under app bar and always show history button ([#4248](https://github.com/lies-exposed/lies.exposed/issues/4248)) ([e6e4dce](https://github.com/lies-exposed/lies.exposed/commit/e6e4dce6e6100d289b50aaf48d418141f67c6178))
+* **ui:** anchor inline chat panel below app bar with definite height ([#4254](https://github.com/lies-exposed/lies.exposed/issues/4254)) ([eb35ce7](https://github.com/lies-exposed/lies.exposed/commit/eb35ce755c9dcca71978350d7987973078cb356e))
+* **ui:** give xyflow edges unique ids in EventsFlowGraph ([#4263](https://github.com/lies-exposed/lies.exposed/issues/4263)) ([8a1d080](https://github.com/lies-exposed/lies.exposed/commit/8a1d0805b8e6f29f26c6f5c897cf8a70146143e8))
+* **ui:** replace broken thumbnail picker modal with a MUI dialog ([#4253](https://github.com/lies-exposed/lies.exposed/issues/4253)) ([8d801be](https://github.com/lies-exposed/lies.exposed/commit/8d801be1f3d17a2695a8c6dced61d16141fb9ab4))
+* **ui:** show the editor in BlockNoteInput for empty values ([#4228](https://github.com/lies-exposed/lies.exposed/issues/4228)) ([9129540](https://github.com/lies-exposed/lies.exposed/commit/912954042241110139c9d840ffdfd2dafb1ef483))
+
+
+### Miscellaneous
+
+* **ui:** import named clsx ([#4196](https://github.com/lies-exposed/lies.exposed/issues/4196)) ([e61d49a](https://github.com/lies-exposed/lies.exposed/commit/e61d49a453df7889fe7b160e1acf42f46dc71370))
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * dependencies
+    * @liexp/core bumped to 0.10.0
+    * @liexp/io bumped to 0.10.0
+    * @liexp/shared bumped to 0.10.0
+  * devDependencies
+    * @liexp/eslint-config bumped to 0.10.0
+
 ## [0.9.0](https://github.com/lies-exposed/lies.exposed/compare/lies.exposed@0.8.0...@liexp/ui@0.9.0) (2026-11-23)
 
 

@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.10.0](https://github.com/lies-exposed/lies.exposed/compare/lies.exposed@0.9.0...@liexp/eslint-config@0.10.0) (2026-12-11)
+
+
+### Bug Fixes
+
+* **eslint-config:** declare eslint-config-prettier as a direct dependency ([#4275](https://github.com/lies-exposed/lies.exposed/issues/4275)) ([7d65dca](https://github.com/lies-exposed/lies.exposed/commit/7d65dca73c7a3842619c7ca730de852324de617d))
+
 ## [0.9.0](https://github.com/lies-exposed/lies.exposed/compare/lies.exposed@0.8.0...@liexp/eslint-config@0.9.0) (2026-11-23)
 
 
