@@ -9,11 +9,10 @@ import {
 } from "@liexp/io/lib/http/Events/index.js";
 import { type GetNetworkQuerySerialized } from "@liexp/io/lib/http/Network/Network.js";
 import { type FlowGraphType } from "@liexp/io/lib/http/graphs/FlowGraph.js";
-import { Actor, Group, Keyword } from "@liexp/io/lib/http/index.js";
 import * as React from "react";
 import { FullSizeLoader } from "../../components/Common/FullSizeLoader.js";
-import { type NodeType } from "../../components/Common/Graph/Flow/nodes/index.js";
 import { EventsFlowGraph } from "../../components/Graph/EventsFlowGraph.js";
+import { type StorylineNodeDatum } from "../../components/Graph/StorylineGraph.js";
 import EventsAppBar from "../../components/events/filters/EventsAppBar.js";
 import { Box } from "../../components/mui/index.js";
 import { useEndpointQueries } from "../../hooks/useEndpointQueriesProvider.js";
@@ -80,9 +79,9 @@ export const EventsFlowGraphBox: React.FC<EventsFlowGraphBoxProps> = ({
     };
   }, [state, _query]);
 
-  const onNodeClick = (e: React.MouseEvent, n: NodeType): void => {
+  const onNodeClick = (_e: React.MouseEvent, n: StorylineNodeDatum): void => {
     switch (n.type) {
-      case Actor.Actor.name: {
+      case "actor": {
         const actorIds = state.selectedActorIds.includes(n.id as UUID)
           ? state.selectedActorIds.filter((aa) => aa !== n.id)
           : state.selectedActorIds.concat([n.id as UUID]);
@@ -93,7 +92,7 @@ export const EventsFlowGraphBox: React.FC<EventsFlowGraphBoxProps> = ({
         });
         break;
       }
-      case Group.Group.name: {
+      case "group": {
         const groupIds = state.selectedGroupIds.includes(n.id as UUID)
           ? state.selectedGroupIds.filter((aa) => aa !== n.id)
           : state.selectedGroupIds.concat([n.id as UUID]);
@@ -103,7 +102,7 @@ export const EventsFlowGraphBox: React.FC<EventsFlowGraphBoxProps> = ({
         });
         break;
       }
-      case Keyword.Keyword.name: {
+      case "keyword": {
         const keywordIds = state.selectedKeywordIds.includes(n.id as UUID)
           ? state.selectedKeywordIds.filter((aa) => aa !== n.id)
           : state.selectedKeywordIds.concat([n.id as UUID]);
@@ -111,10 +110,6 @@ export const EventsFlowGraphBox: React.FC<EventsFlowGraphBoxProps> = ({
           ...state,
           selectedKeywordIds: keywordIds,
         });
-        break;
-      }
-      case "EventV2": {
-        onEventClick((n as { data: SearchEvent.SearchEvent }).data);
         break;
       }
     }
@@ -179,7 +174,7 @@ export const EventsFlowGraphBox: React.FC<EventsFlowGraphBoxProps> = ({
           graph={graph}
           filters={filters}
           onNodeClick={onNodeClick}
-          fitView
+          onEventClick={onEventClick}
           style={{ minHeight: 600 }}
         />
       ) : null}
