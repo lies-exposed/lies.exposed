@@ -92,7 +92,6 @@ Use this matrix to track the status of each component across key dimensions:
 |-----------|------|------|------------|----|----|-------|-------|
 | FlowGraph | 🟡 | ❌ | 🟡 | ✅ | 🟡 | 🟡 | Accessibility critical |
 | ForcedNetworkGraph | 🟡 | ❌ | 🟡 | ✅ | 🟡 | 🟡 | Performance issues |
-| HierarchicalEdgeBundling | 🟡 | ❌ | 🟡 | ✅ | ❌ | 🟡 | Complex visualization |
 | BubbleGraph | ✅ | 🟡 | ✅ | ✅ | ✅ | ✅ | Legend improvements |
 | BarStackGraph | ✅ | 🟡 | ✅ | ✅ | ✅ | ✅ | Accessible colors |
 | BarStackHorizontalGraph | ✅ | 🟡 | ✅ | ✅ | ✅ | ✅ | Same as above |

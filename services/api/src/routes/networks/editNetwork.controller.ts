@@ -41,7 +41,6 @@ export const MakeEditNetworkRoute: Route = (r, ctx) => {
           [id],
           emptyGetNetworkQuery,
           isAdmin,
-          regenerate,
         )(ctx);
       };
 

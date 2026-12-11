@@ -1,4 +1,3 @@
-import { getOlderThanOr } from "@liexp/backend/lib/flows/fs/getOlderThanOr.flow.js";
 import { fp, pipe } from "@liexp/core/lib/fp/index.js";
 import { isNonEmpty } from "@liexp/core/lib/fp/utils/NonEmptyArray.utils.js";
 import type * as Actor from "@liexp/io/lib/http/Actor.js";
@@ -31,13 +30,10 @@ import { Schema } from "effect";
 import * as O from "effect/Option";
 import { type Option } from "effect/Option";
 import * as A from "fp-ts/lib/Array.js";
-import * as TE from "fp-ts/lib/TaskEither.js";
 import * as S from "fp-ts/lib/string.js";
 import { cleanItemsFromSlateFields } from "../../utils/clean.utils.js";
 import { fetchEventsWithRelations } from "../events/fetchWithRelations.flow.js";
-import { graphCacheKey } from "../graphs/graphCacheKey.js";
 import { type TEReader } from "#flows/flow.types.js";
-import { toControllerError } from "#io/ControllerError.js";
 
 export const emptyGetNetworkQuery: GetNetworkQuery = {
   ids: O.none(),
@@ -313,7 +309,6 @@ export const createNetworkGraph =
     ids: UUID[],
     networkQuery: GetNetworkQuery,
     isAdmin: boolean,
-    regenerate = false,
   ): TEReader<NetworkGraphOutput> =>
   (ctx) => {
     const {
@@ -340,15 +335,6 @@ export const createNetworkGraph =
       startDate,
       endDate,
     });
-
-    const networkId = graphCacheKey({
-      type,
-      ids,
-      query: networkQuery,
-      isAdmin,
-    });
-
-    const filePath = ctx.fs.resolve(`temp/networks/${type}/${networkId}.json`);
 
     ctx.logger.debug.log("Creating graph for %s => %s", type, ids);
 
@@ -433,9 +419,5 @@ export const createNetworkGraph =
       }),
     );
 
-    return pipe(
-      regenerate ? ctx.fs.deleteObject(filePath) : TE.right(undefined),
-      TE.mapLeft(toControllerError),
-      TE.chain(() => getOlderThanOr(filePath)(createNetworkGraphTask)(ctx)),
-    );
+    return createNetworkGraphTask(ctx);
   };

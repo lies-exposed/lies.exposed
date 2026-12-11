@@ -52,6 +52,18 @@ Admin Web  ──REST──► API ──MCP──────────► AI
 - **AI-Bot → Agent**: `ctx.agent.Chat.Create({ Body: { message, conversation_id } })`
 - **Agent**: LangGraph flows, MCP tool execution, LocalAI at `ai.lies.exposed`
 
+## Graphs
+
+<!-- exodia:section:graphs -->
+
+Temporal graph model (post HOM-1802/1804/1847 migration):
+
+- **`entity_edge`** (`EntityEdgeEntity`, `packages/@liexp/backend/src/entities/`): materialised, dated edge model between entities — `kind`, endpoint types, valid-from/to dates and weight. Written by event CRUD controllers; the source of truth for temporal graph views.
+- **`GET /networks/temporal`** (`Endpoints.Networks.Custom.Temporal`): `createTemporalNetworkGraph.flow.ts` aggregates `entity_edge` into time-bucketed nodes/edges (bucket: `day|week|month|year`, depth-limited), Redis-cached 300s. Consumed by `TemporalEventsNetworkGraphBox`.
+- **Storyline swimlane** (`StorylineGraph.tsx`, HOM-1804): swimlane view replacing the old xyflow events flow graph; rendered via `EventsFlowGraphBox` (which also keeps `EventsFlowGraph` for the flow-graph endpoint shape).
+- **Time-scrubbed force network** (HOM-1847): `temporalForce.ts` + `ForcedNetworkGraph.tsx` — d3-force layout with playback scrubbing over the temporal bucket range and `DateRangeSlider` zoom; used by `TemporalEventsNetworkGraphBox` and `EgoTimelineGraph`-adjacent views.
+- **Legacy graph flows** (`services/api/src/flows/`): `createNetworkGraph` and `createFlowGraph` compute per request — response caching lives at the route layer (`makeCacheMiddleware`, Redis, 300s), no temp-file caches. `createEventNetworkGraph` keeps a 6h temp-file cache (`getOlderThanOr` + `graphCacheKey`). `NetworkType` is `keywords|actors|groups|events`.
+
 ## Queue System
 
 <!-- exodia:section:queues -->

@@ -11,7 +11,6 @@ import { EventsPanelBox } from "../containers/EventsPanel.js";
 import { StatsPanelBox } from "../containers/StatsPanelBox.js";
 import { EventsFlowGraphBox } from "../containers/graphs/EventsFlowGraphBox.js";
 import { EventNetworkGraphBoxWithFilters } from "../containers/graphs/EventsNetworkGraphBox/EventsNetworkGraphBox.js";
-import { HierarchyNetworkGraphBox } from "../containers/graphs/HierarchyNetworkGraphBox.js";
 import { type SearchEventsQueryInputNoPagination } from "../state/queries/SearchEventsQuery.js";
 import { SplitPageTemplate } from "./SplitPageTemplate.js";
 
@@ -94,9 +93,6 @@ export const GroupTemplate: React.FC<GroupTemplateProps> = ({
                 {
                   label: "Networks",
                 },
-                {
-                  label: "Hierarchy",
-                },
               ]}
               resource={{
                 name: Group.GROUPS.literals[0],
@@ -165,17 +161,6 @@ export const GroupTemplate: React.FC<GroupTemplateProps> = ({
                 onKeywordClick={onKeywordClick}
                 onEventClick={onEventClick}
                 onQueryChange={() => {}}
-              />
-
-              <HierarchyNetworkGraphBox
-                type={Group.GROUPS.literals[0]}
-                id={group.id}
-                query={{
-                  ...query,
-                  startDate: formatDate(subYears(new Date(), 2)),
-                  endDate: formatDate(new Date()),
-                }}
-                onEventClick={onEventClick}
               />
             </SplitPageTemplate>
           </Box>
