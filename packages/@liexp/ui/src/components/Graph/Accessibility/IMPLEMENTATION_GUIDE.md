@@ -27,8 +27,6 @@ This document outlines the accessibility improvements made to data visualization
 
 | Component | Complexity | Challenge |
 |-----------|-----------|----------|
-| **EventsSankeyGraph** | High | Complex node-link relationships |
-| **HierarchyNetworkGraph** | High | Force-directed layout |
 | **EventsNetworkGraph** | High | Dynamic graph rendering |
 
 ## Implementation Architecture
@@ -195,9 +193,7 @@ export const MyGraphAccessible = ({ data }) => {
 3. **VaccineADRGraph** - Multi-line chart with form controls
 
 ### Phase 4 Tier 3 (Following Sprint)
-1. **EventsSankeyGraph** - Node-link narratives
-2. **HierarchyNetworkGraph** - Network descriptions
-3. **EventsFlowGraph** - Flow diagram explanations
+1. **EventsFlowGraph** - Flow diagram explanations
 
 ### Phase 5 (Future)
 1. **Advanced keyboard navigation** - Arrow keys to explore data

@@ -31,7 +31,7 @@ export const ENDPOINT_TYPE_TO_NETWORK_TYPE: Record<
   group_member: GROUPS.literals[0],
   keyword: KEYWORDS.literals[0],
   event: "events",
-  area: "hierarchy",
+  area: GROUPS.literals[0],
 };
 
 /** A visible slice of the temporal domain. */

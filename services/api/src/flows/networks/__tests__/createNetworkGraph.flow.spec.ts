@@ -6,6 +6,7 @@ import { UNCATEGORIZED } from "@liexp/io/lib/http/Events/EventType.js";
 import {
   type GetNetworkQuery,
   type NetworkGroupBy,
+  type NetworkGraphOutput,
 } from "@liexp/io/lib/http/Network/Network.js";
 import { throwRTE } from "@liexp/shared/lib/utils/fp.utils.js";
 import { ActorArb } from "@liexp/test/lib/arbitrary/Actor.arbitrary.js";
@@ -126,12 +127,6 @@ const searchEventOutput = (): Record<string, unknown> => {
   };
 };
 
-/** Brands plain strings as UUIDs, keeping the tuple shape. */
-const ids = <const T extends readonly string[]>(
-  values: T,
-): { [K in keyof T]: UUID } =>
-  values.map((value) => value as UUID) as { [K in keyof T]: UUID };
-
 /** Samples one value from a fast-check arbitrary. */
 const sample = <A>(arb: fc.Arbitrary<A>): A => fc.sample(arb, 1)[0];
 
@@ -207,14 +202,21 @@ const writtenPaths = (ctx: ServerContext): string[] =>
     (args) => String(args[0]),
   );
 
-const cachePath = async (
+const runFlow = async (
   q: GetNetworkQuery,
   isAdmin: boolean,
-  ids: UUID[] = ["00000000-0000-4000-8000-000000000001" as UUID],
-): Promise<string[]> => {
+): Promise<{ ctx: ServerContext; out: NetworkGraphOutput }> => {
   const ctx = buildContext();
-  await throwRTE(ctx)(createNetworkGraph(ACTORS.literals[0], ids, q, isAdmin));
-  return writtenPaths(ctx);
+  const out = await throwRTE(ctx)(
+    createNetworkGraph(
+      ACTORS.literals[0],
+      ["00000000-0000-4000-8000-000000000001" as UUID],
+      q,
+      isAdmin,
+    ),
+  );
+
+  return { ctx, out };
 };
 
 const query = (overrides: Partial<GetNetworkQuery> = {}): GetNetworkQuery => ({
@@ -234,82 +236,39 @@ const query = (overrides: Partial<GetNetworkQuery> = {}): GetNetworkQuery => ({
 });
 
 describe(createNetworkGraph.name, () => {
-  test("writes the cache file exactly once", async () => {
-    const paths = await cachePath(query(), false);
+  test("returns a network graph output without writing a cache file", async () => {
+    const { ctx, out } = await runFlow(query(), false);
 
-    expect(paths).toHaveLength(1);
-    expect(paths[0]).toMatch(/networks\/actors\/[0-9a-f]+\.json$/);
+    expect(out.events).toBeInstanceOf(Array);
+    expect(out.actors).toBeInstanceOf(Array);
+    expect(out.totals).toBeDefined();
+    expect(writtenPaths(ctx)).toHaveLength(0);
   });
 
-  test("keys the cache file on isAdmin", async () => {
-    const [publicPath] = await cachePath(query(), false);
-    const [adminPath] = await cachePath(query(), true);
+  test("computes a graph for admin and public variants", async () => {
+    const { out: admin } = await runFlow(query(), true);
+    const { out: publicGraph } = await runFlow(query(), false);
 
-    expect(publicPath).not.toBe(adminPath);
+    expect(admin.startDate).toBeInstanceOf(Date);
+    expect(publicGraph.endDate).toBeInstanceOf(Date);
   });
 
-  test("keys the cache file on actors, groups, keywords and dates", async () => {
-    const base = (await cachePath(query(), false))[0];
-
-    const actors = (
-      await cachePath(query({ actors: O.some(["a" as UUID]) }), false)
-    )[0];
-    const groups = (
-      await cachePath(query({ groups: O.some(["g" as UUID]) }), false)
-    )[0];
-    const keywords = (
-      await cachePath(query({ keywords: O.some(["k" as UUID]) }), false)
-    )[0];
-    const dates = (
-      await cachePath(
-        query({
-          startDate: O.some("2020-01-01"),
-          endDate: O.some("2021-01-01"),
-        }),
-        false,
-      )
-    )[0];
-
-    expect(base).toMatch(/networks\/actors\/[0-9a-f]+\.json$/);
-    expect(actors).not.toBe(base);
-    expect(groups).not.toBe(base);
-    expect(keywords).not.toBe(base);
-    expect(dates).not.toBe(base);
-  });
-
-  test("gives the same cache file for equivalent queries in a different order", async () => {
-    const [a] = await cachePath(
+  test("computes a graph for filtered queries", async () => {
+    const variants: GetNetworkQuery[] = [
+      query({ actors: O.some(["a" as UUID]) }),
+      query({ groups: O.some(["g" as UUID]) }),
+      query({ keywords: O.some(["k" as UUID]) }),
       query({
-        actors: O.some(ids(["actor-b", "actor-a"])),
-        groups: O.some(ids(["group-b", "group-a"])),
-        keywords: O.some(ids(["keyword-b", "keyword-a"])),
-        relations: O.some([
-          "keywords",
-          "actors",
-          "groups",
-        ] as readonly NetworkGroupBy[]),
-        startDate: O.some("2020-06-01"),
-        endDate: O.some("2021-06-01"),
+        startDate: O.some("2020-01-01"),
+        endDate: O.some("2021-01-01"),
       }),
-      false,
-    );
+    ];
 
-    const [b] = await cachePath(
-      query({
-        keywords: O.some(ids(["keyword-a", "keyword-b"])),
-        relations: O.some([
-          "groups",
-          "keywords",
-          "actors",
-        ] as readonly NetworkGroupBy[]),
-        groups: O.some(ids(["group-a", "group-b"])),
-        actors: O.some(ids(["actor-a", "actor-b"])),
-        startDate: O.some("2020-06-01T00:00:00.000Z"),
-        endDate: O.some("2021-06-01T00:00:00.000Z"),
-      }),
-      false,
-    );
+    for (const variant of variants) {
+      const { out } = await runFlow(variant, false);
 
-    expect(a).toBe(b);
+      expect(out.eventLinks).toBeInstanceOf(Array);
+      expect(out.keywordLinks).toBeInstanceOf(Array);
+    }
   });
 });

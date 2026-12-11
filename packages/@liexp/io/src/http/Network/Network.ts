@@ -13,7 +13,6 @@ export const NetworkType = Schema.Union(
   ACTORS,
   GROUPS,
   EVENTS,
-  Schema.Literal("hierarchy"),
 ).annotations({
   title: "NetworkType",
 });

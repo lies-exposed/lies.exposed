@@ -1,5 +1,3 @@
-import * as path from "path";
-import { getOlderThanOr } from "@liexp/backend/lib/flows/fs/getOlderThanOr.flow.js";
 import { EventV2IO } from "@liexp/backend/lib/io/event/eventV2.io.js";
 import { fp, pipe } from "@liexp/core/lib/fp/index.js";
 import { type Logger } from "@liexp/core/lib/logger/index.js";
@@ -27,8 +25,7 @@ import {
 import { cleanItemsFromSlateFields } from "../../utils/clean.utils.js";
 import { fetchEventsByRelation } from "../events/fetchByRelations.flow.js";
 import { fetchEventsRelations } from "../events/fetchEventsRelations.flow.js";
-import { type Flow, type TEReader } from "../flow.types.js";
-import { graphCacheKey } from "./graphCacheKey.js";
+import { type TEReader } from "../flow.types.js";
 import { type ServerContext } from "#context/context.type.js";
 
 interface NetworkLinkInput {
@@ -218,17 +215,6 @@ export const getFlowGraph =
     };
   };
 
-export const getFilePath: Flow<
-  [FlowGraphType, UUID, GetNetworkQuery, boolean],
-  string
-> = (type, id, query, isAdmin) => (ctx) => {
-  const networkId = graphCacheKey({ type, ids: [id], query, isAdmin });
-  return path.resolve(
-    ctx.config.dirs.cwd,
-    `temp/graphs/flows/${type}/${networkId}.json`,
-  );
-};
-
 export const createFlowGraph = (
   type: FlowGraphType,
   id: UUID,
@@ -258,11 +244,5 @@ export const createFlowGraph = (
     ),
   );
 
-  return pipe(
-    fp.RTE.ask<ServerContext>(),
-    fp.RTE.map(getFilePath(type, id, networkQuery, isAdmin)),
-    fp.RTE.chain((fileName) =>
-      getOlderThanOr(fileName, 6)(createFlowGraphTask),
-    ),
-  );
+  return createFlowGraphTask;
 };

@@ -106,7 +106,6 @@ This document categorizes all 384 components in `packages/@liexp/ui/src/componen
 | **FlowGraph** | nodes, edges | Directed graph visualization | Web | ⚠️ |
 | **FlowGraphBuilder** | graph, onChange | Interactive graph editor | Admin | ⚠️ |
 | **ForcedNetworkGraph** | nodes, edges | Force-directed network | Web | ⚠️ |
-| **HierarchicalEdgeBundling** | nodes, edges | Hierarchical network layout | Web | ⚠️ |
 | **BubbleGraph** | data | Bubble chart visualization | Web | ⚠️ |
 | **BarStackGraph** | data | Stacked bar chart | Web | ⚠️ |
 | **BarStackHorizontalGraph** | data | Horizontal stacked bars | Web | ⚠️ |

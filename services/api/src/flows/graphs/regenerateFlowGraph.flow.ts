@@ -1,4 +1,3 @@
-import { fp, pipe } from "@liexp/core/lib/fp/index.js";
 import { type UUID } from "@liexp/io/lib/http/Common/index.js";
 import {
   type GetNetworkQuery,
@@ -10,7 +9,7 @@ import {
 } from "@liexp/io/lib/http/graphs/FlowGraph.js";
 import * as O from "effect/Option";
 import { type TEReader } from "../flow.types.js";
-import { createFlowGraph, getFilePath } from "./createFlowGraph.flow.js";
+import { createFlowGraph } from "./createFlowGraph.flow.js";
 
 const defaultFlowGraphQuery: GetNetworkQuery = {
   ids: O.none(),
@@ -27,29 +26,9 @@ const defaultFlowGraphQuery: GetNetworkQuery = {
   emptyRelations: O.none(),
 };
 
-const deleteFlowGraph =
-  (
-    type: FlowGraphType,
-    id: UUID,
-    query: GetNetworkQuery,
-    isAdmin: boolean,
-  ): TEReader<void> =>
-  (ctx) => {
-    return pipe(
-      getFilePath(type, id, query, isAdmin)(ctx),
-      ctx.fs.deleteObject,
-    );
-  };
-
 export const regenerateFlowGraph = (
   type: FlowGraphType,
   id: UUID,
   isAdmin: boolean,
-): TEReader<FlowGraphOutput> => {
-  return pipe(
-    deleteFlowGraph(type, id, defaultFlowGraphQuery, isAdmin),
-    fp.RTE.chain(() =>
-      createFlowGraph(type, id, defaultFlowGraphQuery, isAdmin),
-    ),
-  );
-};
+): TEReader<FlowGraphOutput> =>
+  createFlowGraph(type, id, defaultFlowGraphQuery, isAdmin);

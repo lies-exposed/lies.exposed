@@ -1,5 +1,5 @@
 import { OptionFromNullishToNull } from "@liexp/io/lib/http/Common/OptionFromNullishToNull.js";
-import { ListOutput, Output } from "@liexp/io/lib/http/Common/Output.js";
+import { Output } from "@liexp/io/lib/http/Common/Output.js";
 import { UUID } from "@liexp/io/lib/http/Common/UUID.js";
 import {
   GetNetworkParams,
@@ -10,15 +10,12 @@ import {
   GetTemporalNetworkQuery,
   TemporalNetworkOutput,
 } from "@liexp/io/lib/http/Network/TemporalNetwork.js";
-import { GetListQuery } from "@liexp/io/lib/http/Query/index.js";
-import { StatsType } from "@liexp/io/lib/http/Stats.js";
 import { Endpoint, ResourceEndpoints } from "@ts-endpoint/core";
 import { Schema } from "effect";
 
 const SingleOutput = Output(NetworkGraphOutput).annotations({
   title: "Network",
 });
-const OutputList = ListOutput(Schema.Any, "NetworkList");
 const TemporalOutput = Output(TemporalNetworkOutput).annotations({
   title: "TemporalNetwork",
 });
@@ -31,29 +28,6 @@ export const Temporal = Endpoint({
     Params: undefined,
   },
   Output: TemporalOutput,
-});
-
-export const List = Endpoint({
-  Method: "GET",
-  getPath: () => "/networks",
-  Input: {
-    Query: Schema.Struct({
-      ...GetListQuery.fields,
-      type: StatsType,
-      id: Schema.String,
-    }),
-  },
-  Output: OutputList,
-});
-
-export const Create = Endpoint({
-  Method: "POST",
-  getPath: () => "/networks",
-  Input: {
-    Query: undefined,
-    Body: Schema.Unknown,
-  },
-  Output: SingleOutput,
 });
 
 export const Get = Endpoint({
@@ -78,14 +52,29 @@ export const Edit = Endpoint({
   Output: SingleOutput,
 });
 
+export const List = Endpoint({
+  Method: "GET",
+  getPath: () => "/networks",
+  Input: undefined,
+  Output: Schema.Unknown,
+});
+
+export const Create = Endpoint({
+  Method: "POST",
+  getPath: () => "/networks",
+  Input: {
+    Body: Schema.Unknown,
+  },
+  Output: Schema.Unknown,
+});
+
 export const Delete = Endpoint({
   Method: "DELETE",
   getPath: ({ id }) => `/networks/${id}`,
   Input: {
-    Query: undefined,
     Params: Schema.Struct({ id: UUID }),
   },
-  Output: SingleOutput,
+  Output: Schema.Unknown,
 });
 
 export const networks = ResourceEndpoints({

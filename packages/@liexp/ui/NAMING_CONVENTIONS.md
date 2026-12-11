@@ -155,7 +155,6 @@ BubbleGraph              // Bubble chart
 BarStackGraph            // Stacked bars
 PieChartGraph            // Pie chart
 SankeyGraph              // Sankey diagram
-CalendarHeatmap          // Calendar heatmap
 EntitreeGraph            // Entity relationship tree
 ```
 
