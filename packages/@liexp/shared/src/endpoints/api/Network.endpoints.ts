@@ -52,9 +52,37 @@ export const Edit = Endpoint({
   Output: SingleOutput,
 });
 
+export const List = Endpoint({
+  Method: "GET",
+  getPath: () => "/networks",
+  Input: undefined,
+  Output: Schema.Unknown,
+});
+
+export const Create = Endpoint({
+  Method: "POST",
+  getPath: () => "/networks",
+  Input: {
+    Body: Schema.Unknown,
+  },
+  Output: Schema.Unknown,
+});
+
+export const Delete = Endpoint({
+  Method: "DELETE",
+  getPath: ({ id }) => `/networks/${id}`,
+  Input: {
+    Params: Schema.Struct({ id: UUID }),
+  },
+  Output: Schema.Unknown,
+});
+
 export const networks = ResourceEndpoints({
   Get,
   Edit,
+  List,
+  Create,
+  Delete,
   Custom: {
     Temporal,
   },
