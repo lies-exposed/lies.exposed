@@ -117,7 +117,6 @@ This document categorizes all 384 components in `packages/@liexp/ui/src/componen
 | **EntitreeGraph** | entities | Entity relationship tree | Web | ⚠️ |
 | **Network** | nodes, edges | Generic network visualization | Web | ⚠️ |
 | **SocietyCollapseForecastGraph** | data | Custom forecasting visualization | Web | ⚠️ |
-| **CalendarHeatmap** | data | Calendar heatmap display | Web | ⚠️ |
 | **Legends** | items | Chart legend component | Web | ⚠️ |
 
 ---

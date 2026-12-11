@@ -103,7 +103,6 @@ Use this matrix to track the status of each component across key dimensions:
 | EntitreeGraph | 🟡 | ❌ | 🟡 | ✅ | ❌ | 🟡 | Entity relationship viz |
 | Network | 🟡 | ❌ | 🟡 | ✅ | 🟡 | 🟡 | Generic network layout |
 | SocietyCollapseForecastGraph | 🟡 | ❌ | 🟡 | ✅ | ❌ | 🟡 | Custom forecast viz |
-| CalendarHeatmap | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | Ready |
 | Legends | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | Ready |
 
 ### Media & Gallery
