@@ -857,9 +857,6 @@ importers:
       '@visx/group':
         specifier: ^3.12.0
         version: 3.12.0(react@19.3.1)
-      '@visx/heatmap':
-        specifier: ^3.12.0
-        version: 3.12.0(react@19.3.1)
       '@visx/hierarchy':
         specifier: ^3.12.0
         version: 3.12.0(react@19.3.1)
@@ -1603,9 +1600,6 @@ importers:
       '@liexp/ui':
         specifier: workspace:*
         version: link:../../packages/@liexp/ui
-      '@mui/material':
-        specifier: ^7.3.9
-        version: 7.3.11(@emotion/react@11.14.0(@types/react@19.3.0)(react@19.3.1))(@emotion/styled@11.14.1(@emotion/react@11.14.0(@types/react@19.3.0)(react@19.3.1))(@types/react@19.3.0)(react@19.3.1))(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@storybook/addon-docs':
         specifier: ^11.0.3
         version: 11.0.3(@types/react@19.3.0)(storybook@11.0.3(@types/react@19.3.0)(prettier@3.10.1)(react@19.3.1))
@@ -5254,11 +5248,6 @@ packages:
     resolution: {integrity: sha512-Dye8iS1alVXPv7nj/7M37gJe6sSKqJLH7x6sEWAsRQ9clI0kFvjbKcKgF+U3aAVQr0NCohheFV+DtR8trfK/Ag==}
     peerDependencies:
       react: ^16.0.0-0 || ^17.0.0-0 || ^18.0.0-0
-
-  '@visx/heatmap@3.12.0':
-    resolution: {integrity: sha512-+YhXHfMvwQOMf9xMd15FUOoiKqf84o1UF0zsmnNsCC75MqFMpjvzc3DeoC37fi69iBIKchU8DjhVubvCE9N4jA==}
-    peerDependencies:
-      react: ^16.3.0-0 || ^17.0.0-0 || ^18.0.0-0
 
   '@visx/hierarchy@3.12.0':
     resolution: {integrity: sha512-+X1HOeLEOODxjAD7ixrWJ4KCVei4wFe8ra3dYU0uZ14RdPPgUeiuyBfdeXWZuAHM6Ix9qrryneatQjkC3h4mvA==}
@@ -13076,14 +13065,6 @@ snapshots:
   '@visx/group@3.12.0(react@19.3.1)':
     dependencies:
       '@types/react': 19.3.0
-      classnames: 2.5.1
-      prop-types: 15.8.1
-      react: 19.3.1
-
-  '@visx/heatmap@3.12.0(react@19.3.1)':
-    dependencies:
-      '@types/react': 19.3.0
-      '@visx/group': 3.12.0(react@19.3.1)
       classnames: 2.5.1
       prop-types: 15.8.1
       react: 19.3.1
