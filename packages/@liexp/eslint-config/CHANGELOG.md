@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.10.1](https://github.com/lies-exposed/lies.exposed/compare/lies.exposed@0.10.0...@liexp/eslint-config@0.10.1) (2026-12-12)
+
+
+### Miscellaneous
+
+* **deps:** bump eslint deps to latest patches ([#4292](https://github.com/lies-exposed/lies.exposed/issues/4292)) ([5dc39cc](https://github.com/lies-exposed/lies.exposed/commit/5dc39cc60240a207cc356aa29a0395ca492dbbd7))
+
 ## [0.10.0](https://github.com/lies-exposed/lies.exposed/compare/lies.exposed@0.9.0...@liexp/eslint-config@0.10.0) (2026-12-11)
 
 
