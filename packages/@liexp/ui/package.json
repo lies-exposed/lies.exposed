@@ -85,7 +85,7 @@
     "entitree-flex": "^0.4.1",
     "lodash": "^4.18.1",
     "ol": "^10.11.0",
-    "query-string": "^9.4.1",
+    "query-string": "^10.0.0",
     "ra-core": "^5.15.7",
     "ra-i18n-polyglot": "^5.15.7",
     "ra-language-english": "^5.15.7",
