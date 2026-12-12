@@ -52,7 +52,7 @@
     "@typescript/native": "npm:typescript@^7.0.2",
     "axios": "^1.21.0",
     "effect": "^3.22.1",
-    "eslint": "^10.15.0",
+    "eslint": "^10.16.0",
     "fast-check": "^3.23.2",
     "fp-ts": "^2.16.10",
     "pdfjs-dist": "^6.5.438",
