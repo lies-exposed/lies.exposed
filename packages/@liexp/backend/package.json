@@ -39,7 +39,7 @@
     "@sentry/node": "^11.23.0",
     "@ts-endpoint/core": "file:../../../patches/ts-endpoint-core-0.1.0.tgz",
     "@ts-endpoint/resource-client": "file:../../../patches/ts-endpoint-resource-client-0.1.0.tgz",
-    "brave-search": "^0.9.0",
+    "brave-search": "^1.0.1",
     "compression": "^1.8.2",
     "date-fns": "^4.4.0",
     "express-jwt": "^8.5.1",
