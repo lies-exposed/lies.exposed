@@ -26,7 +26,7 @@ import { Schema } from "effect";
 import { toError } from "fp-ts/lib/Either";
 import type * as TE from "fp-ts/lib/TaskEither.js";
 import { pipe } from "fp-ts/lib/function";
-import * as React from "react";
+import type * as React from "react";
 import { transformActorRelation } from "../AdminActorRelation";
 
 export const transformActor =

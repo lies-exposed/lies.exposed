@@ -3,7 +3,7 @@ import { EventType } from "@liexp/io/lib/http/Events/index.js";
 import QueriesRenderer from "@liexp/ui/lib/components/QueriesRenderer.js";
 import { EventTemplateUI } from "@liexp/ui/lib/templates/EventTemplate.js";
 import { useRouteQuery } from "@liexp/ui/lib/utils/history.utils.js";
-import * as React from "react";
+import type * as React from "react";
 import { useNavigateToResource } from "../utils/location.utils.js";
 
 const EventTemplate: React.FC<{ eventId: UUID }> = ({ eventId }) => {

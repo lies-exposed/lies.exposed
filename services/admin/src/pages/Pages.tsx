@@ -19,7 +19,7 @@ import {
   type ListProps,
 } from "@liexp/ui/lib/components/admin/react-admin.js";
 import { EditToolbar } from "@liexp/ui/lib/components/admin/toolbar/index.js";
-import * as React from "react";
+import type * as React from "react";
 
 export const PageList: React.FC<ListProps> = (props) => (
   <List {...props}>
