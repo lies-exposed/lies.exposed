@@ -1,6 +1,6 @@
 import { type Events } from "@liexp/io/lib/http/index.js";
 import { isValidValue } from "@liexp/shared/lib/providers/blocknote/isValidValue.js";
-import * as React from "react";
+import type * as React from "react";
 import { Avatar } from "../../Common/Avatar.js";
 import { BNEditor } from "../../Common/BlockNote/index.js";
 import { Box, Grid, Typography } from "../../mui/index.js";

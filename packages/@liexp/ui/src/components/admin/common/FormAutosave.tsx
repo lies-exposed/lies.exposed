@@ -1,5 +1,5 @@
 import { formatDistanceToNow } from "date-fns";
-import * as React from "react";
+import type * as React from "react";
 import { Alert, Box, Button, Collapse, Typography } from "../../mui/index.js";
 import {
   useFormAutosave,

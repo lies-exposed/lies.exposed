@@ -1,6 +1,6 @@
 import { type Actor, type Group } from "@liexp/io/lib/http/index.js";
 import { isValidValue } from "@liexp/shared/lib/providers/blocknote/isValidValue.js";
-import * as React from "react";
+import type * as React from "react";
 import ActorsBox from "../containers/ActorsBox.js";
 import { DeathBox } from "../containers/DeathBox.js";
 import { BNEditor } from "./Common/BlockNote/index.js";

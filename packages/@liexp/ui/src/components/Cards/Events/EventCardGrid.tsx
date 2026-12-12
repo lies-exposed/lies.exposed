@@ -3,7 +3,7 @@ import { type Events } from "@liexp/io/lib/http/index.js";
 import { type ResponsiveStyleValue } from "@mui/system";
 import * as A from "fp-ts/lib/Array.js";
 import { pipe } from "fp-ts/lib/function.js";
-import * as React from "react";
+import type * as React from "react";
 import { useConfiguration } from "../../../context/ConfigurationContext.js";
 import { styled } from "../../../theme/index.js";
 import { Grid } from "../../mui/index.js";

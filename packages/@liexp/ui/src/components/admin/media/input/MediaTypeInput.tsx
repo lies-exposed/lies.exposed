@@ -1,5 +1,5 @@
 import { MediaType } from "@liexp/io/lib/http/Media/index.js";
-import * as React from "react";
+import type * as React from "react";
 import { SelectInput, type SelectInputProps } from "../../react-admin.js";
 
 export const MediaTypeInput: React.FC<Omit<SelectInputProps, "choices">> = (

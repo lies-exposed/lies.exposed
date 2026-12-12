@@ -4,7 +4,7 @@ import {
   type BNESchemaEditor,
   groupInlineSpec,
 } from "@liexp/shared/lib/providers/blocknote/index.js";
-import * as React from "react";
+import type * as React from "react";
 import GroupChipBox from "../../../../../containers/groups/GroupChipBox.js";
 import { Typography } from "../../../../mui/index.js";
 import { GroupIcon } from "../../../Icons/FAIcon.js";

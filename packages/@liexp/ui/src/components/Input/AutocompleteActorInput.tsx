@@ -1,7 +1,7 @@
 import { type Actor } from "@liexp/io/lib/http/index.js";
 import { type Endpoints } from "@liexp/shared/lib/endpoints/api/index.js";
 import { useQuery } from "@tanstack/react-query";
-import * as React from "react";
+import type * as React from "react";
 import { useEndpointQueries } from "../../hooks/useEndpointQueriesProvider.js";
 import { ActorList, ActorListItem } from "../lists/ActorList.js";
 import { AutocompleteInput } from "./AutocompleteInput.js";

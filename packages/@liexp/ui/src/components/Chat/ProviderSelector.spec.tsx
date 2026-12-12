@@ -2,7 +2,7 @@
 import { ThemeProvider, createTheme } from "@mui/material/styles";
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import React from "react";
+import type React from "react";
 import { describe, expect, it, beforeEach, vi } from "vitest";
 import { CssBaseline } from "../mui/index.js";
 import { ProviderSelector, type ProviderInfo } from "./ProviderSelector.js";

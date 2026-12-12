@@ -1,6 +1,5 @@
 import { toParagraph } from "@liexp/shared/lib/providers/blocknote/utils.js";
 import { render, screen } from "@testing-library/react";
-import * as React from "react";
 import { Form, RecordContextProvider, TestMemoryRouter } from "react-admin";
 import { describe, expect, it, vi } from "vitest";
 import BlockNoteInput from "./BlockNoteInput.js";

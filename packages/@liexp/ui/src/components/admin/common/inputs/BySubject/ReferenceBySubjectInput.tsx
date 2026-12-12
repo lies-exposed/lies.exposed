@@ -1,6 +1,6 @@
 import { ByActorId, ByGroupId } from "@liexp/io/lib/http/Common/index.js";
 import get from "lodash/get";
-import * as React from "react";
+import type * as React from "react";
 import {
   FormDataConsumer,
   SelectInput,

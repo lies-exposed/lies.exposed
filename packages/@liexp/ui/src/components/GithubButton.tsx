@@ -1,4 +1,4 @@
-import * as React from "react";
+import type * as React from "react";
 import { GithubIcon } from "./Common/Icons/index.js";
 import QueriesRenderer from "./QueriesRenderer.js";
 import { Box, IconButton, Typography } from "./mui/index.js";

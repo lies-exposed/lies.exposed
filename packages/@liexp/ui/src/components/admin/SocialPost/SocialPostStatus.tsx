@@ -1,5 +1,5 @@
 import * as SocialPost from "@liexp/io/lib/http/SocialPost.js";
-import * as React from "react";
+import type * as React from "react";
 import { Box, Stack } from "../../mui/index.js";
 import { SelectInput, useRecordContext } from "../react-admin.js";
 import { PublishNowButton } from "./PublishNowButton.js";

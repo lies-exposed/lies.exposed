@@ -1,4 +1,4 @@
-import * as React from "react";
+import type * as React from "react";
 import { TextField, type TextFieldProps } from "../mui/index.js";
 
 export type DatePickerProps = TextFieldProps;

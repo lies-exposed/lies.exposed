@@ -7,7 +7,7 @@ import { type Actor, type Group } from "@liexp/io/lib/http/index.js";
 import { toGetNetworkQuery } from "@liexp/shared/lib/helpers/event/event.helper.js";
 import { getRelationIds } from "@liexp/shared/lib/helpers/event/getEventRelationIds.js";
 import { subYears } from "date-fns";
-import * as React from "react";
+import type * as React from "react";
 import { EventsNetworkGraphBox } from "../../../../containers/graphs/EventsNetworkGraphBox/EventsNetworkGraphBox.js";
 import { useDataProvider } from "../../../../hooks/useDataProvider.js";
 import { Grid } from "../../../mui/index.js";

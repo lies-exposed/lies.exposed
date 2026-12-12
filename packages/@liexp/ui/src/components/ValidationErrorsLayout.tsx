@@ -1,5 +1,5 @@
 import { type ParseError } from "effect/ParseResult";
-import * as React from "react";
+import type * as React from "react";
 import { Layout } from "./Layout.js";
 import { MainContent } from "./MainContent.js";
 import { Typography } from "./mui/index.js";

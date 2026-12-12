@@ -1,6 +1,6 @@
 import { createReactInlineContentSpec } from "@blocknote/react";
 import { linkEntityInlineSpec } from "@liexp/shared/lib/providers/blocknote/index.js";
-import * as React from "react";
+import type * as React from "react";
 import { Chip, Icons, Tooltip } from "../../../../mui/index.js";
 
 export const linkEntityInlineContentSpec = createReactInlineContentSpec(

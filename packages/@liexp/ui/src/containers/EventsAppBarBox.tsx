@@ -1,5 +1,5 @@
 import { parseISO } from "date-fns";
-import * as React from "react";
+import type * as React from "react";
 import QueriesRenderer from "../components/QueriesRenderer.js";
 import EventsAppBar, {
   type EventsAppBarProps,

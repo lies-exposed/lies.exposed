@@ -5,7 +5,7 @@ import { Pack as VXPack } from "@visx/hierarchy";
 import { type HierarchyNode } from "@visx/hierarchy/lib/types.js";
 import { withTooltip, TooltipWithBounds } from "@visx/tooltip";
 import { type WithTooltipProvidedProps } from "@visx/tooltip/lib/enhancers/withTooltip.js";
-import * as React from "react";
+import type * as React from "react";
 
 export interface PackDatum {
   label: string;

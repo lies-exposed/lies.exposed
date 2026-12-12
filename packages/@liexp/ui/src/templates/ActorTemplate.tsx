@@ -16,7 +16,7 @@ import {
 import { formatDate } from "@liexp/shared/lib/utils/date.utils.js";
 import { subYears } from "date-fns";
 import { Schema } from "effect/index";
-import * as React from "react";
+import type * as React from "react";
 import { ActorPageContent } from "../components/ActorPageContent.js";
 import QueriesRenderer from "../components/QueriesRenderer.js";
 import SEO from "../components/SEO.js";

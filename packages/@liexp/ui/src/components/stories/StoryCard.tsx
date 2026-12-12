@@ -2,7 +2,7 @@ import { type Story } from "@liexp/io/lib/http/Story.js";
 import { formatDate } from "@liexp/shared/lib/utils/date.utils.js";
 import { parseISO } from "date-fns";
 import { Schema } from "effect";
-import * as React from "react";
+import type * as React from "react";
 import { Card, CardActionArea, CardHeader, CardMedia } from "../mui/index.js";
 
 interface StoryCardProps {

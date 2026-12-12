@@ -7,7 +7,7 @@ import {
 import { type IOError } from "@ts-endpoint/core";
 import { type EndpointsQueryProvider } from "@ts-endpoint/tanstack-query";
 import { type ParseError } from "effect/ParseResult";
-import * as React from "react";
+import type * as React from "react";
 import { useEndpointQueries } from "../hooks/useEndpointQueriesProvider.js";
 import { ErrorBox } from "./Common/ErrorBox.js";
 import { FullSizeLoader } from "./Common/FullSizeLoader.js";

@@ -1,5 +1,5 @@
 import { type Story } from "@liexp/io/lib/http/Story.js";
-import * as React from "react";
+import type * as React from "react";
 import { type GetListParams } from "react-admin";
 import QueriesRenderer from "../components/QueriesRenderer.js";
 import { StoryList } from "../components/stories/StoryList.js";

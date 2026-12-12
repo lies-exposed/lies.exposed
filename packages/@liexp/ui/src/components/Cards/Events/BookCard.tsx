@@ -2,7 +2,7 @@ import { type SearchBookEvent } from "@liexp/io/lib/http/Events/SearchEvents/Sea
 import { getTextContents } from "@liexp/shared/lib/providers/blocknote/getTextContents.js";
 import { isValidValue } from "@liexp/shared/lib/providers/blocknote/isValidValue.js";
 import { formatDate } from "@liexp/shared/lib/utils/date.utils.js";
-import * as React from "react";
+import type * as React from "react";
 import EllipsesContent from "../../Common/EllipsedContent.js";
 import { SubjectList } from "../../lists/SubjectsList.js";
 import {

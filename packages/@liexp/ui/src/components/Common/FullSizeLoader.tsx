@@ -1,5 +1,5 @@
 import { ParentSize } from "@visx/responsive";
-import * as React from "react";
+import type * as React from "react";
 import { CircularProgress } from "../mui/index.js";
 
 export const FullSizeLoader: React.FC = () => {

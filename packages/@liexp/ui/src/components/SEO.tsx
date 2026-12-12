@@ -1,4 +1,4 @@
-import * as React from "react";
+import type * as React from "react";
 import { HelmetProvider, Helmet, type MetaProps } from "react-helmet-async";
 import { useConfiguration } from "../context/ConfigurationContext.js";
 

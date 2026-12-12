@@ -1,4 +1,4 @@
-import * as React from "react";
+import type * as React from "react";
 import { ReferenceArrayField } from "react-admin";
 import { Box, Grid } from "../../mui/index.js";
 import { ActorDataGrid } from "../actors/ActorDataGrid.js";

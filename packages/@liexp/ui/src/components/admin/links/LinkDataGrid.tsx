@@ -1,5 +1,5 @@
 import { checkIsAdmin } from "@liexp/shared/lib/utils/auth.utils.js";
-import * as React from "react";
+import type * as React from "react";
 import {
   Datagrid,
   DateField,

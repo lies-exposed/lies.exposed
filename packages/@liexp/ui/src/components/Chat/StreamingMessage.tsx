@@ -1,4 +1,5 @@
-import React, { useState, useEffect } from "react";
+import type React from "react";
+import { useState, useEffect } from "react";
 import { styled } from "../../theme/index.js";
 import { MarkdownContent } from "../Common/Markdown/MarkdownContent.js";
 import { Box, Typography, Stack, Icons } from "../mui/index.js";

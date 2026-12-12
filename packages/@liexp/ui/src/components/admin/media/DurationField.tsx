@@ -1,5 +1,5 @@
 import { intervalToDuration } from "date-fns";
-import * as React from "react";
+import type * as React from "react";
 import { TextField } from "../../mui/index.js";
 import { useInput, type InputProps } from "../react-admin.js";
 

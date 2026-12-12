@@ -1,6 +1,6 @@
 import { type Keyword, type Media } from "@liexp/io/lib/http/index.js";
 import { formatDate, parseISO } from "@liexp/shared/lib/utils/date.utils.js";
-import * as React from "react";
+import type * as React from "react";
 import { useDataProvider, useRecordContext } from "react-admin";
 import { useConfiguration } from "../../../../context/ConfigurationContext.js";
 import { CircularProgress } from "../../../mui/index.js";

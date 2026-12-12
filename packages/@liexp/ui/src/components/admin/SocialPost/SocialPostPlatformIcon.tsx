@@ -1,7 +1,7 @@
 import { type SocialPlatform } from "@liexp/io/lib/http/SocialPost.js";
 import type * as SocialPost from "@liexp/io/lib/http/SocialPost.js";
 import { useRecordContext } from "ra-core";
-import * as React from "react";
+import type * as React from "react";
 import { LoadingIndicator } from "react-admin";
 import { InstagramIcon, TelegramIcon } from "../../Common/Icons/index.js";
 

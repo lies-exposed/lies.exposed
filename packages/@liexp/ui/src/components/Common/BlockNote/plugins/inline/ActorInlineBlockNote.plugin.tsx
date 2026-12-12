@@ -4,7 +4,7 @@ import {
   type BNESchemaEditor,
   actorInlineSpec,
 } from "@liexp/shared/lib/providers/blocknote/index.js";
-import * as React from "react";
+import type * as React from "react";
 import ActorChipBox from "../../../../../containers/actors/ActorChipBox.js";
 import { Typography } from "../../../../mui/index.js";
 import { ActorIcon } from "../../../Icons/FAIcon.js";

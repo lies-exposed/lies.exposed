@@ -1,4 +1,4 @@
-import * as React from "react";
+import type * as React from "react";
 import { Typography } from "../mui/index.js";
 
 export interface ListItemOwnProps {

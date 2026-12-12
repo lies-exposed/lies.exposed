@@ -1,5 +1,5 @@
 import { type UUID } from "@liexp/io/lib/http/Common/UUID.js";
-import * as React from "react";
+import type * as React from "react";
 import { useEndpointQueries } from "../../hooks/useEndpointQueriesProvider.js";
 import { FullSizeLoader } from "../Common/FullSizeLoader.js";
 import { EntitreeGraph } from "../Common/Graph/Flow/EntitreeGraph/EntitreeGraph.js";

@@ -1,5 +1,5 @@
 import type * as Events from "@liexp/io/lib/http/Events/index.js";
-import * as React from "react";
+import type * as React from "react";
 import { type FieldProps, useRecordContext } from "../../react-admin.js";
 
 export const DocumentaryReleaseTitle: React.FC<

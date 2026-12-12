@@ -1,5 +1,5 @@
 import { type Events, type Media } from "@liexp/io/lib/http/index.js";
-import * as React from "react";
+import type * as React from "react";
 import { useTheme } from "../../../theme/index.js";
 import { BNEditor } from "../../Common/BlockNote/index.js";
 import { Box, Grid } from "../../mui/index.js";

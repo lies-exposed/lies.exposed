@@ -4,7 +4,7 @@ import {
   type Events,
   type Keyword,
 } from "@liexp/io/lib/http/index.js";
-import * as React from "react";
+import type * as React from "react";
 import { Box } from "../../mui/index.js";
 import EventListItemBase from "./EventListItemBase.js";
 

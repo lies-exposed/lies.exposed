@@ -1,6 +1,6 @@
 import { TO_PUBLISH } from "@liexp/io/lib/http/SocialPost.js";
 import { Schema } from "effect";
-import * as React from "react";
+import type * as React from "react";
 import { colors } from "../../../theme/index.js";
 import { getBorderLeftStyle } from "../../../utils/style.utils.js";
 import { Box, Stack, Typography } from "../../mui/index.js";

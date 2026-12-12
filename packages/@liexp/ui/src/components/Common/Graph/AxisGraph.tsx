@@ -8,7 +8,7 @@ import { Grid } from "@visx/grid";
 import { Group } from "@visx/group";
 import { scaleLinear } from "@visx/scale";
 import { Bar, Line, LinePath } from "@visx/shape";
-import * as React from "react";
+import type * as React from "react";
 // accessors
 
 export interface AxisGraphProps<D> {

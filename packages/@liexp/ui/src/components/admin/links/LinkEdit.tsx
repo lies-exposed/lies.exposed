@@ -2,7 +2,7 @@ import { ImageType } from "@liexp/io/lib/http/Media/MediaType.js";
 import { OpenAIEmbeddingQueueType } from "@liexp/io/lib/http/Queue/index.js";
 import { Link } from "@liexp/io/lib/http/index.js";
 import { checkIsAdmin } from "@liexp/shared/lib/utils/auth.utils.js";
-import * as React from "react";
+import type * as React from "react";
 import { useFormContext } from "react-hook-form";
 import { PersonIcon } from "../../mui/icons.js";
 import {

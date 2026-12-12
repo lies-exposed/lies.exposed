@@ -1,5 +1,5 @@
 import kebabCase from "lodash/kebabCase.js";
-import * as React from "react";
+import type * as React from "react";
 import { TextInput, type TextInputProps } from "react-admin";
 
 export interface SlugInputProps extends TextInputProps {

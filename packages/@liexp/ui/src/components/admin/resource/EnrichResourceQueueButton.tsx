@@ -1,6 +1,6 @@
 import { type QueueResourceNames } from "@liexp/io/lib/http/Queue/index.js";
 import { OpenAIEnrichResourceQueueType } from "@liexp/io/lib/http/Queue/resource/EnrichResourceQueue.js";
-import * as React from "react";
+import type * as React from "react";
 import { OpenAIEmbeddingJobButton } from "../media/OpenAIJobButton.js";
 
 const QUEUE_TYPE = OpenAIEnrichResourceQueueType.literals[0];

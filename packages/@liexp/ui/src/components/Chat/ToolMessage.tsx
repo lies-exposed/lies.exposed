@@ -1,5 +1,5 @@
 import { type ChatMessage } from "@liexp/io/lib/http/Chat.js";
-import React from "react";
+import type React from "react";
 import { Box } from "../mui/index.js";
 import { ToolMessageDisplay } from "./ToolMessageDisplay.js";
 

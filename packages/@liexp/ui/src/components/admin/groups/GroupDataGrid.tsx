@@ -1,5 +1,5 @@
 import { toColorHash } from "@liexp/shared/lib/utils/colors.js";
-import * as React from "react";
+import type * as React from "react";
 import { useTheme } from "../../../theme/index.js";
 import { getBorderLeftStyle } from "../../../utils/style.utils.js";
 import { Box, useMuiMediaQuery } from "../../mui/index.js";

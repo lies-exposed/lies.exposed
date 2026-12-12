@@ -1,6 +1,7 @@
 import { uuid } from "@liexp/io/lib/http/Common/UUID.js";
 import { useReactFlow } from "@xyflow/react";
-import React, { useCallback } from "react";
+import type React from "react";
+import { useCallback } from "react";
 import { IconButton, Icons, Stack } from "../../../../mui/index.js";
 import { ContextMenu, type ContextMenuProps } from "./ContextMenu.js";
 

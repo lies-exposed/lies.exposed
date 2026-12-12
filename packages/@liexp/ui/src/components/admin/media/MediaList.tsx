@@ -1,6 +1,6 @@
 import { MediaType, MP4Type } from "@liexp/io/lib/http/Media/index.js";
 import { checkIsAdmin } from "@liexp/shared/lib/utils/auth.utils.js";
-import * as React from "react";
+import type * as React from "react";
 import { colors } from "../../../theme/index.js";
 import { getBorderLeftStyle } from "../../../utils/style.utils.js";
 import { EventIcon } from "../../Common/Icons/EventIcon.js";

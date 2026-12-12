@@ -1,5 +1,5 @@
 import { hierarchy } from "@visx/hierarchy";
-import * as React from "react";
+import type * as React from "react";
 import Pack, { type PackDatum } from "./Pack.js";
 
 interface BubbleNode extends PackDatum {

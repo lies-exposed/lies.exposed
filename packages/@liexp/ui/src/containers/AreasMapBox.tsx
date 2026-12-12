@@ -1,4 +1,4 @@
-import * as React from "react";
+import type * as React from "react";
 import QueriesRenderer from "../components/QueriesRenderer.js";
 import AreasMap, { type AreasMapProps } from "../components/area/AreasMap.js";
 

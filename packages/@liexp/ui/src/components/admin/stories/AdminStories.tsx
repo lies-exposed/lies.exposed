@@ -6,7 +6,7 @@ import { type APIRESTClient } from "@ts-endpoint/react-admin";
 import { Schema } from "effect";
 import * as TE from "fp-ts/lib/TaskEither.js";
 import { pipe } from "fp-ts/lib/function.js";
-import * as React from "react";
+import type * as React from "react";
 import { uploadImages } from "../../../client/admin/MediaAPI.js";
 import { useDataProvider } from "../../../hooks/useDataProvider.js";
 import { colors } from "../../../theme/index.js";

@@ -1,5 +1,5 @@
 import { type http } from "@liexp/io/lib/index.js";
-import * as React from "react";
+import type * as React from "react";
 import { type FieldProps, useRecordContext } from "../../react-admin.js";
 
 export const PatentEventTitle: React.FC<

@@ -1,4 +1,4 @@
-import React from "react";
+import type React from "react";
 import { Box, IconButton, Typography, Icons } from "../mui/index.js";
 
 interface ErrorDisplayProps {

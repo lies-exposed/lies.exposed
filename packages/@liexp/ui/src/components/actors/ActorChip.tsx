@@ -1,7 +1,7 @@
 import { type Actor } from "@liexp/io/lib/http/Actor.js";
 import * as O from "fp-ts/lib/Option.js";
 import { pipe } from "fp-ts/lib/function.js";
-import * as React from "react";
+import type * as React from "react";
 import { Avatar, type AvatarSize } from "../Common/Avatar.js";
 import { Typography } from "../mui/index.js";
 

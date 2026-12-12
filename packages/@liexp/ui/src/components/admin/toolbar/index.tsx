@@ -1,4 +1,4 @@
-import * as React from "react";
+import type * as React from "react";
 import { useTheme } from "../../../theme/index.js";
 import { Stack, useMuiMediaQuery } from "../../mui/index.js";
 import {

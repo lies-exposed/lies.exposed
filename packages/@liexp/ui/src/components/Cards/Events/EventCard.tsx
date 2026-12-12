@@ -7,7 +7,7 @@ import { isValidValue } from "@liexp/shared/lib/providers/blocknote/isValidValue
 import { formatDate } from "@liexp/shared/lib/utils/date.utils.js";
 import { Stack } from "@mui/system";
 import { parseISO } from "date-fns";
-import * as React from "react";
+import type * as React from "react";
 import EllipsesContent from "../../Common/EllipsedContent.js";
 import { EventIcon } from "../../Common/Icons/index.js";
 import { ActorList } from "../../lists/ActorList.js";

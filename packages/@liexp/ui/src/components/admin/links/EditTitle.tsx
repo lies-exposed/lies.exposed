@@ -1,4 +1,4 @@
-import * as React from "react";
+import type * as React from "react";
 import { useRecordContext } from "react-admin";
 
 export const EditTitle: React.FC = () => {

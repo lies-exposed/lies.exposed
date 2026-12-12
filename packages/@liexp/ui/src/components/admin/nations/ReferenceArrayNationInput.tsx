@@ -1,4 +1,4 @@
-import * as React from "react";
+import type * as React from "react";
 import { FlagIcon } from "../../Common/Icons/FlagIcon.js";
 import {
   type ReferenceArrayInputProps,

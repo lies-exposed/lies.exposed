@@ -1,5 +1,5 @@
 import { type Link } from "@liexp/io/lib/http/index.js";
-import * as React from "react";
+import type * as React from "react";
 import {
   Alert,
   Box,

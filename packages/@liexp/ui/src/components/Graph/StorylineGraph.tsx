@@ -8,7 +8,7 @@ import { scaleTime } from "@visx/scale";
 import { Bar, Circle, Line } from "@visx/shape";
 import { Text } from "@visx/text";
 import { format, parseISO } from "date-fns";
-import * as React from "react";
+import type * as React from "react";
 import { type Theme, useTheme } from "../../theme/index.js";
 import { Box, Typography } from "../mui/index.js";
 import { AutoSizer } from "../utils/AutoSizer.js";

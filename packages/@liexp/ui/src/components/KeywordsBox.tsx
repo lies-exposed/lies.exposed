@@ -2,7 +2,7 @@ import { isNonEmpty } from "@liexp/core/lib/fp/utils/NonEmptyArray.utils.js";
 import { type Keyword } from "@liexp/io/lib/http/index.js";
 import * as O from "fp-ts/lib/Option.js";
 import { pipe } from "fp-ts/lib/function.js";
-import * as React from "react";
+import type * as React from "react";
 import { type GetListParams } from "react-admin";
 import QueriesRenderer from "./QueriesRenderer.js";
 import KeywordList from "./lists/KeywordList.js";

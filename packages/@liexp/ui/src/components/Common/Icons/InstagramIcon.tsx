@@ -2,7 +2,7 @@ import {
   FontAwesomeIcon,
   type FontAwesomeIconProps,
 } from "@fortawesome/react-fontawesome";
-import * as React from "react";
+import type * as React from "react";
 
 export const InstagramIcon: React.FC<Omit<FontAwesomeIconProps, "icon">> = (
   props,

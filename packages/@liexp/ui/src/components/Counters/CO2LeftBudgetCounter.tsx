@@ -6,7 +6,7 @@ import {
   differenceInSeconds,
   differenceInYears,
 } from "date-fns";
-import * as React from "react";
+import type * as React from "react";
 import { Counter } from "./Counter.js";
 
 const END_DATE = new Date(2027, 11, 31);

@@ -1,6 +1,6 @@
 import { EVENT_TYPES } from "@liexp/io/lib/http/Events/EventType.js";
 import { type http } from "@liexp/io/lib/index.js";
-import * as React from "react";
+import type * as React from "react";
 import {
   type ExtractRecordPaths,
   type FieldProps,

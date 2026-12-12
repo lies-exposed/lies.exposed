@@ -1,4 +1,4 @@
-import * as React from "react";
+import type * as React from "react";
 import { Box } from "../../mui/index.js";
 import { ReferenceManyField, useRecordContext } from "../react-admin.js";
 import { SocialPostDataGrid } from "./SocialPostDatagrid.js";

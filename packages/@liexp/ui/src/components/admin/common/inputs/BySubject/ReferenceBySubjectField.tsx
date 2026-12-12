@@ -1,7 +1,7 @@
 import { ByActor, ByGroup } from "@liexp/io/lib/http/Common/index.js";
 import { Schema } from "effect";
 import get from "lodash/get.js";
-import * as React from "react";
+import type * as React from "react";
 import { ReferenceField, useRecordContext, type FieldProps } from "react-admin";
 import { AvatarField } from "../../AvatarField.js";
 

@@ -1,4 +1,4 @@
-import * as React from "react";
+import type * as React from "react";
 import { Counter } from "./Counter.js";
 
 const populationOnFirstJanuary = 7794798739; // value on 1 January 2020

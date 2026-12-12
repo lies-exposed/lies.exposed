@@ -1,4 +1,4 @@
-import React from "react";
+import type React from "react";
 import { Typography } from "../mui/index.js";
 import { MessageBubble } from "./MessageBubble.js";
 

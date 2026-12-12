@@ -6,7 +6,7 @@ import {
   type Media,
 } from "@liexp/io/lib/http/index.js";
 import { type InlineRelations } from "@liexp/shared/lib/providers/blocknote/transform.utils.js";
-import * as React from "react";
+import type * as React from "react";
 import ActorsBox from "../../../../../containers/ActorsBox.js";
 import { GroupsBox } from "../../../../../containers/GroupsBox.js";
 import { MediaBox } from "../../../../../containers/MediaBox.js";
