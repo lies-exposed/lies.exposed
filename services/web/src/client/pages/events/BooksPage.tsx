@@ -4,7 +4,7 @@ import { type Endpoints } from "@liexp/shared/lib/endpoints/api/index.js";
 import { BookCard } from "@liexp/ui/lib/components/Cards/Events/BookCard.js";
 import { CellRenderer } from "@liexp/ui/lib/containers/list/InfiniteListBox/CellRenderer.js";
 import { InfiniteListBox } from "@liexp/ui/lib/containers/list/InfiniteListBox/InfiniteListBox.js";
-import * as React from "react";
+import type * as React from "react";
 import { useNavigate } from "react-router";
 
 export const BooksPage: React.FC = () => {

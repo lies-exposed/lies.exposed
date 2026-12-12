@@ -13,7 +13,7 @@ import { Box, Container } from "@liexp/ui/lib/components/mui/index.js";
 import { useDataProvider } from "@liexp/ui/lib/hooks/useDataProvider.js";
 import { i18nProvider } from "@liexp/ui/lib/i18n/i18n.provider.js";
 import { styled, themeOptions } from "@liexp/ui/lib/theme/index.js";
-import * as React from "react";
+import type * as React from "react";
 import { type PathRouteProps } from "react-router";
 import { useNavigate } from "react-router";
 

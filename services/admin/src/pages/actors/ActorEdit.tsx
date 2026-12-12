@@ -45,7 +45,7 @@ import { useDataProvider } from "@liexp/ui/lib/hooks/useDataProvider.js";
 import { type Option } from "effect/Option";
 import * as O from "fp-ts/lib/Option.js";
 import { pipe } from "fp-ts/lib/function.js";
-import * as React from "react";
+import type * as React from "react";
 import { useNavigate } from "react-router";
 import { SelectActorRelationTypeInput } from "../AdminActorRelation.js";
 import { transformActor } from "./ActorCreate.js";

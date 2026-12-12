@@ -18,7 +18,7 @@ import {
   Typography,
   alpha,
 } from "@liexp/ui/lib/components/mui/index.js";
-import * as React from "react";
+import type * as React from "react";
 
 /** Displays relation counts for an event */
 const EventRelationChips: React.FC<{ event: Event }> = ({ event }) => {
