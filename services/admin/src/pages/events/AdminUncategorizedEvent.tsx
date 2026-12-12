@@ -25,7 +25,7 @@ import { ReferenceLinkTab } from "@liexp/ui/lib/components/admin/tabs/ReferenceL
 import { ReferenceMediaTab } from "@liexp/ui/lib/components/admin/tabs/ReferenceMediaTab.js";
 import { transformEvent } from "@liexp/ui/lib/components/admin/transform.utils.js";
 import { useDataProvider } from "@liexp/ui/lib/hooks/useDataProvider.js";
-import * as React from "react";
+import type * as React from "react";
 
 const UncategorizedEventCreate: React.FC = () => {
   const dataProvider = useDataProvider();

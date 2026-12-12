@@ -8,7 +8,7 @@
  */
 
 import { render, screen } from "@testing-library/react";
-import * as React from "react";
+import type * as React from "react";
 import { describe, expect, it, vi, beforeEach } from "vitest";
 import AdminPage from "./AdminPage.js";
 

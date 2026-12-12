@@ -22,7 +22,7 @@ import {
   type RaRecord,
 } from "@liexp/ui/lib/components/admin/react-admin.js";
 import { FormControl, Grid } from "@liexp/ui/lib/components/mui/index.js";
-import * as React from "react";
+import type * as React from "react";
 
 const transformGroupMember = ({
   endDate,

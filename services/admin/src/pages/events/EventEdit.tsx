@@ -10,7 +10,7 @@ import { ScientificStudyEventEditTab } from "@liexp/ui/lib/components/admin/even
 import { UncategorizedEventEditTab } from "@liexp/ui/lib/components/admin/events/tabs/UncategorizedEventEditTab.js";
 import { EventTitle } from "@liexp/ui/lib/components/admin/events/titles/EventTitle.js";
 import { FormDataConsumer } from "@liexp/ui/lib/components/admin/react-admin.js";
-import * as React from "react";
+import type * as React from "react";
 
 const EventEdit: React.FC = (props) => {
   return (

@@ -4,7 +4,7 @@ import {
   List,
   TextInput,
 } from "@liexp/ui/lib/components/admin/react-admin.js";
-import * as React from "react";
+import type * as React from "react";
 
 const actorFilters = [
   <TextInput key="search" label="fullName" source="q" alwaysOn size="small" />,

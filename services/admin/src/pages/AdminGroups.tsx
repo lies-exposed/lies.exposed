@@ -60,7 +60,7 @@ import { Schema } from "effect";
 import { toError } from "fp-ts/lib/Either.js";
 import * as TE from "fp-ts/lib/TaskEither.js";
 import { pipe } from "fp-ts/lib/function.js";
-import * as React from "react";
+import type * as React from "react";
 
 const RESOURCE = "groups";
 

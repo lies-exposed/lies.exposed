@@ -11,7 +11,7 @@ import {
   UrlField,
   type ListProps,
 } from "@liexp/ui/lib/components/admin/react-admin.js";
-import * as React from "react";
+import type * as React from "react";
 
 const patentEventsFilter = [
   <TextInput key="search" label="Search" source="q" alwaysOn />,

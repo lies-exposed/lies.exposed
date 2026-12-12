@@ -1,5 +1,5 @@
 import SearchAreaTemplate from "@liexp/ui/lib/templates/SearchAreaTemplate.js";
-import * as React from "react";
+import type * as React from "react";
 import { type RouteProps as RouteComponentProps } from "react-router";
 import { useNavigateToResource } from "../utils/location.utils.js";
 

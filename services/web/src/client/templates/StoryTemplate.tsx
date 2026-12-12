@@ -4,7 +4,7 @@ import { StoryPageContent } from "@liexp/ui/lib/components/stories/StoryPageCont
 import StoriesBox from "@liexp/ui/lib/containers/StoriesBox.js";
 import * as O from "fp-ts/lib/Option.js";
 import { pipe } from "fp-ts/lib/function.js";
-import * as React from "react";
+import type * as React from "react";
 import NotFoundPage from "../pages/404.js";
 import { useNavigateToResource } from "../utils/location.utils.js";
 

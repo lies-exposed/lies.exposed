@@ -1,7 +1,7 @@
 import { AppBar } from "@liexp/ui/lib/components/admin/react-admin.js";
 import { ChatIcon } from "@liexp/ui/lib/components/mui/icons.js";
 import { Box, IconButton } from "@liexp/ui/lib/components/mui/index.js";
-import * as React from "react";
+import type * as React from "react";
 import { useChatPanelContext } from "./ChatPanelContext.js";
 import { ThemeSwitcher } from "./ThemeSwitcher.js";
 
