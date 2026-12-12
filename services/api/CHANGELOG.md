@@ -1,5 +1,26 @@
 # Changelog
 
+## [0.10.1](https://github.com/lies-exposed/lies.exposed/compare/lies.exposed@0.10.0...api@0.10.1) (2026-12-12)
+
+
+### Miscellaneous
+
+* **deps:** bump eslint deps to latest patches ([#4292](https://github.com/lies-exposed/lies.exposed/issues/4292)) ([5dc39cc](https://github.com/lies-exposed/lies.exposed/commit/5dc39cc60240a207cc356aa29a0395ca492dbbd7))
+* **deps:** bump vitest deps to latest patches ([#4291](https://github.com/lies-exposed/lies.exposed/issues/4291)) ([8836888](https://github.com/lies-exposed/lies.exposed/commit/8836888e6b10ff078a535b7c83275d2d6f27ab86))
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * dependencies
+    * @liexp/backend bumped to 0.10.1
+    * @liexp/core bumped to 0.10.1
+    * @liexp/io bumped to 0.10.1
+    * @liexp/shared bumped to 0.10.1
+  * devDependencies
+    * @liexp/eslint-config bumped to 0.10.1
+    * @liexp/test bumped to 0.10.1
+
 ## [0.10.0](https://github.com/lies-exposed/lies.exposed/compare/lies.exposed@0.9.0...api@0.10.0) (2026-12-11)
 
 
