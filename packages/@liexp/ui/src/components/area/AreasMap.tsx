@@ -1,7 +1,7 @@
 import { type Area } from "@liexp/io/lib/http/index.js";
 import Feature from "ol/Feature.js";
 import type Geometry from "ol/geom/Geometry.js";
-import * as React from "react";
+import type * as React from "react";
 import { geoJSONFormat } from "../../utils/map.utils.js";
 import Map, { type MapProps } from "../Map.js";
 import { AutoSizer } from "../utils/AutoSizer.js";

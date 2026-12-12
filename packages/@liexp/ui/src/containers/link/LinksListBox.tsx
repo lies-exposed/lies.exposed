@@ -1,4 +1,4 @@
-import * as React from "react";
+import type * as React from "react";
 import QueriesRenderer from "../../components/QueriesRenderer.js";
 import { LinksList } from "../../components/lists/LinkList.js";
 import { paginationToParams } from "../../utils/params.utils.js";

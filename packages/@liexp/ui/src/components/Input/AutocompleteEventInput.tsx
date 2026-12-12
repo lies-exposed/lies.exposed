@@ -4,7 +4,7 @@ import { type Events, type Media } from "@liexp/io/lib/http/index.js";
 import { type Endpoints } from "@liexp/shared/lib/endpoints/api/index.js";
 import { EventHelper } from "@liexp/shared/lib/helpers/event/event.helper.js";
 import { EventsMapper } from "@liexp/shared/lib/helpers/event/events-mapper.helper.js";
-import * as React from "react";
+import type * as React from "react";
 import { useConfiguration } from "../../context/ConfigurationContext.js";
 import { useEndpointQueries } from "../../hooks/useEndpointQueriesProvider.js";
 import { EventCardGrid } from "../Cards/Events/EventCardGrid.js";

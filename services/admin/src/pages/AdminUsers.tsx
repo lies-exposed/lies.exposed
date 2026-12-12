@@ -19,7 +19,7 @@ import {
   TextField,
   TextInput,
 } from "@liexp/ui/lib/components/admin/react-admin.js";
-import * as React from "react";
+import type * as React from "react";
 
 export const UserList: React.FC<ListProps> = (props) => (
   <List {...props} resource="users">

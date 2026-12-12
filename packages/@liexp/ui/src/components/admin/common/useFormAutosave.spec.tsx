@@ -1,6 +1,6 @@
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import * as React from "react";
+import type * as React from "react";
 import { RecordContextProvider, ResourceContextProvider } from "react-admin";
 import { FormProvider, useForm } from "react-hook-form";
 import { beforeEach, describe, expect, it } from "vitest";

@@ -1,6 +1,6 @@
 import get from "lodash/get.js";
 import has from "lodash/has.js";
-import * as React from "react";
+import type * as React from "react";
 import { type FieldProps, useRecordContext } from "react-admin";
 import { Avatar } from "../../Common/Avatar.js";
 

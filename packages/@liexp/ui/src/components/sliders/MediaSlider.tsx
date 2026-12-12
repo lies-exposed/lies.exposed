@@ -1,6 +1,6 @@
 import { type Media } from "@liexp/io/lib/http/index.js";
 import { clsx } from "clsx";
-import * as React from "react";
+import type * as React from "react";
 import { styled } from "../../theme/index.js";
 import { Slider, type SliderProps } from "../Common/Slider/Slider.js";
 import MediaElement from "../Media/MediaElement.js";

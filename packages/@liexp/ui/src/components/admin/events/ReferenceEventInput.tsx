@@ -1,4 +1,4 @@
-import * as React from "react";
+import type * as React from "react";
 import { EventIcon } from "../../Common/Icons/index.js";
 import { Box } from "../../mui/index.js";
 import {

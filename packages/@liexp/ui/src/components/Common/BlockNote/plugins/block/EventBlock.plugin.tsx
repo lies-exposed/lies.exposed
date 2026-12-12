@@ -8,7 +8,7 @@ import {
   eventBlockSpecs,
   type BNESchemaEditor,
 } from "@liexp/shared/lib/providers/blocknote/index.js";
-import * as React from "react";
+import type * as React from "react";
 import EventsBox from "../../../../../containers/EventsBox.js";
 import { AutocompleteEventInput } from "../../../../Input/AutocompleteEventInput.js";
 import { Box, IconButton, Icons, Stack } from "../../../../mui/index.js";

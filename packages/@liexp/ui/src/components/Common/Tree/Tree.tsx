@@ -4,7 +4,7 @@ import { Tree as VXTree } from "@visx/hierarchy";
 import { LinkHorizontal } from "@visx/shape";
 import { hierarchy, type HierarchyPointNode } from "d3-hierarchy";
 import { Schema } from "effect";
-import * as React from "react";
+import type * as React from "react";
 
 class TreeEvent extends Schema.Class<TreeEvent>("TreeEvent")({
   name: Schema.String,

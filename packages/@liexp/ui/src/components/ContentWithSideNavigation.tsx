@@ -1,4 +1,4 @@
-import * as React from "react";
+import type * as React from "react";
 import { styled } from "../theme/index.js";
 import { MainContent } from "./MainContent.js";
 import { Grid, TreeItem, TreeView, Icons } from "./mui/index.js";

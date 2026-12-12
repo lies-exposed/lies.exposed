@@ -1,5 +1,5 @@
 import { type ExtractEntitiesWithNLPOutput } from "@liexp/io/lib/http/admin/ExtractNLPEntities.js";
-import * as React from "react";
+import type * as React from "react";
 import {
   Datagrid,
   DateInput,

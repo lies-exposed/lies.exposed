@@ -2,7 +2,7 @@ import {
   IframeVideoType,
   MP4Type,
 } from "@liexp/io/lib/http/Media/MediaType.js";
-import * as React from "react";
+import type * as React from "react";
 import { TextInput } from "react-admin";
 import { Box, Stack } from "../../../mui/index.js";
 import ReferenceArrayActorInput from "../../actors/ReferenceArrayActorInput.js";

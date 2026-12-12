@@ -3,7 +3,7 @@ import { SearchEventHelper } from "@liexp/shared/lib/helpers/event/searchEvent.h
 import { getTextContentsCapped } from "@liexp/shared/lib/providers/blocknote/getTextContentsCapped.js";
 import { isValidValue } from "@liexp/shared/lib/providers/blocknote/isValidValue.js";
 import { formatDate } from "@liexp/shared/lib/utils/date.utils.js";
-import * as React from "react";
+import type * as React from "react";
 import { EventIcon } from "../../Common/Icons/index.js";
 import KeywordList from "../../lists/KeywordList.js";
 import {

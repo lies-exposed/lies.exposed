@@ -1,4 +1,4 @@
-import * as React from "react";
+import type * as React from "react";
 import { Footer } from "./Footer.js";
 import Header, { type HeaderProps } from "./Header/Header.js";
 import { Grid } from "./mui/index.js";

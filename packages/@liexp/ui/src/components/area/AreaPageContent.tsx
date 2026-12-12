@@ -1,5 +1,5 @@
 import { type Area, type Media } from "@liexp/io/lib/http/index.js";
-import * as React from "react";
+import type * as React from "react";
 import MediaSliderBox from "../../containers/MediaSliderBox.js";
 import { paginationToParams } from "../../utils/params.utils.js";
 import { BNEditor } from "../Common/BlockNote/index.js";

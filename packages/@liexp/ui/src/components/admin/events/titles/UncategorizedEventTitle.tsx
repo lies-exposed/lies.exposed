@@ -1,4 +1,4 @@
-import * as React from "react";
+import type * as React from "react";
 import { type FieldProps, useRecordContext } from "../../react-admin.js";
 
 export const UncategorizedEventTitle: React.FC<FieldProps> = ({

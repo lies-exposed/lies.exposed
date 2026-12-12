@@ -1,5 +1,5 @@
 import { type GroupMember } from "@liexp/io/lib/http/index.js";
-import * as React from "react";
+import type * as React from "react";
 import QueriesRenderer from "./QueriesRenderer.js";
 import { GroupsMembersList } from "./lists/GroupMemberList.js";
 import { Box } from "./mui/index.js";

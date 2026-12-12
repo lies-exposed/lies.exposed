@@ -8,7 +8,7 @@ import {
 } from "@liexp/shared/lib/utils/media.utils.js";
 import { Schema } from "effect";
 import { kebabCase } from "lodash";
-import * as React from "react";
+import type * as React from "react";
 import { useConfiguration } from "../../../context/ConfigurationContext.js";
 import { MediaList } from "../../lists/MediaList.js";
 import { Box, Link, Stack, Typography } from "../../mui/index.js";

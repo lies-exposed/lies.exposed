@@ -1,7 +1,7 @@
 import { type UUID } from "@liexp/io/lib/http/Common/UUID.js";
 import { type NewEventSuggestion } from "@liexp/io/lib/http/EventSuggestion.js";
 import { type RaThemeOptions } from "ra-ui-materialui";
-import * as React from "react";
+import type * as React from "react";
 import {
   AdminContext,
   ResourceContextProvider,

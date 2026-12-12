@@ -11,7 +11,7 @@ import {
 } from "@liexp/io/lib/http/index.js";
 import { formatDate } from "@liexp/shared/lib/utils/date.utils.js";
 import { subYears } from "date-fns";
-import * as React from "react";
+import type * as React from "react";
 import QueriesRenderer from "../components/QueriesRenderer.js";
 import SEO from "../components/SEO.js";
 import { Box, Grid } from "../components/mui/index.js";

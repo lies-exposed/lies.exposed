@@ -8,7 +8,7 @@ import {
   required,
   type CreateProps,
 } from "@liexp/ui/lib/components/admin/react-admin.js";
-import * as React from "react";
+import type * as React from "react";
 
 const AreaCreate: React.FC<CreateProps> = () => (
   <Create title="Create a Post">

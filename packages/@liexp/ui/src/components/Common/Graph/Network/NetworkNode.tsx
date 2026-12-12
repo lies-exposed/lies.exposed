@@ -1,6 +1,6 @@
 import { type NetworkNodeDatum } from "@liexp/io/lib/http/Network/Network.js";
 import { Group } from "@visx/group";
-import * as React from "react";
+import type * as React from "react";
 
 export interface NetworkNodeProps<Datum extends NetworkNodeDatum> {
   node: Datum;

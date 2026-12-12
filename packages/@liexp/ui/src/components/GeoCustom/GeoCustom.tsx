@@ -6,7 +6,7 @@ import {
 import { type GeoPermissibleObjects } from "@visx/geo/lib/types.js";
 import { scaleQuantize } from "@visx/scale";
 import { Zoom } from "@visx/zoom";
-import * as React from "react";
+import type * as React from "react";
 import * as topojson from "topojson-client";
 import type { GeometryCollection, Topology } from "topojson-specification";
 import worldTopology from "./world-topo.json";

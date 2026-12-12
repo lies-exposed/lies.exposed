@@ -23,7 +23,7 @@ import {
 } from "@liexp/ui/lib/components/admin/react-admin.js";
 import { Stack } from "@liexp/ui/lib/components/mui/index.js";
 import { getBorderLeftStyle } from "@liexp/ui/lib/utils/style.utils.js";
-import * as React from "react";
+import type * as React from "react";
 
 const RESOURCE = "keywords";
 

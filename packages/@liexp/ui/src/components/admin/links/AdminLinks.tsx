@@ -1,6 +1,6 @@
 import { Link } from "@liexp/io/lib/http/index.js";
 import { checkIsAdmin } from "@liexp/shared/lib/utils/auth.utils.js";
-import * as React from "react";
+import type * as React from "react";
 import { useTheme } from "../../../theme/index.js";
 import { Box, Card, CardContent, Icons } from "../../mui/index.js";
 import URLMetadataInput from "../common/URLMetadataInput.js";

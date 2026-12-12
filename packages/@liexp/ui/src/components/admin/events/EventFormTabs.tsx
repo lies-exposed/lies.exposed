@@ -1,4 +1,4 @@
-import React from "react";
+import type React from "react";
 import BlockNoteInput from "../BlockNoteInput.js";
 import { SocialPostFormTabContent } from "../SocialPost/SocialPostFormTabContent.js";
 import { ImportMediaButton } from "../media/button/ImportMediaButton.js";

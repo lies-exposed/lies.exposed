@@ -13,7 +13,7 @@ import { isAfter, isBefore } from "date-fns";
 import { Schema } from "effect";
 import * as D from "fp-ts/lib/Date.js";
 import { type Some } from "fp-ts/lib/Option.js";
-import * as React from "react";
+import type * as React from "react";
 import { StatAccordion } from "../components/Common/StatAccordion.js";
 import { a11yProps, TabPanel } from "../components/Common/TabPanel.js";
 import { VaccineADRGraph } from "../components/Graph/covid/vaccines/VaccineADRGraph.js";

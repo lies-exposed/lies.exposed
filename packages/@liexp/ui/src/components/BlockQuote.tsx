@@ -1,4 +1,4 @@
-import * as React from "react";
+import type * as React from "react";
 
 export const BlockQuote: React.FC<React.PropsWithChildren> = ({ children }) => {
   return (

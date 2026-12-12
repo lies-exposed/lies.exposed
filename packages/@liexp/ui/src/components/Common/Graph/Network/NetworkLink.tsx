@@ -1,7 +1,7 @@
 import { type NetworkNodeDatum } from "@liexp/io/lib/http/Network/Network.js";
 import { type Link } from "@visx/network/lib/types.js";
 import { LinkVertical } from "@visx/shape";
-import * as React from "react";
+import type * as React from "react";
 
 export interface NetworkLinkProps<N extends NetworkNodeDatum> extends Link<N> {
   stroke: string;

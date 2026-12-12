@@ -1,5 +1,5 @@
 import { type UUID } from "@liexp/io/lib/http/Common/UUID.js";
-import * as React from "react";
+import type * as React from "react";
 import QueriesRenderer from "../../components/QueriesRenderer.js";
 import {
   ActorChip,

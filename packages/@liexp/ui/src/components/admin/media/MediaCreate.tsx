@@ -1,5 +1,5 @@
 import { uuid } from "@liexp/io/lib/http/Common/UUID.js";
-import * as React from "react";
+import type * as React from "react";
 import { transformMedia } from "../../../client/admin/MediaAPI.js";
 import { useDataProvider } from "../../../hooks/useDataProvider.js";
 import { useNavigateTo } from "../../../utils/history.utils.js";

@@ -1,4 +1,4 @@
-import React from "react";
+import type React from "react";
 import { Box, IconButton, TextField, Typography, Icons } from "../mui/index.js";
 
 interface ChatInputProps {

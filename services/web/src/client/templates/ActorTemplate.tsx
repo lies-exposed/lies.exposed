@@ -7,7 +7,7 @@ import { type SearchEventsQueryInputNoPagination } from "@liexp/ui/lib/state/que
 import { ActorTemplate } from "@liexp/ui/lib/templates/ActorTemplate.js";
 import { useRouteQuery } from "@liexp/ui/lib/utils/history.utils.js";
 import { Schema } from "effect";
-import * as React from "react";
+import type * as React from "react";
 import { useNavigateToResource } from "../utils/location.utils.js";
 
 type RouteQueryValue = string | string[];

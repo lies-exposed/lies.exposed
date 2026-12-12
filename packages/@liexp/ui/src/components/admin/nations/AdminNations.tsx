@@ -5,7 +5,7 @@ import { throwTE } from "@liexp/shared/lib/utils/fp.utils.js";
 import { type APIRESTClient } from "@ts-endpoint/react-admin";
 import * as TE from "fp-ts/lib/TaskEither.js";
 import { pipe } from "fp-ts/lib/function.js";
-import * as React from "react";
+import type * as React from "react";
 import { uploadImages } from "../../../client/admin/MediaAPI.js";
 import { useDataProvider } from "../../../hooks/useDataProvider.js";
 import { Grid, Stack } from "../../mui/index.js";

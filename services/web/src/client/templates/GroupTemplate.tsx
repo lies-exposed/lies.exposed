@@ -4,7 +4,7 @@ import QueriesRenderer from "@liexp/ui/lib/components/QueriesRenderer.js";
 import { type SearchEventsQueryInputNoPagination } from "@liexp/ui/lib/state/queries/SearchEventsQuery.js";
 import { GroupTemplate } from "@liexp/ui/lib/templates/GroupTemplate.js";
 import { useRouteQuery } from "@liexp/ui/lib/utils/history.utils.js";
-import * as React from "react";
+import type * as React from "react";
 import { useNavigateToResource } from "../utils/location.utils.js";
 
 const GroupPage: React.FC<{ groupId: UUID }> = ({ groupId }) => {

@@ -2,7 +2,7 @@ import { type SearchEvent } from "@liexp/io/lib/http/Events/index.js";
 import { Group, Keyword, type Actor } from "@liexp/io/lib/http/index.js";
 import { formatDate } from "@liexp/shared/lib/utils/date.utils.js";
 import { subYears } from "date-fns";
-import * as React from "react";
+import type * as React from "react";
 import { GroupPageContent } from "../components/GroupPageContent.js";
 import QueriesRenderer from "../components/QueriesRenderer.js";
 import SEO from "../components/SEO.js";

@@ -6,7 +6,7 @@ import {
   type GroupMember,
   type Keyword,
 } from "@liexp/io/lib/http/index.js";
-import * as React from "react";
+import type * as React from "react";
 import { BookListItem } from "./BookListItem.js";
 import { DeathListItem } from "./DeathListItem.js";
 import { DocumentaryListItem } from "./DocumentaryListItem.js";

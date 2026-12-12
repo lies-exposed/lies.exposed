@@ -1,6 +1,6 @@
 import { type Area } from "@liexp/io/lib/http/index.js";
 import { type Endpoints } from "@liexp/shared/lib/endpoints/api/index.js";
-import * as React from "react";
+import type * as React from "react";
 import { useConfiguration } from "../../context/ConfigurationContext.js";
 import { useEndpointQueries } from "../../hooks/useEndpointQueriesProvider.js";
 import { AreaList, AreaListItem } from "../lists/AreaList.js";

@@ -1,6 +1,6 @@
 import { LinearGradient } from "@visx/gradient";
 import { ParentSize } from "@visx/responsive";
-import * as React from "react";
+import type * as React from "react";
 import { AxisGraph } from "../Common/Graph/AxisGraph.js";
 import {
   GraphA11yWrapper,

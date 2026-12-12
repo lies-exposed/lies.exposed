@@ -1,5 +1,5 @@
 import { type Actor, type Group } from "@liexp/io/lib/http/index.js";
-import * as React from "react";
+import type * as React from "react";
 import { type AvatarSize } from "../Common/Avatar.js";
 import { List } from "../Common/List.js";
 import { ActorListItem } from "./ActorList.js";

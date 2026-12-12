@@ -10,7 +10,7 @@ import {
 } from "@visx/shape/lib/types/index.js";
 import { defaultStyles, TooltipWithBounds, useTooltip } from "@visx/tooltip";
 import { type ScaleBand, type ScaleLinear, type ScaleOrdinal } from "d3-scale";
-import * as React from "react";
+import type * as React from "react";
 
 export interface TooltipData<D, K> {
   bar: SeriesPoint<D>;

@@ -1,6 +1,6 @@
 import { getTextContentsCapped } from "@liexp/shared/lib/providers/blocknote/getTextContentsCapped.js";
 import * as R from "fp-ts/lib/Record.js";
-import * as React from "react";
+import type * as React from "react";
 import { FunctionField, type FieldProps } from "react-admin";
 
 type ExcerptFieldProps = Omit<FieldProps, "source"> & {

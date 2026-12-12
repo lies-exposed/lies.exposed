@@ -4,7 +4,7 @@ import { isValidValue } from "@liexp/shared/lib/providers/blocknote/isValidValue
 import { formatDate } from "@liexp/shared/lib/utils/date.utils.js";
 import { Stack } from "@mui/system";
 import { parseISO } from "date-fns";
-import * as React from "react";
+import type * as React from "react";
 import { useConfiguration } from "../../../context/ConfigurationContext.js";
 import { BNEditor } from "../../Common/BlockNote/index.js";
 import { EventIcon } from "../../Common/Icons/index.js";

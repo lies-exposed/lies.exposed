@@ -1,6 +1,6 @@
 import { TO_PUBLISH } from "@liexp/io/lib/http/SocialPost.js";
 import { Schema } from "effect";
-import * as React from "react";
+import type * as React from "react";
 import {
   Button,
   type ButtonProps,

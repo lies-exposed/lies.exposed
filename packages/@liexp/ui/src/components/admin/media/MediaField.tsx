@@ -1,6 +1,6 @@
 import { MediaType } from "@liexp/io/lib/http/Media/index.js";
 import get from "lodash/get.js";
-import * as React from "react";
+import type * as React from "react";
 import {
   type FieldProps,
   ImageField,

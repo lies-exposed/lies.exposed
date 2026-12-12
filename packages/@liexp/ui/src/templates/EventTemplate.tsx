@@ -11,7 +11,7 @@ import {
   formatDate,
 } from "@liexp/shared/lib/utils/date.utils.js";
 import { subYears } from "date-fns";
-import * as React from "react";
+import type * as React from "react";
 import { EventIcon } from "../components/Common/Icons/EventIcon.js";
 import { EventPageContent } from "../components/EventPageContent.js";
 import { GroupMembersList } from "../components/GroupMembersBox.js";

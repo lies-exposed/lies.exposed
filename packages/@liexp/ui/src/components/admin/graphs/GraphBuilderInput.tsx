@@ -1,4 +1,4 @@
-import * as React from "react";
+import type * as React from "react";
 import { FlowGraphBuilder } from "../../Common/Graph/Flow/FlowGraphBuilder.js";
 import { type TextInputProps, useInput } from "../react-admin.js";
 

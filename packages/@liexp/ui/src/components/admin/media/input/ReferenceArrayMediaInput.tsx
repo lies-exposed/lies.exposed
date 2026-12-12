@@ -1,5 +1,5 @@
 import { type MediaType } from "@liexp/io/lib/http/Media/index.js";
-import * as React from "react";
+import type * as React from "react";
 import {
   AutocompleteArrayInput,
   ReferenceArrayInput,

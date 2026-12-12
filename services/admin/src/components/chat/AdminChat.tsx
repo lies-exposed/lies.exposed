@@ -6,7 +6,8 @@ import {
   useRecordContext,
   useResourceContext,
 } from "@liexp/ui/lib/components/admin/react-admin.js";
-import React, { useState, useMemo, useRef, useEffect } from "react";
+import type React from "react";
+import { useState, useMemo, useRef, useEffect } from "react";
 import { useLocation } from "react-router";
 import {
   useChatConversations,

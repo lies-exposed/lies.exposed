@@ -7,7 +7,7 @@ import * as io from "@liexp/io/lib/index.js";
 import { getTextContentsCapped } from "@liexp/shared/lib/providers/blocknote/getTextContentsCapped.js";
 import { Schema } from "effect";
 import * as R from "fp-ts/lib/Record.js";
-import * as React from "react";
+import type * as React from "react";
 import {
   BooleanField,
   BooleanInput,

@@ -1,5 +1,5 @@
 import { type Area } from "@liexp/io/lib/http/index.js";
-import * as React from "react";
+import type * as React from "react";
 import QueriesRenderer from "../../components/QueriesRenderer.js";
 import AreasMap from "../../components/area/AreasMap.js";
 import { AreaList } from "../../components/lists/AreaList.js";

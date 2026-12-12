@@ -1,4 +1,4 @@
-import * as React from "react";
+import type * as React from "react";
 import { useDataProvider } from "../../../hooks/useDataProvider.js";
 import { EditForm } from "../common/EditForm.js";
 import EventPreview from "../previews/EventPreview.js";

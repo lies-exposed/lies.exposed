@@ -8,7 +8,7 @@ import { isValidValue } from "@liexp/shared/lib/providers/blocknote/isValidValue
 import { formatDateToShort } from "@liexp/shared/lib/utils/date.utils.js";
 import * as O from "fp-ts/lib/Option.js";
 import { pipe } from "fp-ts/lib/function.js";
-import * as React from "react";
+import type * as React from "react";
 import { LinksBox } from "../../containers/link/LinksBox.js";
 import { styled } from "../../theme/index.js";
 import { EventIcon } from "../Common/Icons/index.js";

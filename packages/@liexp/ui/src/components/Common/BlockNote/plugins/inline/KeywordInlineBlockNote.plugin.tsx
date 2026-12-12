@@ -4,7 +4,7 @@ import {
   type BNESchemaEditor,
   keywordInlineSpec,
 } from "@liexp/shared/lib/providers/blocknote/index.js";
-import * as React from "react";
+import type * as React from "react";
 import KeywordChipBox from "../../../../../containers/keywords/KeywordChipBox.js";
 import { Icons } from "../../../../mui/index.js";
 import { BlockNoteEditorContext } from "../../BlockNoteEditorContext.js";

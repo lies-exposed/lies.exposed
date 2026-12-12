@@ -1,4 +1,4 @@
-import React from "react";
+import type React from "react";
 import { Box, Button, Icons } from "../mui/index.js";
 
 /** Sticky pill shown when the user scrolled up while new content arrives. */

@@ -1,4 +1,4 @@
-import * as React from "react";
+import type * as React from "react";
 import { Stack } from "../../../mui/index.js";
 import ReferenceActorInput from "../../actors/ReferenceActorInput.js";
 import ReferenceAreaInput from "../../areas/input/ReferenceAreaInput.js";

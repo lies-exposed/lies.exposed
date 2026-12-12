@@ -1,6 +1,6 @@
 import type * as Events from "@liexp/io/lib/http/Events/index.js";
 import { EventHelper } from "@liexp/shared/lib/helpers/event/event.helper.js";
-import * as React from "react";
+import type * as React from "react";
 import { useRecordContext, type FieldProps } from "../../react-admin.js";
 
 export const BookTitle: React.FC<FieldProps<Events.Book.Book>> = ({

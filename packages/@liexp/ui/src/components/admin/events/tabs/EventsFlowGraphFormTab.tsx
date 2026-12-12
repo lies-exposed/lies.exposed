@@ -4,7 +4,7 @@ import { type FlowGraphType } from "@liexp/io/lib/http/graphs/FlowGraph.js";
 import { type Network } from "@liexp/io/lib/http/index.js";
 import { toGetNetworkQuery } from "@liexp/shared/lib/helpers/event/event.helper.js";
 import { getRelationIds } from "@liexp/shared/lib/helpers/event/getEventRelationIds.js";
-import * as React from "react";
+import type * as React from "react";
 import { EventsFlowGraphBox } from "../../../../containers/graphs/EventsFlowGraphBox.js";
 import { useDataProvider } from "../../../../hooks/useDataProvider.js";
 import { Grid } from "../../../mui/index.js";

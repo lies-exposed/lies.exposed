@@ -2,7 +2,7 @@ import { type Event } from "@liexp/io/lib/http/Events/index.js";
 import { type Events } from "@liexp/io/lib/http/index.js";
 import { getRelationIds } from "@liexp/shared/lib/helpers/event/getEventRelationIds.js";
 import { pipe } from "fp-ts/lib/function.js";
-import * as React from "react";
+import type * as React from "react";
 import { skipQueryIfEmpty } from "../../utils/query.utils.js";
 import QueriesRenderer from "../QueriesRenderer.js";
 

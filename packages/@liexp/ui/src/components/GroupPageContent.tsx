@@ -1,6 +1,6 @@
 import { type GroupMember } from "@liexp/io/lib/http/GroupMember.js";
 import { type Actor, type Group } from "@liexp/io/lib/http/index.js";
-import * as React from "react";
+import type * as React from "react";
 import { useTheme } from "../theme/index.js";
 import { BNEditor } from "./Common/BlockNote/index.js";
 import { ActorList } from "./lists/ActorList.js";

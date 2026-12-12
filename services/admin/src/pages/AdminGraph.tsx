@@ -28,7 +28,7 @@ import {
 import { Stack } from "@liexp/ui/lib/components/mui/index.js";
 import { useDataProvider } from "@liexp/ui/lib/hooks/useDataProvider.js";
 import { type APIRESTClient } from "@ts-endpoint/react-admin";
-import * as React from "react";
+import type * as React from "react";
 
 const actorFilters = [
   <TextInput key="label" label="label" source="q" alwaysOn size="small" />,

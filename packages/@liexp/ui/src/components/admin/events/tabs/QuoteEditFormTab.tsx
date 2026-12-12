@@ -1,4 +1,4 @@
-import * as React from "react";
+import type * as React from "react";
 import { TextField, TextInput } from "react-admin";
 import { Box } from "../../../mui/index.js";
 import ReferenceBySubjectInput from "../../common/inputs/BySubject/ReferenceBySubjectInput.js";

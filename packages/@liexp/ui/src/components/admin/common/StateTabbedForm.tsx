@@ -1,4 +1,4 @@
-import * as React from "react";
+import type * as React from "react";
 import { Form, TabbedFormTabs, TabbedFormView } from "react-admin";
 
 export const StateTabbedForm: React.FC<React.PropsWithChildren> = ({

@@ -1,5 +1,5 @@
 import type * as http from "@liexp/io/lib/http/index.js";
-import * as React from "react";
+import type * as React from "react";
 import { KeywordsBox } from "../../components/KeywordsBox.js";
 import MediaElement from "../../components/Media/MediaElement.js";
 import { Box, Typography, Link } from "../../components/mui/index.js";

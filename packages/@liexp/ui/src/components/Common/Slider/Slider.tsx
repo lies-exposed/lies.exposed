@@ -1,5 +1,5 @@
 import { clsx } from "clsx";
-import * as React from "react";
+import type * as React from "react";
 import _SlickSlider, { type Settings } from "react-slick";
 import { styled, useTheme } from "../../../theme/index.js";
 

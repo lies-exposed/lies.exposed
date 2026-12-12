@@ -14,7 +14,7 @@ import {
   type TransformData,
   type EditProps,
 } from "@liexp/ui/lib/components/admin/react-admin.js";
-import * as React from "react";
+import type * as React from "react";
 
 export const SettingList: React.FC<ListProps> = (props) => (
   <List {...props} resource="settings">

@@ -1,5 +1,5 @@
 import type * as SocialPost from "@liexp/io/lib/http/SocialPost.js";
-import * as React from "react";
+import type * as React from "react";
 import { Grid, Stack } from "../../mui/index.js";
 import { emptySharePayload } from "../Modal/ShareModal.js";
 import { ShareModalContent } from "../Modal/ShareModalContent.js";

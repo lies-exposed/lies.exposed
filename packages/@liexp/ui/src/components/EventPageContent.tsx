@@ -1,6 +1,6 @@
 import { EVENT_TYPES } from "@liexp/io/lib/http/Events/EventType.js";
 import type * as http from "@liexp/io/lib/http/index.js";
-import * as React from "react";
+import type * as React from "react";
 import { useTheme } from "../theme/index.js";
 import { BookEventPageContent } from "./events/page-content/BookEventPageContent.js";
 import { DefaultEventPageContent } from "./events/page-content/DefaultEventPageContent.js";

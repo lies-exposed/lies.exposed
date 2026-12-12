@@ -1,5 +1,5 @@
 import { getTextContentsCapped } from "@liexp/shared/lib/providers/blocknote/getTextContentsCapped.js";
-import * as React from "react";
+import type * as React from "react";
 import { BNEditor } from "../components/Common/BlockNote/index.js";
 import { TOCPlugin } from "../components/Common/BlockNote/plugins/renderer/index.js";
 import QueriesRenderer from "../components/QueriesRenderer.js";

@@ -1,6 +1,6 @@
 import { type Keyword } from "@liexp/io/lib/http/index.js";
 import { toColorHash } from "@liexp/shared/lib/utils/colors.js";
-import * as React from "react";
+import type * as React from "react";
 import { ChipCount, type ChipCountProps } from "../Common/ChipCount.js";
 import { KeywordChip } from "./KeywordChip.js";
 

@@ -4,7 +4,7 @@ import {
   type BNESchemaEditor,
   areaInlineSpec,
 } from "@liexp/shared/lib/providers/blocknote/index.js";
-import * as React from "react";
+import type * as React from "react";
 import { AreaChipBox } from "../../../../../containers/areas/AreaChipBox.js";
 import { AreaIcon } from "../../../Icons/FAIcon.js";
 import { BlockNoteEditorContext } from "../../BlockNoteEditorContext.js";

@@ -1,7 +1,7 @@
 import { type Area, type Media } from "@liexp/io/lib/http/index.js";
 import { getTextContentsCapped } from "@liexp/shared/lib/providers/blocknote/getTextContentsCapped.js";
 import { formatDate, parseISO } from "@liexp/shared/lib/utils/date.utils.js";
-import * as React from "react";
+import type * as React from "react";
 import { useDataProvider, useRecordContext } from "react-admin";
 import { useConfiguration } from "../../../../context/ConfigurationContext.js";
 import { CircularProgress } from "../../../mui/index.js";

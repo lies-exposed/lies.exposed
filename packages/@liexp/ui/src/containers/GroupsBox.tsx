@@ -1,7 +1,7 @@
 import { type Group } from "@liexp/io/lib/http/index.js";
 import { type Endpoints } from "@liexp/shared/lib/endpoints/api/index.js";
 import { type EndpointQueryType } from "@ts-endpoint/core";
-import * as React from "react";
+import type * as React from "react";
 import QueriesRenderer from "../components/QueriesRenderer.js";
 import GroupList from "../components/lists/GroupList.js";
 import { Box } from "../components/mui/index.js";

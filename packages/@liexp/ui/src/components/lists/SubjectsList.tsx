@@ -1,6 +1,6 @@
 import { ByActor, type ByGroup } from "@liexp/io/lib/http/Common/BySubject.js";
 import { Schema } from "effect";
-import * as React from "react";
+import type * as React from "react";
 import { type AvatarSize } from "../Common/Avatar.js";
 import { ExpandableList } from "../Common/ExpandableList.js";
 import { List, type ListItemProps } from "../Common/List.js";

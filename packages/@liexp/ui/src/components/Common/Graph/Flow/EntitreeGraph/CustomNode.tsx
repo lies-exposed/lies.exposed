@@ -1,5 +1,6 @@
 import { Handle, Position } from "@xyflow/react";
-import React, { memo } from "react";
+import type React from "react";
+import { memo } from "react";
 import { useTheme } from "../../../../../theme/index.js";
 import {
   getRelationshipColor,

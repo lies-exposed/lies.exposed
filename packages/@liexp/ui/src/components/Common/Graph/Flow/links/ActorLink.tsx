@@ -8,7 +8,7 @@ import {
   Position,
   getBezierPath,
 } from "@xyflow/react";
-import * as React from "react";
+import type * as React from "react";
 
 export type ActorLinkType = Edge<typeof Actor.Type, typeof Actor.name>;
 

@@ -1,6 +1,6 @@
 import { EVENTS } from "@liexp/io/lib/http/Events/index.js";
 import { OpenAIUpdateEventQueueType } from "@liexp/io/lib/http/Queue/event/UpdateEventQueue.js";
-import * as React from "react";
+import type * as React from "react";
 import { Stack } from "../../mui/index.js";
 import { OpenAIEmbeddingJobButton } from "../media/OpenAIJobButton.js";
 
