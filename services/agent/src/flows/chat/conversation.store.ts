@@ -110,6 +110,20 @@ export const deleteConversation =
           TE.mapLeft((e): Error => e),
         );
 
+/**
+ * Drop the latest exchange when it was asked with `userMessage`, so a retried
+ * message replaces it. A turn that never got saved leaves history untouched.
+ */
+export const dropLastExchange = (
+  messages: ChatMessage[],
+  userMessage: string,
+): ChatMessage[] => {
+  const index = messages.map((m) => m.role).lastIndexOf("user");
+  return messages[index]?.content === userMessage
+    ? messages.slice(0, index)
+    : messages;
+};
+
 /** Append a user/assistant exchange, creating the conversation on first turn. */
 export const appendTurn =
   (
@@ -119,6 +133,8 @@ export const appendTurn =
       agentType?: AgentType;
       messages: ChatMessage[];
       resources?: ConversationResource[];
+      /** The exchange is a retry of the latest one. */
+      regenerate?: boolean;
     },
   ) =>
   (ctx: AgentContext): TE.TaskEither<Error, void> =>
@@ -140,7 +156,13 @@ export const appendTurn =
           O.map((e) => e.resources ?? []),
           O.getOrElse((): ConversationResource[] => []),
         );
-        const messages = [...previous, ...turn.messages];
+        const userMessage = turn.messages[0]?.content ?? "";
+        const messages = [
+          ...(turn.regenerate
+            ? dropLastExchange(previous, userMessage)
+            : previous),
+          ...turn.messages,
+        ];
         return ctx.db.save(ChatConversationEntity, [
           {
             id: turn.conversationId as UUID,

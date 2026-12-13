@@ -6,9 +6,12 @@ import {
   type AgentType,
   type ChatMessage,
   type ResourceContext,
+  type ToolCall,
 } from "@liexp/io/lib/http/Chat.js";
+import { uuid } from "@liexp/io/lib/http/Common/UUID.js";
 import { isRight } from "fp-ts/lib/Either.js";
 import * as TE from "fp-ts/lib/TaskEither.js";
+import { AIMessage, HumanMessage, ToolMessage } from "langchain";
 import { type AgentContext } from "../../context/context.type.js";
 import { formatMemoriesForPrompt } from "../../memory/client.js";
 import {
@@ -16,7 +19,11 @@ import {
   resourcesFromToolCalls,
   type ToolCallTrace,
 } from "./conversation.resources.js";
-import { appendTurn, getConversation } from "./conversation.store.js";
+import {
+  appendTurn,
+  dropLastExchange,
+  getConversation,
+} from "./conversation.store.js";
 
 // ---------------------------------------------------------------------------
 // In-memory conversation store
@@ -40,12 +47,94 @@ export const recursionLimitOf = (ctx: AgentContext): number => {
     : DEFAULT_RECURSION_LIMIT;
 };
 
-/** Stored history to prepend to the agent input when the thread is cold. */
+/** Longest tool result kept with a stored conversation. */
+const STORED_TOOL_RESULT_MAX_LENGTH = 2000;
+
+const stringify = (value: unknown): string =>
+  typeof value === "string" ? value : (JSON.stringify(value) ?? "");
+
+/** A tool result is either plain text or a ToolMessage carrying it. */
+const toolResultText = (result: unknown): string => {
+  const content = (result as { content?: unknown } | null)?.content;
+  return stringify(content ?? result).slice(0, STORED_TOOL_RESULT_MAX_LENGTH);
+};
+
+/** Tool calls of a turn, in the shape stored with its assistant message. */
+export const toStoredToolCalls = (
+  traces: readonly ToolCallTrace[],
+): ToolCall[] =>
+  traces.map((t) => ({
+    id: uuid(),
+    type: "function",
+    function: { name: t.name, arguments: stringify(t.args ?? {}) },
+    ...(t.result !== undefined ? { result: toolResultText(t.result) } : {}),
+  }));
+
+const parseArgs = (args: string): Record<string, unknown> => {
+  try {
+    const parsed: unknown = JSON.parse(args);
+    return typeof parsed === "object" && parsed !== null
+      ? (parsed as Record<string, unknown>)
+      : { input: parsed };
+  } catch {
+    return { input: args };
+  }
+};
+
+/** Rebuild the agent thread from a stored message, tool calls included. */
+const toThreadMessages = (
+  m: ChatMessage,
+): (HumanMessage | AIMessage | ToolMessage)[] => {
+  if (m.role === "user") return [new HumanMessage(m.content)];
+  if (m.role !== "assistant") return [];
+  const calls = m.tool_calls ?? [];
+  return [
+    ...(calls.length > 0
+      ? [
+          new AIMessage({
+            content: "",
+            tool_calls: calls.map((c) => ({
+              id: c.id,
+              name: c.function.name,
+              args: parseArgs(c.function.arguments),
+            })),
+          }),
+          ...calls.map(
+            (c) =>
+              new ToolMessage({
+                tool_call_id: c.id,
+                name: c.function.name,
+                content: c.result ?? "No result: the turn stopped first.",
+              }),
+          ),
+        ]
+      : []),
+    new AIMessage(m.content),
+  ];
+};
+
+/**
+ * Stored history to prepend to the agent input when the thread is cold. A
+ * retry resets the thread first, so the replaced exchange is forgotten.
+ */
 export const loadHistoryForRehydrate = async (
   ctx: AgentContext,
-  userId: string | null,
-  conversationId: string,
-): Promise<{ role: "user" | "assistant"; content: string }[]> => {
+  agent: unknown,
+  turn: {
+    userId: string | null;
+    conversationId: string;
+    message: string;
+    regenerate?: boolean;
+  },
+): Promise<(HumanMessage | AIMessage | ToolMessage)[]> => {
+  const { userId, conversationId } = turn;
+  if (turn.regenerate) {
+    const { checkpointer } = agent as {
+      checkpointer?: { deleteThread?: (id: string) => Promise<void> };
+    };
+    await checkpointer?.deleteThread?.(conversationId);
+    warmConversations.delete(conversationId);
+  }
   if (warmConversations.has(conversationId)) return [];
   warmConversations.add(conversationId);
   const stored = await getConversation(userId, conversationId)(ctx)();
@@ -58,12 +147,10 @@ export const loadHistoryForRehydrate = async (
     return [];
   }
   if (stored.right._tag === "None") return [];
-  return stored.right.value.messages
-    .filter(
-      (m): m is ChatMessage & { role: "user" | "assistant" } =>
-        m.role === "user" || m.role === "assistant",
-    )
-    .map((m) => ({ role: m.role, content: m.content }));
+  const { messages } = stored.right.value;
+  return (
+    turn.regenerate ? dropLastExchange(messages, turn.message) : messages
+  ).flatMap(toThreadMessages);
 };
 
 // ---------------------------------------------------------------------------
@@ -164,6 +251,8 @@ export const recordTurn = (
     toolCalls?: readonly ToolCallTrace[];
     /** Stopped/failed turns are kept in history but not memorised. */
     skipMemory?: boolean;
+    /** The turn is a retry of the latest one. */
+    regenerate?: boolean;
   },
 ): void => {
   const { userId, conversationId, agentType, userMessage, assistantMessage } =
@@ -174,6 +263,7 @@ export const recordTurn = (
     appendTurn(userId, {
       conversationId,
       agentType,
+      regenerate: turn.regenerate,
       messages: [
         turn.resourceContext
           ? { ...userMessage, resource_context: turn.resourceContext }

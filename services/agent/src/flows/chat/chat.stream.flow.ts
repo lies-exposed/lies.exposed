@@ -8,6 +8,7 @@ import {
   loadHistoryForRehydrate,
   recordTurn,
   recursionLimitOf,
+  toStoredToolCalls,
   usedProviderOf,
 } from "./chat.agent.js";
 import {
@@ -101,10 +102,14 @@ export const sendChatMessageStream = (
           content,
           role: "assistant",
           timestamp: new Date().toISOString(),
+          ...(toolCalls.size > 0
+            ? { tool_calls: toStoredToolCalls([...toolCalls.values()]) }
+            : {}),
         },
         resourceContext: payload.resource_context ?? payload.resource_link,
         toolCalls: [...toolCalls.values()],
         skipMemory,
+        regenerate: payload.regenerate,
       });
     };
 
@@ -141,11 +146,12 @@ export const sendChatMessageStream = (
 
       let state = initialStreamState();
 
-      const history = await loadHistoryForRehydrate(
-        ctx,
-        payload.userId ?? null,
+      const history = await loadHistoryForRehydrate(ctx, agent, {
+        userId: payload.userId ?? null,
         conversationId,
-      );
+        message: payload.message,
+        regenerate: payload.regenerate,
+      });
 
       // Loop detection + wrap-up nudge (HOM-1780): repeated near-identical
       // tool calls stop the turn early with an actionable message instead of
@@ -173,7 +179,9 @@ export const sendChatMessageStream = (
         | { outcome: "loop"; tool: string; repeats: number };
 
       const consumeSegment = async function* (
-        messages: ({ role: "user" | "assistant"; content: string } | string)[],
+        messages: (
+          (typeof history)[number] | { role: "user"; content: string } | string
+        )[],
       ): AsyncGenerator<ChatStreamEvent, SegmentOutcome> {
         let loopStop: { tool: string; repeats: number } | null = null;
         let nudgeStop = false;
