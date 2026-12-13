@@ -302,10 +302,12 @@ export const GetLangchainProvider = <P extends AIProvider>(
         timeout: 60 * 30 * 1000, // 30 minutes
         streaming: true,
         streamUsage: true,
+        // Must sit on the model: LangChain builds the OpenAI client with
+        // `maxRetries: 0` and retries through its own caller.
+        maxRetries: opts.maxRetries ?? 3,
         ...openAIChatOpts,
         ...openAIChatOptions,
         configuration: {
-          maxRetries: opts.maxRetries ?? 3,
           baseURL,
           // CF Access headers are injected via the global-fetch patch
           // (installCfAccessFetch above), not here — configuration.fetch and

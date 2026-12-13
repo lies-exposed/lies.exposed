@@ -71,6 +71,43 @@ export const sendChatMessageStream = (
       payload.aiConfig,
     );
 
+    // Turn state lives outside the `try` so a stopped or failed turn can still
+    // be saved with whatever it produced.
+    let started = false;
+    let recorded = false;
+    let failure = "the connection closed before the reply finished";
+    // Accumulate visible (non-thinking) content from the content_delta events
+    // we actually emit rather than from raw LangGraph chunks. This prevents
+    // duplicates when LangGraph or the provider sends both per-token deltas
+    // AND a final "summary" chunk that replays the full response.
+    let visibleContent = "";
+    // Tool calls seen in this turn, keyed by run id (start args + end result)
+    const toolCalls = new Map<string, ToolCallTrace>();
+
+    const saveTurn = (content: string, skipMemory: boolean): void => {
+      recorded = true;
+      recordTurn(ctx, {
+        userId: payload.userId ?? null,
+        conversationId,
+        agentType: payload.agent_type,
+        userMessage: {
+          id: uuid(),
+          content: payload.message,
+          role: "user",
+          timestamp: new Date().toISOString(),
+        },
+        assistantMessage: {
+          id: messageId,
+          content,
+          role: "assistant",
+          timestamp: new Date().toISOString(),
+        },
+        resourceContext: payload.resource_context ?? payload.resource_link,
+        toolCalls: [...toolCalls.values()],
+        skipMemory,
+      });
+    };
+
     try {
       const agentResult = await getOrCreateAgent(
         payload.agent_type,
@@ -91,23 +128,18 @@ export const sendChatMessageStream = (
       }
 
       const agent = agentResult.right;
+      started = true;
 
       yield {
         type: "message_start",
         timestamp: new Date().toISOString(),
         message_id: messageId,
+        conversation_id: conversationId,
         role: "assistant",
         usedProvider: usedProviderOf(ctx, payload.aiConfig),
       } satisfies ChatStreamEvent;
 
       let state = initialStreamState();
-      // Accumulate visible (non-thinking) content from the content_delta events
-      // we actually emit rather than from raw LangGraph chunks. This prevents
-      // duplicates when LangGraph or the provider sends both per-token deltas
-      // AND a final "summary" chunk that replays the full response.
-      let visibleContent = "";
-      // Tool calls seen in this turn, keyed by run id (start args + end result)
-      const toolCalls = new Map<string, ToolCallTrace>();
 
       const history = await loadHistoryForRehydrate(
         ctx,
@@ -277,7 +309,9 @@ export const sendChatMessageStream = (
           tool: outcome.tool,
           repeats: outcome.repeats,
         });
-        yield toToolLoopErrorEvent(outcome.tool, outcome.repeats);
+        const loopEvent = toToolLoopErrorEvent(outcome.tool, outcome.repeats);
+        failure = loopEvent.error ?? failure;
+        yield { ...loopEvent, conversation_id: conversationId };
         return;
       }
 
@@ -296,25 +330,7 @@ export const sendChatMessageStream = (
         state.contentAccumulator,
       );
 
-      recordTurn(ctx, {
-        userId: payload.userId ?? null,
-        conversationId,
-        agentType: payload.agent_type,
-        userMessage: {
-          id: uuid(),
-          content: payload.message,
-          role: "user",
-          timestamp: new Date().toISOString(),
-        },
-        assistantMessage: {
-          id: messageId,
-          content: finalContent,
-          role: "assistant",
-          timestamp: new Date().toISOString(),
-        },
-        resourceContext: payload.resource_context ?? payload.resource_link,
-        toolCalls: [...toolCalls.values()],
-      });
+      saveTurn(finalContent, false);
 
       const { promptTokens, completionTokens } = totalTokens(state);
 
@@ -333,10 +349,22 @@ export const sendChatMessageStream = (
     } catch (error) {
       ctx.logger.error.log("stream error: %O", error);
       captureChatError(ctx, error, errorMeta);
-      yield toChatErrorEvent(
-        error,
-        "Unknown streaming error",
-      ) satisfies ChatStreamEvent;
+      const errorEvent = toChatErrorEvent(error, "Unknown streaming error");
+      failure = errorEvent.error ?? failure;
+      yield {
+        ...errorEvent,
+        conversation_id: conversationId,
+      } satisfies ChatStreamEvent;
+    } finally {
+      // Also runs when the consumer closes the generator mid-turn.
+      if (started && !recorded) {
+        saveTurn(
+          [visibleContent, `_Turn stopped before completion: ${failure}_`]
+            .filter(Boolean)
+            .join("\n\n"),
+          true,
+        );
+      }
     }
   };
 };

@@ -307,6 +307,9 @@ export const ChatStreamEvent = Schema.Struct({
   ),
   // Message metadata
   message_id: Schema.optional(Schema.String),
+  // Server-side conversation id (sent with `message_start` and `error`), so
+  // the client can continue a conversation the server just created.
+  conversation_id: Schema.optional(Schema.String),
   role: Schema.optional(ChatRole),
   // Error information
   error: Schema.optional(Schema.String),

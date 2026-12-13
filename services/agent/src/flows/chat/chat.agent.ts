@@ -162,6 +162,8 @@ export const recordTurn = (
     assistantMessage: ChatMessage;
     resourceContext?: ResourceContext;
     toolCalls?: readonly ToolCallTrace[];
+    /** Stopped/failed turns are kept in history but not memorised. */
+    skipMemory?: boolean;
   },
 ): void => {
   const { userId, conversationId, agentType, userMessage, assistantMessage } =
@@ -193,7 +195,7 @@ export const recordTurn = (
   )();
 
   const memoryClient = ctx.memoryClient;
-  if (!memoryClient) return;
+  if (!memoryClient || turn.skipMemory) return;
   void pipe(
     memoryClient.addMemory(
       `User: ${userMessage.content}\n\nAssistant: ${assistantMessage.content}`,

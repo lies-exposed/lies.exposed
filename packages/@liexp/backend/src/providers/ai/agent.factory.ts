@@ -21,6 +21,7 @@ import { type PuppeteerProviderContext } from "../../context/puppeteer.context.j
 import { ServerError } from "../../errors/index.js";
 import { GetLangchainProvider, type AIProvider } from "./langchain.provider.js";
 import { type AgentMCPError, loadMcpTools } from "./mcp.failure.js";
+import { repairToolCallsMiddleware } from "./repairToolCalls.js";
 import { createReadDocumentationTool } from "./tools/readDocumentation.tool.js";
 import { createSearchWebTool } from "./tools/searchWeb.tools.js";
 import {
@@ -149,19 +150,21 @@ interface AgentFactoryOptions {
 
 /**
  * Create a single-agent React agent with a specific Langchain provider.
- * Each agent owns a MemorySaver checkpointer so conversation history persists
- * across requests (the factory caches the compiled agent, see GetAgentFactory).
+ * The checkpointer is shared by every agent of a factory, so a conversation
+ * keeps its history when the provider, model or agent type changes.
  */
 const createAgentWithProvider = (
   systemPrompt: string,
   chat: LangchainContext["langchain"]["chat"],
   tools: StructuredToolInterface[],
   logger: LoggerContext["logger"],
+  checkpointer: MemorySaver,
 ): Agent => {
   const agent = createReactAgent({
     model: chat,
     tools,
-    checkpointer: new MemorySaver(),
+    checkpointer,
+    middleware: [repairToolCallsMiddleware],
     systemPrompt,
     description: "A React agent for handling user queries",
   });
@@ -207,6 +210,8 @@ export const GetAgentFactory =
     // Compiled-agent cache keyed by type + resolved provider config. Keeps the
     // checkpointer alive across requests so conversation history persists.
     const agentCache = new Map<string, Agent>();
+    // Conversation history, shared by every compiled agent above.
+    const checkpointer = new MemorySaver();
     // Agent types whose last tool load degraded (MCP unavailable). Their
     // compiled agents are not cached either, so the next request retries MCP
     // with a fresh session instead of reusing an agent compiled without
@@ -452,6 +457,7 @@ export const GetAgentFactory =
                 chat,
                 tools,
                 ctx.logger,
+                checkpointer,
               );
             }, toAgentError),
           ),

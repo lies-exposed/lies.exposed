@@ -32,6 +32,7 @@ vi.mock("langchain", () => ({
   }),
 }));
 vi.mock("@langchain/langgraph", () => ({ MemorySaver: class {} }));
+vi.mock("./repairToolCalls.js", () => ({ repairToolCallsMiddleware: {} }));
 
 const logger = () => ({
   info: { log: vi.fn() },

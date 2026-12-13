@@ -287,7 +287,7 @@ describe("useStreamingChat", () => {
   });
 
   describe("Error handling", () => {
-    it("should handle network errors gracefully", async () => {
+    it("should show network errors", async () => {
       agentProxyHandler.mockImplementationOnce(() => {
         const stream = new ReadableStream({
           start(controller) {
@@ -311,7 +311,7 @@ describe("useStreamingChat", () => {
         });
       });
 
-      expect(result.current.error).toBeNull();
+      expect(result.current.error).toBe("fetch failed");
       expect(result.current.isLoading).toBe(false);
     });
 

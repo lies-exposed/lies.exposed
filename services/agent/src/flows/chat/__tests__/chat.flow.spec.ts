@@ -938,6 +938,59 @@ describe("chat.flow", () => {
       expect(last.content).toBeDefined();
     });
 
+    test("sends the new conversation id and saves a failed turn under it", async () => {
+      const addMemory = vi.fn().mockReturnValue(TE.right(undefined));
+      ctx = createMockContext({
+        memoryClient: {
+          addMemory,
+          searchMemories: vi.fn().mockReturnValue(TE.right([])),
+        },
+        agentFactory: vi.fn().mockReturnValue(
+          TE.right({
+            invoke: vi.fn(),
+            streamEvents: vi.fn().mockImplementation(function* () {
+              yield chatModelEvent("partial answer");
+              throw new Error("remote down");
+            }),
+          }),
+        ),
+      });
+
+      const events = (await collect(ctx, "hello")) as {
+        type: string;
+        conversation_id?: string;
+      }[];
+      await flushPersistence();
+
+      const id = events[0].conversation_id!;
+      expect(id).toBeDefined();
+      expect(events.at(-1)).toMatchObject({
+        type: "error",
+        conversation_id: id,
+      });
+      const get = await getChatConversation("u1", id)(ctx)();
+      const stored =
+        get._tag === "Right" && O.isSome(get.right) ? get.right.value : null;
+      expect(stored?.messages[1].content).toContain("partial answer");
+      expect(stored?.messages[1].content).toContain("remote down");
+      expect(addMemory).not.toHaveBeenCalled();
+    });
+
+    test("saves the turn when the consumer disconnects mid-stream", async () => {
+      const id = "11111111-1111-4111-8111-444444444444";
+      const stream = sendChatMessageStream({
+        userId: "u1",
+        message: "hello",
+        conversation_id: id,
+      })(ctx);
+      await stream.next(); // message_start
+      await stream.return(undefined);
+      await flushPersistence();
+
+      const get = await getChatConversation("u1", id)(ctx)();
+      expect(get._tag === "Right" && O.isSome(get.right)).toBe(true);
+    });
+
     test("emits content_delta for on_chat_model_stream events", async () => {
       ctx = createMockContext({
         agentFactory: vi.fn().mockReturnValue(
@@ -1314,13 +1367,21 @@ describe("chat.flow", () => {
       expect(events.find((e) => e.type === "message_end")).toBeUndefined();
       expect(streamEvents).toHaveBeenCalledTimes(1);
 
-      // the loop stop is terminal: the turn is not persisted as a completed reply
+      // the stopped turn is kept in history, marked as unfinished
       await flushPersistence();
       const get = await getChatConversation(
         "u1",
         "11111111-1111-4111-8111-333333333333",
       )(ctx)();
-      expect(get).toEqual({ _tag: "Right", right: O.none });
+      const stored =
+        get._tag === "Right" && O.isSome(get.right) ? get.right.value : null;
+      expect(stored?.messages.map((m) => m.role)).toEqual([
+        "user",
+        "assistant",
+      ]);
+      expect(stored?.messages[1].content).toContain(
+        "Turn stopped before completion",
+      );
 
       // reported to Sentry under its own fingerprint (HOM-1780)
       expect(Sentry.captureException).toHaveBeenCalledTimes(1);
