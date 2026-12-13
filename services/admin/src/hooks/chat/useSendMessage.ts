@@ -20,13 +20,43 @@ interface UseSendMessageOptions {
   setState: React.Dispatch<React.SetStateAction<StreamingChatState>>;
 }
 
+const STREAM_LOST_MESSAGE =
+  'The connection to the agent was lost before the reply finished. Send "continue" to resume.';
+const STREAM_TIMEOUT_MESSAGE =
+  "Stream timeout (no data received for 60s) - the agent may be unresponsive";
+
+/** End an unfinished turn: keep the partial reply and show why it stopped. */
+const failTurn = (
+  prev: StreamingChatState,
+  error: string,
+  messageId: string,
+): StreamingChatState => ({
+  ...prev,
+  isLoading: false,
+  error,
+  streamingContent: "",
+  thinkingContent: "",
+  activeToolCalls: new Map(),
+  completedToolCalls: [],
+  messages: prev.streamingContent
+    ? [
+        ...prev.messages,
+        {
+          id: messageId,
+          role: "assistant",
+          content: prev.streamingContent,
+          timestamp: new Date().toISOString(),
+        },
+      ]
+    : prev.messages,
+});
+
 /** Apply a single SSE event to the current state, returning the next state. */
 const applySseEvent = (
   prev: StreamingChatState,
   event: ChatStreamEvent,
   currentMessageIdRef: React.MutableRefObject<string | null>,
   request: ChatRequest,
-  onStreamError: (err: string) => void,
 ): StreamingChatState => {
   const next = { ...prev };
 
@@ -34,6 +64,8 @@ const applySseEvent = (
     case "message_start":
       currentMessageIdRef.current = event.message_id ?? null;
       next.streamingContent = "";
+      // Adopt the id now, so a turn that fails can still be continued.
+      if (event.conversation_id) next.conversationId = event.conversation_id;
       if (event.usedProvider) next.usedProvider = event.usedProvider;
       if (event.context) {
         next.context = {
@@ -146,34 +178,42 @@ const applySseEvent = (
       break;
 
     case "error":
-      next.error = event.error ?? "Unknown error";
-      onStreamError(next.error);
-      break;
+      return failTurn(
+        {
+          ...prev,
+          conversationId: event.conversation_id ?? prev.conversationId,
+        },
+        event.error ?? "Unknown error",
+        currentMessageIdRef.current ?? `error-${Date.now()}`,
+      );
   }
 
   return next;
 };
 
-/** Read the SSE response body and apply events to state. Returns any stream-level error message. */
+interface StreamResult {
+  /** A `message_end` or `error` event arrived, so the turn was closed. */
+  finished: boolean;
+  /** Message of the `error` event, if any. */
+  error: string | null;
+}
+
+/** Read the SSE response body and apply events to state. */
 const processStream = async (
   reader: ReadableStreamDefaultReader<Uint8Array>,
   setState: React.Dispatch<React.SetStateAction<StreamingChatState>>,
   currentMessageIdRef: React.MutableRefObject<string | null>,
   request: ChatRequest,
   resetActivityTimeout: () => void,
-): Promise<string | null> => {
+): Promise<StreamResult> => {
   const decoder = new TextDecoder();
   let buffer = "";
-  let streamComplete = false;
-  let streamError: string | null = null;
+  const result: StreamResult = { finished: false, error: null };
 
   try {
     while (true) {
       const { done, value } = await reader.read();
-      if (done) {
-        streamComplete = true;
-        break;
-      }
+      if (done) break;
 
       resetActivityTimeout();
       buffer += decoder.decode(value, { stream: true });
@@ -192,7 +232,10 @@ const processStream = async (
             // eslint-disable-next-line no-console
             console.log("Received SSE event:", event.type, event);
           }
+          if (event.type === "message_end") result.finished = true;
           if (event.type === "error") {
+            result.finished = true;
+            result.error = event.error ?? "Unknown error";
             // Side effect kept outside the setState updater (StrictMode runs
             // updaters twice).
             reportChatStreamError(event, {
@@ -202,9 +245,7 @@ const processStream = async (
             });
           }
           setState((prev) =>
-            applySseEvent(prev, event, currentMessageIdRef, request, (err) => {
-              streamError = err;
-            }),
+            applySseEvent(prev, event, currentMessageIdRef, request),
           );
         } catch (parseError) {
           // eslint-disable-next-line no-console
@@ -213,15 +254,14 @@ const processStream = async (
       }
     }
   } catch (readError) {
-    if (!streamComplete) {
-      // eslint-disable-next-line no-console
-      console.error("Stream reading error:", readError);
-    }
+    // Not rethrown: the caller reports any turn that was left unfinished.
+    // eslint-disable-next-line no-console
+    console.error("Stream reading error:", readError);
   } finally {
     reader.releaseLock();
   }
 
-  return streamError;
+  return result;
 };
 
 export const useSendMessage = ({
@@ -309,7 +349,7 @@ export const useSendMessage = ({
           throw new Error("No response body");
         }
 
-        const streamError = await processStream(
+        const { finished, error: streamError } = await processStream(
           response.body.getReader(),
           setState,
           currentMessageIdRef,
@@ -317,6 +357,23 @@ export const useSendMessage = ({
           resetActivityTimeout,
         );
         clearTimeout_();
+
+        // A newer request owns the state now.
+        if (abortControllerRef.current !== abortController) return;
+
+        if (!finished) {
+          const reason = abortController.signal.aborted
+            ? STREAM_TIMEOUT_MESSAGE
+            : STREAM_LOST_MESSAGE;
+          reportChatClientError(new Error(reason), {
+            conversationId: request.conversation_id,
+            provider: aiConfig?.provider,
+            model: aiConfig?.model,
+          });
+          const messageId = currentMessageIdRef.current ?? `lost-${Date.now()}`;
+          setState((prev) => failTurn(prev, reason, messageId));
+          return;
+        }
 
         setState((prev) => ({ ...prev, isLoading: false }));
 
@@ -362,40 +419,23 @@ export const useSendMessage = ({
       } catch (error) {
         clearTimeout_();
 
-        if (error instanceof Error && error.name === "AbortError") {
-          setState((prev) => ({
-            ...prev,
-            isLoading: false,
-            error:
-              "Stream timeout (no data received for 60s) - the agent may be unresponsive",
-          }));
-          return;
-        }
-
-        const isBenign =
-          error instanceof TypeError &&
-          (error.message.includes("Error in input stream") ||
-            error.message.includes("The stream has already been consumed") ||
-            error.message.includes("network error") ||
-            error.message.includes("fetch failed"));
-
-        if (!isBenign) {
-          // eslint-disable-next-line no-console
-          console.error("Streaming error:", error);
-          reportChatClientError(error, {
-            conversationId: request.conversation_id,
-            provider: aiConfig?.provider,
-            model: aiConfig?.model,
-          });
-          setState((prev) => ({
-            ...prev,
-            isLoading: false,
-            error:
-              error instanceof Error ? error.message : "Failed to send message",
-          }));
-        } else {
-          setState((prev) => ({ ...prev, isLoading: false }));
-        }
+        // eslint-disable-next-line no-console
+        console.error("Streaming error:", error);
+        reportChatClientError(error, {
+          conversationId: request.conversation_id,
+          provider: aiConfig?.provider,
+          model: aiConfig?.model,
+        });
+        setState((prev) => ({
+          ...prev,
+          isLoading: false,
+          error:
+            error instanceof Error && error.name === "AbortError"
+              ? STREAM_TIMEOUT_MESSAGE
+              : error instanceof Error
+                ? error.message
+                : "Failed to send message",
+        }));
       }
     },
     [proxyUrl, baseUrl, autoCompactRef, setState],

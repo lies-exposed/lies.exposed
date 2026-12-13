@@ -13,6 +13,8 @@ import {
 import * as TE from "fp-ts/lib/TaskEither.js";
 import { type AdminProxyContext } from "../context/index.js";
 
+const AGENT_IDLE_TIMEOUT_MS = 5 * 60 * 1000;
+
 export const registerAgentProxyRoutes = (
   router: Router,
   ctx: AdminProxyContext,
@@ -438,18 +440,21 @@ export const registerAgentProxyRoutes = (
         // Make streaming request to agent service
         const agentUrl = `${env.AGENT_API_URL}/chat/message/stream`;
 
-        // Set up abort controller with 5-minute timeout for streaming responses.
+        // Abort only when the agent goes silent: the timer restarts on every
+        // chunk, so long turns that keep producing events are not cut off.
         const abortController = new AbortController();
-        const timeoutId = setTimeout(
-          () => {
+        let timeoutId: NodeJS.Timeout | undefined;
+        const resetIdleTimeout = (): void => {
+          clearTimeout(timeoutId);
+          timeoutId = setTimeout(() => {
             logger.warn.log(
-              "Streaming request timeout after 5 minutes (correlation: %s)",
+              "No data from agent for 5 minutes (correlation: %s)",
               correlationId,
             );
             abortController.abort();
-          },
-          300000, // 5 minutes
-        );
+          }, AGENT_IDLE_TIMEOUT_MS);
+        };
+        resetIdleTimeout();
 
         const response = await fetch(agentUrl, {
           method: "POST",
@@ -537,6 +542,7 @@ export const registerAgentProxyRoutes = (
           // Read loop — pull chunks from agent and forward to client
           while (true) {
             const { done, value } = await reader.read();
+            resetIdleTimeout();
             if (done) {
               logger.info.log(
                 "Streaming completed successfully (correlation: %s)",
@@ -563,6 +569,22 @@ export const registerAgentProxyRoutes = (
               );
             }
           }
+        } catch (streamError) {
+          logger.error.log(
+            "Agent stream broke: %O (correlation: %s)",
+            streamError,
+            correlationId,
+          );
+          // Written here: the `finally` below ends the response.
+          writeAndFlush(
+            `\n\ndata: ${JSON.stringify({
+              type: "error",
+              timestamp: new Date().toISOString(),
+              error: abortController.signal.aborted
+                ? 'The agent stopped responding. Send "continue" to resume.'
+                : 'The connection to the agent was lost. Send "continue" to resume.',
+            })}\n\n`,
+          );
         } finally {
           streamDone = true;
           if (keepaliveInterval) {
