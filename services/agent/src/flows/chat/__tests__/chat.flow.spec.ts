@@ -1280,6 +1280,42 @@ describe("chat.flow", () => {
       );
     });
 
+    test("a stop cancels the run and saves the turn without an error", async () => {
+      const controller = new AbortController();
+      const streamEvents = vi.fn().mockImplementation(async function* (
+        _input: unknown,
+        config: { signal: AbortSignal },
+      ) {
+        await Promise.resolve();
+        yield chatModelEvent("partial ");
+        controller.abort();
+        config.signal.throwIfAborted();
+      });
+      ctx = createMockContext({
+        agentFactory: vi
+          .fn()
+          .mockReturnValue(TE.right({ invoke: vi.fn(), streamEvents })),
+      });
+      const id = "11111111-1111-4111-8111-666666666666";
+
+      const events = [];
+      for await (const e of sendChatMessageStream({
+        userId: "u1",
+        message: "hello",
+        conversation_id: id,
+        signal: controller.signal,
+      })(ctx)) {
+        events.push(e);
+      }
+      await flushPersistence();
+
+      expect(events.map((e) => e.type)).not.toContain("error");
+      const get = await getChatConversation("u1", id)(ctx)();
+      const stored =
+        get._tag === "Right" && O.isSome(get.right) ? get.right.value : null;
+      expect(stored?.messages.at(-1)?.content).toContain("stopped by the user");
+    });
+
     test("yields error event when streamEvents throws", async () => {
       ctx = createMockContext({
         agentFactory: vi.fn().mockReturnValue(

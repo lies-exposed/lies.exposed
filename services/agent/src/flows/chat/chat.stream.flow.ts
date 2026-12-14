@@ -20,6 +20,7 @@ import {
   TOOL_LOOP_ERROR_CODE,
 } from "./chat.errors.js";
 import { type ChatPayload } from "./chat.flow.js";
+import { closeStoppedTurn } from "./chat.stopped-turn.js";
 import {
   describeModelEnd,
   initialStreamState,
@@ -41,6 +42,8 @@ export const sendChatMessageStream = (
   payload: ChatPayload & {
     /** Optional hook called with every raw LangGraph streamEvent before processing. */
     onRawEvent?: (event: unknown) => void;
+    /** Aborted when the client stops the turn: cancels the run and model call. */
+    signal?: AbortSignal;
   },
 ) => {
   return async function* (ctx: AgentContext): AsyncGenerator<ChatStreamEvent> {
@@ -74,7 +77,7 @@ export const sendChatMessageStream = (
 
     // Turn state lives outside the `try` so a stopped or failed turn can still
     // be saved with whatever it produced.
-    let started = false;
+    let startedAgent: Parameters<typeof closeStoppedTurn>[0] | undefined;
     let recorded = false;
     let failure = "the connection closed before the reply finished";
     // Accumulate visible (non-thinking) content from the content_delta events
@@ -133,7 +136,7 @@ export const sendChatMessageStream = (
       }
 
       const agent = agentResult.right;
-      started = true;
+      startedAgent = agent;
 
       yield {
         type: "message_start",
@@ -171,6 +174,7 @@ export const sendChatMessageStream = (
           message_id: messageId,
         },
         recursionLimit,
+        signal: payload.signal,
       };
 
       type SegmentOutcome =
@@ -355,6 +359,8 @@ export const sendChatMessageStream = (
         },
       } satisfies ChatStreamEvent;
     } catch (error) {
+      // A stop is not a failure: nothing to report, and nobody is listening
+      if (payload.signal?.aborted) return;
       ctx.logger.error.log("stream error: %O", error);
       captureChatError(ctx, error, errorMeta);
       const errorEvent = toChatErrorEvent(error, "Unknown streaming error");
@@ -365,7 +371,16 @@ export const sendChatMessageStream = (
       } satisfies ChatStreamEvent;
     } finally {
       // Also runs when the consumer closes the generator mid-turn.
-      if (started && !recorded) {
+      if (startedAgent && !recorded) {
+        // checked here too: a disconnect can close the generator at a `yield`
+        if (payload.signal?.aborted) {
+          failure = "stopped by the user";
+          await closeStoppedTurn(startedAgent, conversationId).catch(
+            (error: unknown) => {
+              ctx.logger.warn.log("Could not close stopped turn: %O", error);
+            },
+          );
+        }
         saveTurn(
           [visibleContent, `_Turn stopped before completion: ${failure}_`]
             .filter(Boolean)
