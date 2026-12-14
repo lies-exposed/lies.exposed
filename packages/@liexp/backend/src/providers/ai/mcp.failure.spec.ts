@@ -127,6 +127,28 @@ describe("loadMcpTools", () => {
     expect(client.close).not.toHaveBeenCalled();
   });
 
+  it("strips the MCPHub server prefix from tool names", async () => {
+    const client = {
+      getTools: vi
+        .fn()
+        .mockResolvedValue([
+          { name: "lies_exposed-find_actors" },
+          { name: "create_event" },
+        ]),
+      close: vi.fn(),
+    };
+
+    const result = await loadMcpTools({
+      client: client as never,
+      log: logger(),
+    });
+
+    expect(result.ok && result.tools.map((t) => t.name)).toEqual([
+      "find_actors",
+      "create_event",
+    ]);
+  });
+
   it("retries with a fresh session on 'Server not initialized'", async () => {
     const tools = [{ name: "api_tool" }];
     const client = {

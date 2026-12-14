@@ -125,6 +125,24 @@ export const toMcpFailure = (code: string, error: unknown): AgentMCPError =>
     ? error
     : new AgentMCPError(code, undefined, error);
 
+/**
+ * MCPHub prefixes every tool with its server name
+ * (`lies_exposed-find_actors`), while the prompt, skills and local tools use
+ * the bare names the api `/mcp` endpoint serves.
+ */
+const HUB_TOOL_PREFIX = /^lies_exposed-/;
+
+const getPlatformTools = async (
+  client: MCPAdapter,
+): Promise<Awaited<ReturnType<MCPAdapter["getTools"]>>> => {
+  const tools = await client.getTools();
+  // Renaming is safe: the adapter calls the server with the name it discovered.
+  for (const tool of tools) {
+    tool.name = tool.name.replace(HUB_TOOL_PREFIX, "");
+  }
+  return tools;
+};
+
 export interface LoadMcpToolsOptions {
   client: MCPAdapter;
   log: {
@@ -154,7 +172,7 @@ export const loadMcpTools = async (
   const closeAndRetry = opts.closeAndRetry ?? true;
 
   try {
-    return { ok: true, tools: await opts.client.getTools() };
+    return { ok: true, tools: await getPlatformTools(opts.client) };
   } catch (first) {
     if (!isRecoverableMcpFailure(first)) {
       return { ok: false, error: toMcpFailure(MCP_TOOLS_UNAVAILABLE, first) };
@@ -179,7 +197,7 @@ export const loadMcpTools = async (
     }
 
     try {
-      const tools = await opts.client.getTools();
+      const tools = await getPlatformTools(opts.client);
       opts.log.info.log("MCP tool load succeeded after fresh-session retry");
       return { ok: true, tools };
     } catch (second) {
