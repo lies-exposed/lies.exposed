@@ -1,5 +1,7 @@
+import { LinkEntity } from "@liexp/backend/lib/entities/Link.entity.js";
 import { MediaEntity } from "@liexp/backend/lib/entities/Media.entity.js";
 import { type UserEntity } from "@liexp/backend/lib/entities/User.entity.js";
+import { deleteFromSpace } from "@liexp/backend/lib/flows/space/deleteFromSpace.flow.js";
 import { UserRepository } from "@liexp/backend/lib/services/entity-repository.service.js";
 import { fp, pipe } from "@liexp/core/lib/fp/index.js";
 import { UUID } from "@liexp/io/lib/http/Common/UUID.js";
@@ -19,6 +21,7 @@ import { fetchManyMedia } from "#queries/media/fetchManyMedia.query.js";
 const FIND_MEDIA = "find_media";
 const CREATE_MEDIA = "create_media";
 const EDIT_MEDIA = "edit_media";
+const DELETE_MEDIA = "delete_media";
 
 const mediaToOutput = (media: MediaEntity) => ({
   id: media.id,
@@ -439,8 +442,87 @@ export const registerMediaTools = (server: McpServer, ctx: ServerContext) => {
         };
       } catch (err) {
         ctx.logger.error.log("edit_media error: %O", err);
+        const msg = err instanceof Error ? err.message : String(err);
+        const hint = /UQ_cc48323d43000dc682043798dc6|duplicate key/i.test(msg)
+          ? " (another media already uses this location: find it with find_media and retire the duplicate with delete_media, using hard=true to free the location)"
+          : "";
+        throw new Error(`Failed to edit media: ${msg}${hint}`, {
+          cause: err,
+        });
+      }
+    },
+  );
+
+  // --- delete_media ---
+  const deleteMediaInputSchema = effectToZodStruct(
+    Schema.Struct({
+      id: UUID.annotations({ description: "ID of the media to delete" }),
+      hard: Schema.optional(Schema.Boolean).annotations({
+        description:
+          "If true, permanently delete the media (also removes its file and links), freeing its unique location. Otherwise soft delete (location stays reserved). Use to retire duplicate media.",
+      }),
+    }),
+  );
+
+  server.registerTool(
+    DELETE_MEDIA,
+    {
+      description:
+        "Delete a media entry. Soft delete by default; hard=true permanently removes it and frees its location (use to collapse duplicate media rows).",
+      annotations: { destructiveHint: true },
+      inputSchema: deleteMediaInputSchema,
+    },
+    async (opts) => {
+      const { id, hard } = opts ?? {};
+      if (!id) {
+        throw new Error("Media ID is required");
+      }
+      try {
+        const media = await ctx.db.manager.findOne(MediaEntity, {
+          where: { id: Equal(id as UUID) },
+          relations: { links: true },
+          withDeleted: true,
+        });
+        if (!media) {
+          throw new Error(`Media with id ${id} not found`);
+        }
+
+        if (hard) {
+          const r = await pipe(
+            fp.TE.Do,
+            fp.TE.chain(() =>
+              media.links.length > 0
+                ? ctx.db.delete(
+                    LinkEntity,
+                    media.links.map((l) => l.id),
+                  )
+                : fp.TE.right(undefined),
+            ),
+            fp.TE.chain(() => deleteFromSpace(media)(ctx)),
+            fp.TE.chain(() => ctx.db.delete(MediaEntity, id as UUID)),
+          )();
+          if (fp.E.isLeft(r)) {
+            throw new Error((r.left as Error).message ?? "delete failed");
+          }
+        } else {
+          const r = await ctx.db.softDelete(MediaEntity, id as UUID)();
+          if (fp.E.isLeft(r)) {
+            throw new Error((r.left as Error).message ?? "delete failed");
+          }
+        }
+
+        return {
+          content: [
+            {
+              text: JSON.stringify({ id, deleted: true, hard: !!hard }),
+              type: "text" as const,
+            },
+          ],
+        };
+      } catch (err) {
+        ctx.logger.error.log("delete_media error: %O", err);
         throw new Error(
-          `Failed to edit media: ${err instanceof Error ? err.message : String(err)}`,
+          `Failed to delete media: ${err instanceof Error ? err.message : String(err)}`,
           { cause: err },
         );
       }
