@@ -94,3 +94,12 @@ The component uses Material-UI theming and includes:
 - Material-UI
 - lies.exposed UI components
 - Agent service running on port 3003 (development) or agent.liexp.dev (production)
+
+## AssistantChat (preview)
+
+`AssistantChat` is the same assistant built on [assistant-ui](https://www.assistant-ui.com)
+and the [AG-UI](https://docs.ag-ui.com) protocol (`POST /chat/ag-ui` on the agent service).
+`AdminChat` stays the default until this one is validated.
+
+- Page: `/#/assistant-chat` (no page context)
+- Side panel: `localStorage.setItem("chat:assistant-ui", "1")`, then reload

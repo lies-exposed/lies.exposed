@@ -49,6 +49,11 @@ import { ChatPanelContext } from "./components/ChatPanelContext.js";
 import { CustomAppBar } from "./components/CustomAppBar.js";
 import { LayoutError } from "./components/LayoutError.js";
 import { AdminChat } from "./components/chat/AdminChat.js";
+import {
+  AssistantChat,
+  AssistantChatPanel,
+  ASSISTANT_UI_FLAG,
+} from "./components/chat/AssistantChat.js";
 import { createAdminThemeOptions } from "./theme.js";
 
 // Lazy loading helper removed - components now use direct React.lazy or individual files
@@ -413,6 +418,11 @@ const MyLayout: React.FC<LayoutProps> = ({ children, ...props }) => {
     onToggleChat: () => {},
   };
 
+  const ChatPanel =
+    localStorage.getItem(ASSISTANT_UI_FLAG) === "1"
+      ? AssistantChatPanel
+      : AdminChat;
+
   return (
     <Layout {...props} menu={MyMenu} appBar={CustomAppBar} error={LayoutError}>
       <Box
@@ -448,7 +458,7 @@ const MyLayout: React.FC<LayoutProps> = ({ children, ...props }) => {
             transition: "width 0.3s ease-in-out, min-width 0.3s ease-in-out",
           }}
         >
-          <AdminChat chatOpen={chatOpen} onToggleChat={onToggleChat} />
+          <ChatPanel chatOpen={chatOpen} onToggleChat={onToggleChat} />
         </Box>
       </Box>
     </Layout>
@@ -672,6 +682,7 @@ const AdminPage: React.FC = () => {
         />
         <CustomRoutes>
           <Route path="/" element={<AdminStats />} />
+          <Route path="/assistant-chat" element={<AssistantChat />} />
           <Route path="/queues/:type/:resource/:id" element={<QueueEdit />} />
         </CustomRoutes>
       </Admin>

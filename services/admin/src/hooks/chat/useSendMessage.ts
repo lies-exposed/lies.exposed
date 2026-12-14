@@ -10,6 +10,10 @@ import {
   reportChatClientError,
   reportChatStreamError,
 } from "./reportChatError.js";
+import {
+  STREAM_LOST_MESSAGE,
+  STREAM_TIMEOUT_MESSAGE,
+} from "./streamMessages.js";
 import { estimateTokens, type StreamingChatState } from "./types.js";
 import { callCompactApi } from "./useChatCompact.js";
 
@@ -19,11 +23,6 @@ interface UseSendMessageOptions {
   autoCompactRef: React.MutableRefObject<boolean>;
   setState: React.Dispatch<React.SetStateAction<StreamingChatState>>;
 }
-
-const STREAM_LOST_MESSAGE =
-  'The connection to the agent was lost before the reply finished. Send "continue" to resume.';
-const STREAM_TIMEOUT_MESSAGE =
-  "Stream timeout (no data received for 60s) - the agent may be unresponsive";
 
 /** End an unfinished turn: keep the partial reply and show why it stopped. */
 const failTurn = (

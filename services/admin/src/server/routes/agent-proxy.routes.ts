@@ -398,7 +398,8 @@ export const registerAgentProxyRoutes = (
    * - Streams events in real-time to client
    */
   router.post(
-    "/chat/message/stream",
+    // /chat/ag-ui shares the SSE pass-through
+    ["/chat/message/stream", "/chat/ag-ui"],
     authenticationHandler([AdminRead.literals[0]])(ctx),
     chatRateLimiter,
     auditMiddleware,
@@ -438,7 +439,7 @@ export const registerAgentProxyRoutes = (
         );
 
         // Make streaming request to agent service
-        const agentUrl = `${env.AGENT_API_URL}/chat/message/stream`;
+        const agentUrl = `${env.AGENT_API_URL}${req.path}`;
 
         // Abort only when the agent goes silent: the timer restarts on every
         // chunk, so long turns that keep producing events are not cut off.

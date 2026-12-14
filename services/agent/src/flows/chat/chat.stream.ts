@@ -330,5 +330,24 @@ export const processStreamEvent = (
     ];
   }
 
+  // A tool that throws never reaches on_tool_end: report it as its result
+  if (event.event === "on_tool_error") {
+    const { error } = event.data as { error?: unknown };
+    return [
+      [
+        {
+          type: "tool_call_end",
+          timestamp: new Date().toISOString(),
+          tool_call: {
+            id: event.run_id ?? uuid(),
+            name: event.name ?? "unknown",
+            result: `ERROR: ${error instanceof Error ? error.message : String(error)}`,
+          },
+        } satisfies ChatStreamEvent,
+      ],
+      state,
+    ];
+  }
+
   return [[], state];
 };

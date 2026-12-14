@@ -44,6 +44,8 @@ export const sendChatMessageStream = (
     onRawEvent?: (event: unknown) => void;
     /** Aborted when the client stops the turn: cancels the run and model call. */
     signal?: AbortSignal;
+    /** Client id to store the user message under, to recognise a retry. */
+    userMessageId?: string;
   },
 ) => {
   return async function* (ctx: AgentContext): AsyncGenerator<ChatStreamEvent> {
@@ -95,7 +97,7 @@ export const sendChatMessageStream = (
         conversationId,
         agentType: payload.agent_type,
         userMessage: {
-          id: uuid(),
+          id: payload.userMessageId ?? uuid(),
           content: payload.message,
           role: "user",
           timestamp: new Date().toISOString(),

@@ -43,6 +43,9 @@
     ]
   },
   "dependencies": {
+    "@ag-ui/client": "^1.0.5",
+    "@assistant-ui/react": "^0.15.40",
+    "@assistant-ui/react-ag-ui": "^0.1.15",
     "@fortawesome/fontawesome-svg-core": "^7.3.1",
     "@liexp/backend": "workspace:*",
     "@liexp/core": "workspace:*",

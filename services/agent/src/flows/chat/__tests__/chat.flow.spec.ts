@@ -1304,6 +1304,7 @@ describe("chat.flow", () => {
         message: "hello",
         conversation_id: id,
         signal: controller.signal,
+        userMessageId: "client-1",
       })(ctx)) {
         events.push(e);
       }
@@ -1314,6 +1315,7 @@ describe("chat.flow", () => {
       const stored =
         get._tag === "Right" && O.isSome(get.right) ? get.right.value : null;
       expect(stored?.messages.at(-1)?.content).toContain("stopped by the user");
+      expect(stored?.messages.at(-2)?.id).toBe("client-1");
     });
 
     test("yields error event when streamEvents throws", async () => {
