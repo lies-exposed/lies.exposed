@@ -872,8 +872,8 @@ describe("chat.flow", () => {
 
       const input = invoke.mock.calls[0][0] as { messages: unknown[] };
       expect(input.messages).toHaveLength(3);
-      expect(input.messages[0]).toEqual({
-        role: "user",
+      expect(input.messages[0]).toMatchObject({
+        type: "human",
         content: "my name is Ada",
       });
 
@@ -885,6 +885,31 @@ describe("chat.flow", () => {
       })(rctx)();
       const second = invoke.mock.calls[1][0] as { messages: unknown[] };
       expect(second.messages).toHaveLength(1);
+    });
+
+    test("keeps a failed blocking turn in history", async () => {
+      const id = "11111111-1111-4111-8111-666666666666";
+      const fctx = createMockContext({
+        agentFactory: vi.fn().mockReturnValue(
+          TE.right({
+            invoke: vi.fn().mockRejectedValue(new Error("remote down")),
+            streamEvents: vi.fn(),
+          }),
+        ),
+      });
+
+      const result = await sendChatMessage({
+        message: "hello",
+        conversation_id: id,
+        userId: "u1",
+      })(fctx)();
+      await flushPersistence();
+
+      expect(result._tag).toBe("Left");
+      const get = await getChatConversation("u1", id)(fctx)();
+      const stored =
+        get._tag === "Right" && O.isSome(get.right) ? get.right.value : null;
+      expect(stored?.messages[1].content).toContain("remote down");
     });
 
     test("persistence failure does not fail the reply", async () => {
@@ -989,6 +1014,60 @@ describe("chat.flow", () => {
 
       const get = await getChatConversation("u1", id)(ctx)();
       expect(get._tag === "Right" && O.isSome(get.right)).toBe(true);
+    });
+
+    test("replaces the exchange on retry and restores tool calls", async () => {
+      const id = "11111111-1111-4111-8111-555555555555";
+      const streamEvents = vi.fn().mockImplementation(function* () {
+        yield toolStartEvent("find_actors", { query: "x" });
+        yield toolEndEvent("find_actors", "found x");
+        yield chatModelEvent("reply");
+      });
+      const deleteThread = vi.fn().mockResolvedValue(undefined);
+      ctx = createMockContext({
+        agentFactory: vi.fn().mockReturnValue(
+          TE.right({
+            invoke: vi.fn(),
+            streamEvents,
+            checkpointer: { deleteThread },
+          }),
+        ),
+      });
+      const send = async (message: string, regenerate?: boolean) => {
+        for await (const _ of sendChatMessageStream({
+          userId: "u1",
+          message,
+          conversation_id: id,
+          regenerate,
+        })(ctx)) {
+          // drain
+        }
+        await flushPersistence();
+      };
+
+      await send("first");
+      await send("second");
+      await send("second", true);
+
+      expect(deleteThread).toHaveBeenCalledWith(id);
+      const input = streamEvents.mock.calls[2][0] as {
+        messages: { type?: string }[];
+      };
+      expect(input.messages.slice(0, -1).map((m) => m.type)).toEqual([
+        "human",
+        "ai",
+        "tool",
+        "ai",
+      ]);
+      const get = await getChatConversation("u1", id)(ctx)();
+      const stored =
+        get._tag === "Right" && O.isSome(get.right) ? get.right.value : null;
+      expect(
+        stored?.messages.filter((m) => m.role === "user").map((m) => m.content),
+      ).toEqual(["first", "second"]);
+      expect(stored?.messages.at(-1)?.tool_calls?.[0].result).toContain(
+        "found x",
+      );
     });
 
     test("emits content_delta for on_chat_model_stream events", async () => {

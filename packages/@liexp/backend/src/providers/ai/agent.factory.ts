@@ -22,6 +22,7 @@ import { ServerError } from "../../errors/index.js";
 import { GetLangchainProvider, type AIProvider } from "./langchain.provider.js";
 import { type AgentMCPError, loadMcpTools } from "./mcp.failure.js";
 import { repairToolCallsMiddleware } from "./repairToolCalls.js";
+import { retryEmptyReplyMiddleware } from "./retryEmptyReply.js";
 import { createReadDocumentationTool } from "./tools/readDocumentation.tool.js";
 import { createSearchWebTool } from "./tools/searchWeb.tools.js";
 import {
@@ -164,7 +165,7 @@ const createAgentWithProvider = (
     model: chat,
     tools,
     checkpointer,
-    middleware: [repairToolCallsMiddleware],
+    middleware: [repairToolCallsMiddleware, retryEmptyReplyMiddleware],
     systemPrompt,
     description: "A React agent for handling user queries",
   });

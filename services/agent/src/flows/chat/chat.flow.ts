@@ -22,9 +22,11 @@ import {
   recursionLimitOf,
   summarizeToolTrace,
   toolCallTraces,
+  toStoredToolCalls,
   usedProviderOf,
   warmConversations,
 } from "./chat.agent.js";
+import { toChatErrorEvent } from "./chat.errors.js";
 import { type ToolCallTrace } from "./conversation.resources.js";
 import {
   deleteConversation,
@@ -45,6 +47,7 @@ export interface ChatPayload {
   resource_link?: ResourceContext;
   aiConfig?: AIConfig;
   agent_type?: AgentType;
+  regenerate?: boolean;
 }
 
 interface AssistantTurn {
@@ -52,6 +55,8 @@ interface AssistantTurn {
   content: string;
   structured: unknown;
   toolCalls: ToolCallTrace[];
+  /** Tool calls of this turn only, without earlier ones of the thread. */
+  turnToolCalls: ToolCallTrace[];
 }
 
 // ---------------------------------------------------------------------------
@@ -72,11 +77,12 @@ const runAgent = (
         agent,
         {
           messages: [
-            ...(await loadHistoryForRehydrate(
-              ctx,
-              payload.userId ?? null,
+            ...(await loadHistoryForRehydrate(ctx, agent, {
+              userId: payload.userId ?? null,
               conversationId,
-            )),
+              message: payload.message,
+              regenerate: payload.regenerate,
+            })),
             messageWithMemories,
           ],
         },
@@ -108,6 +114,8 @@ const resolveAssistantTurn = (
     summarizeToolTrace(messages),
   );
   const lastMessage = messages[messages.length - 1];
+  const turnStart = messages.map((m): string => m.type).lastIndexOf("human");
+  const turnToolCalls = toolCallTraces(messages.slice(turnStart + 1));
   const content =
     typeof lastMessage?.content === "string"
       ? lastMessage.content
@@ -119,6 +127,7 @@ const resolveAssistantTurn = (
       content,
       structured: undefined,
       toolCalls: toolCallTraces(messages),
+      turnToolCalls,
     });
   }
   return pipe(
@@ -132,6 +141,7 @@ const resolveAssistantTurn = (
       content,
       structured,
       toolCalls: toolCallTraces(messages),
+      turnToolCalls,
     })),
   );
 };
@@ -155,6 +165,9 @@ const buildChatResponse = (
     role: "assistant",
     timestamp: new Date().toISOString(),
     ...(structured !== undefined ? { structured_output: structured } : {}),
+    ...(turn.turnToolCalls.length > 0
+      ? { tool_calls: toStoredToolCalls(turn.turnToolCalls) }
+      : {}),
   };
 
   recordTurn(ctx, {
@@ -165,6 +178,7 @@ const buildChatResponse = (
     assistantMessage,
     resourceContext: payload.resource_context ?? payload.resource_link,
     toolCalls,
+    regenerate: payload.regenerate,
   });
 
   return {
@@ -172,6 +186,38 @@ const buildChatResponse = (
     conversationId,
     usedProvider: usedProviderOf(ctx, payload.aiConfig),
   };
+};
+
+/** Keep a failed turn in history, as the streaming flow does. */
+const recordFailedTurn = (
+  ctx: AgentContext,
+  payload: ChatPayload,
+  conversationId: string,
+  messageId: string,
+  error: ServerError,
+): void => {
+  const timestamp = new Date().toISOString();
+  const reason = toChatErrorEvent(error, "Unknown error").error;
+  recordTurn(ctx, {
+    userId: payload.userId ?? null,
+    conversationId,
+    agentType: payload.agent_type,
+    userMessage: {
+      id: uuid(),
+      content: payload.message,
+      role: "user",
+      timestamp,
+    },
+    assistantMessage: {
+      id: messageId,
+      content: `_Turn stopped before completion: ${reason}_`,
+      role: "assistant",
+      timestamp,
+    },
+    resourceContext: payload.resource_context ?? payload.resource_link,
+    skipMemory: true,
+    regenerate: payload.regenerate,
+  });
 };
 
 // ---------------------------------------------------------------------------
@@ -202,20 +248,26 @@ export const sendChatMessage =
         pipe(
           getOrCreateAgent(payload.agent_type, payload.aiConfig)(ctx),
           TE.chain((agent) =>
-            runAgent(
-              ctx,
-              agent,
-              payload,
-              conversationId,
-              messageId,
-              messageWithMemories,
+            pipe(
+              runAgent(
+                ctx,
+                agent,
+                payload,
+                conversationId,
+                messageId,
+                messageWithMemories,
+              ),
+              TE.chain((result) =>
+                resolveAssistantTurn(ctx, payload, conversationId, result),
+              ),
+              TE.map((turn) =>
+                buildChatResponse(ctx, payload, conversationId, turn),
+              ),
+              TE.mapLeft((e) => {
+                recordFailedTurn(ctx, payload, conversationId, messageId, e);
+                return e;
+              }),
             ),
-          ),
-          TE.chain((result) =>
-            resolveAssistantTurn(ctx, payload, conversationId, result),
-          ),
-          TE.map((turn) =>
-            buildChatResponse(ctx, payload, conversationId, turn),
           ),
         ),
       ),

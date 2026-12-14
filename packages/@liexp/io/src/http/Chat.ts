@@ -120,6 +120,8 @@ export const ToolCall = Schema.Struct({
     name: Schema.String,
     arguments: Schema.String, // JSON stringified arguments
   }),
+  // Truncated result, kept in stored conversations to restore agent context
+  result: Schema.optional(Schema.String),
 }).annotations({
   title: "ToolCall",
   description: "A tool call made by the assistant",
@@ -187,6 +189,8 @@ export type ChatMessage = typeof ChatMessage.Type;
 export const ChatRequest = Schema.Struct({
   message: Schema.String,
   conversation_id: Schema.NullOr(Schema.String),
+  // Retry `message`: replace its previous exchange instead of adding another
+  regenerate: Schema.optional(Schema.Boolean),
   model: Schema.optional(Schema.String),
   resource_context: Schema.optional(ResourceContext),
   // Page the user is on, sent even when context injection is off: only used to

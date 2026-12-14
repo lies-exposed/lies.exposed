@@ -23,7 +23,11 @@ const start = event({
 });
 const delta = event({ type: "content_delta", content: "partial" });
 
-const send = async (chunks: string[], breakStream = false) => {
+const send = async (
+  chunks: string[],
+  breakStream = false,
+  regenerate = false,
+) => {
   const encoder = new TextEncoder();
   const queue = [...chunks];
   const body = new ReadableStream<Uint8Array>({
@@ -37,7 +41,15 @@ const send = async (chunks: string[], breakStream = false) => {
   vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response(body)));
 
   const { result } = renderHook(() => {
-    const [state, setState] = useState<StreamingChatState>(INITIAL_STATE);
+    const [state, setState] = useState<StreamingChatState>({
+      ...INITIAL_STATE,
+      messages: regenerate
+        ? [
+            { id: "u1", role: "user", content: "hi", timestamp: "" },
+            { id: "a1", role: "assistant", content: "old", timestamp: "" },
+          ]
+        : [],
+    });
     const { sendMessage } = useSendMessage({
       proxyUrl: "/stream",
       baseUrl: "http://localhost",
@@ -47,7 +59,11 @@ const send = async (chunks: string[], breakStream = false) => {
     return { state, sendMessage };
   });
   await act(() =>
-    result.current.sendMessage({ message: "hi", conversation_id: null }),
+    result.current.sendMessage({
+      message: "hi",
+      conversation_id: null,
+      regenerate,
+    }),
   );
   return result.current.state;
 };
@@ -55,6 +71,16 @@ const send = async (chunks: string[], breakStream = false) => {
 describe("useSendMessage", () => {
   afterEach(() => {
     vi.unstubAllGlobals();
+  });
+
+  it("does not repeat the user message on retry", async () => {
+    const state = await send(
+      [start, event({ type: "message_end", content: "again" })],
+      false,
+      true,
+    );
+
+    expect(state.messages.map((m) => m.content)).toEqual(["hi", "again"]);
   });
 
   it("keeps the server conversation id so the chat can continue", async () => {

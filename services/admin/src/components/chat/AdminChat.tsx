@@ -359,6 +359,7 @@ export const AdminChat: React.FC<ChatProps> = ({
       {
         message: lastUserMessage.content,
         conversation_id: conversationId,
+        regenerate: true,
         resource_context: context,
         resource_link: pageContext,
       },

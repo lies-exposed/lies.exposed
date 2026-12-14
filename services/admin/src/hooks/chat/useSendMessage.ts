@@ -307,18 +307,27 @@ export const useSendMessage = ({
         usedProvider: null,
       }));
 
-      setState((prev) => ({
-        ...prev,
-        messages: [
-          ...prev.messages,
-          {
-            id: `user-${Date.now()}`,
-            role: "user" as const,
-            content: request.message,
-            timestamp: new Date().toISOString(),
-          },
-        ],
-      }));
+      setState((prev) => {
+        // A retry drops the previous reply and reuses the user message.
+        const retried = request.regenerate
+          ? prev.messages.map((m) => m.role).lastIndexOf("user")
+          : -1;
+        return {
+          ...prev,
+          messages:
+            retried >= 0
+              ? prev.messages.slice(0, retried + 1)
+              : [
+                  ...prev.messages,
+                  {
+                    id: `user-${Date.now()}`,
+                    role: "user" as const,
+                    content: request.message,
+                    timestamp: new Date().toISOString(),
+                  },
+                ],
+        };
+      });
 
       try {
         const authToken = getAuthFromLocalStorage();
