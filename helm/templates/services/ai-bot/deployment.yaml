@@ -30,8 +30,7 @@ spec:
             claimName: temp-pv-claim
       containers:
         - envFrom:
-            - configMapRef:
-                name: ai-bot-env
+            {{- include "env.from" "ai-bot-env" | nindent 12 }}
           image: ghcr.io/lies-exposed/liexp-ai-bot:latest
           imagePullPolicy: Always
           name: ai-bot

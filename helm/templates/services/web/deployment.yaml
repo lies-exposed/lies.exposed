@@ -20,8 +20,7 @@ spec:
       containers:
         - name: liexp-dev
           envFrom:
-            - configMapRef:
-                name: web-env
+            {{- include "env.from" "web-env" | nindent 12 }}
           image: ghcr.io/lies-exposed/liexp-web:latest
           imagePullPolicy: Always
           ports:

@@ -22,8 +22,7 @@ spec:
             - containerPort: 5432
               protocol: TCP
           envFrom:
-            - configMapRef:
-                name: db-env
+            {{- include "env.from" "db-env" | nindent 12 }}
           volumeMounts:
             - mountPath: /var/lib/postgresql/data
               name: db-data

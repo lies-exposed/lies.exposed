@@ -19,8 +19,7 @@ spec:
       containers:
         - name: telegram-bot-api
           envFrom:
-            - configMapRef:
-                name: telegram-bot-api-env
+            {{- include "env.from" "telegram-bot-api-env" | nindent 12 }}
           image: aiogram/telegram-bot-api:latest
           ports:
             - containerPort: 8081

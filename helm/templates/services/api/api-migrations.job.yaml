@@ -21,8 +21,7 @@ spec:
         - name: api-migrations
           image: ghcr.io/lies-exposed/liexp-api:latest
           envFrom:
-            - configMapRef:
-                name: api-env
+            {{- include "env.from" "api-env" | nindent 12 }}
           command: ["npx", "typeorm", "migration:run", "-d", "./ormconfig.js"]
           imagePullPolicy: Always
           resources:
