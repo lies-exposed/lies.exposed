@@ -455,6 +455,8 @@ export const registerAgentProxyRoutes = (
           }, AGENT_IDLE_TIMEOUT_MS);
         };
         resetIdleTimeout();
+        // Stop must reach the agent, or it keeps running the turn
+        res.on("close", () => abortController.abort());
 
         const response = await fetch(agentUrl, {
           method: "POST",
@@ -570,6 +572,14 @@ export const registerAgentProxyRoutes = (
             }
           }
         } catch (streamError) {
+          // The client stopped or left: we aborted, and nobody is listening
+          if (res.destroyed) {
+            logger.info.log(
+              "Client closed the stream (correlation: %s)",
+              correlationId,
+            );
+            return;
+          }
           logger.error.log(
             "Agent stream broke: %O (correlation: %s)",
             streamError,

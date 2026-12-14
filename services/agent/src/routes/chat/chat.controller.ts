@@ -24,6 +24,7 @@ import {
 } from "#flows/chat/chat.flow.js";
 import { sendChatMessageStream } from "#flows/chat/chat.stream.flow.js";
 import { compactConversation } from "#flows/chat/compact.flow.js";
+import { abortOnDisconnect } from "#routes/chat/abortOnDisconnect.js";
 import { AddEndpoint } from "#routes/endpoint.subscriber.js";
 import { type Route } from "#routes/route.types.js";
 
@@ -122,6 +123,7 @@ export const MakeSendChatMessageStreamRoute: Route = (r, ctx) => {
         const streamGenerator = sendChatMessageStream({
           ...body,
           userId: userIdOf(req),
+          signal: abortOnDisconnect(req.res),
         })(ctx);
 
         // Convert async generator to ReadableStream with SSE formatting
