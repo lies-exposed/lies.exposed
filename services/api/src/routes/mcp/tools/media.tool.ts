@@ -479,7 +479,7 @@ export const registerMediaTools = (server: McpServer, ctx: ServerContext) => {
       }
       try {
         const media = await ctx.db.manager.findOne(MediaEntity, {
-          where: { id: Equal(id as UUID) },
+          where: { id: Equal(id) },
           relations: { links: true },
           withDeleted: true,
         });
@@ -499,13 +499,13 @@ export const registerMediaTools = (server: McpServer, ctx: ServerContext) => {
                 : fp.TE.right(undefined),
             ),
             fp.TE.chain(() => deleteFromSpace(media)(ctx)),
-            fp.TE.chain(() => ctx.db.delete(MediaEntity, id as UUID)),
+            fp.TE.chain(() => ctx.db.delete(MediaEntity, id)),
           )();
           if (fp.E.isLeft(r)) {
             throw new Error((r.left as Error).message ?? "delete failed");
           }
         } else {
-          const r = await ctx.db.softDelete(MediaEntity, id as UUID)();
+          const r = await ctx.db.softDelete(MediaEntity, id)();
           if (fp.E.isLeft(r)) {
             throw new Error((r.left as Error).message ?? "delete failed");
           }
