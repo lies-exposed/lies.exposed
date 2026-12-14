@@ -7,9 +7,10 @@ const agentLogger = GetLogger("agent");
 export const createMcpClient = (env: ENV): MCPAdapter => {
   const mcpBaseUrl = env.MCP_URL;
   agentLogger.debug.log("Connecting to MCP at:", mcpBaseUrl);
+  const token = env.MCP_TOKEN ?? env.API_TOKEN;
   agentLogger.debug.log(
-    "Using API token:",
-    env.API_TOKEN ? "***provided***" : "MISSING",
+    "Using MCP token:",
+    token ? "***provided***" : "MISSING",
   );
 
   return new MCPAdapter({
@@ -18,7 +19,13 @@ export const createMcpClient = (env: ENV): MCPAdapter => {
         transport: "http",
         url: mcpBaseUrl,
         headers: {
-          Authorization: `Bearer ${env.API_TOKEN}`,
+          Authorization: `Bearer ${token}`,
+          ...(env.MCP_CF_ACCESS_CLIENT_ID && env.MCP_CF_ACCESS_CLIENT_SECRET
+            ? {
+                "CF-Access-Client-Id": env.MCP_CF_ACCESS_CLIENT_ID,
+                "CF-Access-Client-Secret": env.MCP_CF_ACCESS_CLIENT_SECRET,
+              }
+            : {}),
         },
         // Enable automatic reconnection when API restarts or session expires.
         // This handles runtime disconnections (e.g., API restarts, session expiry).
