@@ -433,6 +433,7 @@ All tools return structured responses:
 - **uploadMediaFromURL** - Create from web source
 - **uploadMediaFromFile** - Create from file upload
 - **edit_media** - Update media details
+- **delete_media** - Delete media (soft by default, `hard=true` frees the location; use to retire duplicates)
 
 ### Areas (4 tools)
 - **getArea** - Retrieve by ID

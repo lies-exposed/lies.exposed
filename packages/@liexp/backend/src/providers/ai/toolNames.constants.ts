@@ -28,6 +28,7 @@ export const EDIT_AREA = "edit_area";
 export const FIND_MEDIA = "find_media";
 export const CREATE_MEDIA = "create_media";
 export const EDIT_MEDIA = "edit_media";
+export const DELETE_MEDIA = "delete_media";
 
 export const FIND_STORIES = "find_stories";
 export const CREATE_STORY = "create_story";
