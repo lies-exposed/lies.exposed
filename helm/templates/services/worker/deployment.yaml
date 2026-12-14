@@ -29,8 +29,7 @@ spec:
 
       containers:
         - envFrom:
-            - configMapRef:
-                name: worker-env
+            {{- include "env.from" "worker-env" | nindent 12 }}
           image: ghcr.io/lies-exposed/liexp-worker:latest
           imagePullPolicy: Always
           name: worker

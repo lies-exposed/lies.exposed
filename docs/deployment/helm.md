@@ -50,6 +50,12 @@ helm upgrade lies-exposed ./helm -n prod --dry-run
 - Secret injection from Kubernetes secrets
 - ConfigMap for non-sensitive configuration
 
+Service env files (`helm/config/env/*.env`) and the db/telegram values are split by
+the `env.resources` helper in `helm/templates/_helpers.tpl` into a ConfigMap and a
+Secret of the same name. A key goes into the Secret unless it is listed in
+`env.publicKeys` or starts with `VITE_`, so add a new key to that list only if its
+value is not sensitive. Consumers use `env.from`, which references both.
+
 ### Ingress
 
 - Nginx-based routing

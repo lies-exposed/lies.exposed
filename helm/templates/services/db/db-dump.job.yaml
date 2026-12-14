@@ -23,8 +23,7 @@ spec:
             - name: db-dump
               image: postgres:17
               envFrom:
-                - configMapRef:
-                    name: db-env
+                {{- include "env.from" "db-env" | nindent 16 }}
               command:
                 - sh
                 - -c

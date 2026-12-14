@@ -52,8 +52,7 @@ name: {{ .name }}
 image: ghcr.io/lies-exposed/liexp-worker:latest
 imagePullPolicy: Always
 envFrom:
-  - configMapRef:
-      name: worker-env
+  {{- include "env.from" "worker-env" | nindent 2 }}
 command:
 {{- range .command }}
   - {{ . | quote }}

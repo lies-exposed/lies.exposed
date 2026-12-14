@@ -21,8 +21,7 @@ spec:
         - name: ghcr-io-registry-auth
       containers:
         - envFrom:
-            - configMapRef:
-                name: agent-env
+            {{- include "env.from" "agent-env" | nindent 12 }}
           image: ghcr.io/lies-exposed/liexp-agent:latest
           imagePullPolicy: Always
           name: agent

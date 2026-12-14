@@ -1,7 +1,1 @@
-apiVersion: v1
-kind: ConfigMap
-metadata:
-  name: api-env
-{{ tuple . "api-env" | include "api.labels" | indent 2 }}
-data:
-{{ tuple . "config/env/api.env" | include "env.parseFile" | indent 2 }}
+{{ include "env.resources" (dict "name" "api-env" "namespace" .Release.Namespace "labels" (tuple . "api-env" | include "api.labels") "data" (include "env.fromFile" (tuple . "config/env/api.env") | fromJson)) }}
