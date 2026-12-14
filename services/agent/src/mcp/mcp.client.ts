@@ -19,6 +19,12 @@ export const createMcpClient = (env: ENV): MCPAdapter => {
         url: mcpBaseUrl,
         headers: {
           Authorization: `Bearer ${env.API_TOKEN}`,
+          ...(env.MCP_CF_ACCESS_CLIENT_ID && env.MCP_CF_ACCESS_CLIENT_SECRET
+            ? {
+                "CF-Access-Client-Id": env.MCP_CF_ACCESS_CLIENT_ID,
+                "CF-Access-Client-Secret": env.MCP_CF_ACCESS_CLIENT_SECRET,
+              }
+            : {}),
         },
         // Enable automatic reconnection when API restarts or session expires.
         // This handles runtime disconnections (e.g., API restarts, session expiry).

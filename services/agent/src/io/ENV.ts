@@ -34,6 +34,11 @@ const ENV = Schema.Struct({
   CF_ACCESS_CLIENT_SECRET: Schema.optional(Schema.String),
   API_BASE_URL: Schema.String,
   MCP_URL: Schema.String,
+  // Optional Cloudflare Access service token for MCP_URL. Set when MCP_URL
+  // points at the MCPHub public route (mcp.ascariandrea.it) instead of the
+  // in-cluster API; API_TOKEN is then the hub group key.
+  MCP_CF_ACCESS_CLIENT_ID: Schema.optional(Schema.String),
+  MCP_CF_ACCESS_CLIENT_SECRET: Schema.optional(Schema.String),
   API_TOKEN: Schema.String,
 
   // Brave Search
