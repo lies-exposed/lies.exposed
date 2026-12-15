@@ -655,6 +655,98 @@ describe("MCP CRUD Tools E2E Tests", () => {
     });
   });
 
+  describe("Areas CRUD", () => {
+    test("findAreas - returns paginated results filtered by ids", async () => {
+      const suffix = Math.random().toString(36).slice(2, 8);
+      const created = (await callMcpTool(
+        Test,
+        serviceClientToken,
+        "create_area",
+        {
+          label: `MCP Area ${suffix}`,
+          slug: `mcp-area-${suffix}`,
+          draft: true,
+          geometry: { type: "Point", coordinates: [9.0, 45.0] },
+        },
+      )) as { area: { id: string; label: string } };
+
+      const found = (await callMcpTool(Test, serviceClientToken, "find_areas", {
+        ids: [created.area.id],
+      })) as { areas: { id: string; label: string }[]; total: number };
+
+      expect(found.total).toBe(1);
+      expect(found.areas[0].id).toBe(created.area.id);
+      expect(found.areas[0].label).toBe(`MCP Area ${suffix}`);
+    });
+
+    test("editArea - updates label and keeps other fields (HOM-1890)", async () => {
+      const suffix = Math.random().toString(36).slice(2, 8);
+      const created = (await callMcpTool(
+        Test,
+        serviceClientToken,
+        "create_area",
+        {
+          label: `MCP Area ${suffix}`,
+          slug: `mcp-area-${suffix}`,
+          draft: true,
+        },
+      )) as { area: { id: string; label: string; slug: string } };
+
+      // Minimal edit: only id + label. Before the fix this crashed with
+      // "Cannot read properties of undefined (reading '_tag')" because the
+      // handler passed plain values where the flow expects fp-ts Options.
+      const edited = (await callMcpTool(Test, serviceClientToken, "edit_area", {
+        id: created.area.id,
+        label: `Renamed Area ${suffix}`,
+      })) as {
+        area: { id: string; label: string; slug: string; draft: boolean };
+      };
+
+      expect(edited.area.id).toBe(created.area.id);
+      expect(edited.area.label).toBe(`Renamed Area ${suffix}`);
+      expect(edited.area.slug).toBe(`mcp-area-${suffix}`);
+      expect(edited.area.draft).toBe(true);
+    });
+
+    test("editArea - updateGeometry fetches coordinates via geocoding", async () => {
+      const suffix = Math.random().toString(36).slice(2, 8);
+      const created = (await callMcpTool(
+        Test,
+        serviceClientToken,
+        "create_area",
+        {
+          label: `MCP Geo Area ${suffix}`,
+          slug: `mcp-geo-area-${suffix}`,
+          draft: true,
+        },
+      )) as { area: { id: string } };
+
+      Test.mocks.axios.get.mockResolvedValueOnce({
+        status: 200,
+        data: [
+          {
+            display_name: "Bergamo, Italy",
+            place_id: "1",
+            lat: "45.7",
+            lon: "9.6",
+          },
+        ],
+      });
+
+      const edited = (await callMcpTool(Test, serviceClientToken, "edit_area", {
+        id: created.area.id,
+        label: "Bergamo",
+        updateGeometry: true,
+        geometry: { type: "Point", coordinates: [0, 0] },
+      })) as { area: { geometry: { type: string; coordinates: number[] } } };
+
+      expect(edited.area.geometry).toEqual({
+        type: "Point",
+        coordinates: [9.6, 45.7],
+      });
+    });
+  });
+
   describe("Media edit", () => {
     test("editMedia - updates description and keeps location/label", async () => {
       const user = await saveUser(Test.ctx, ["admin:create"]);
