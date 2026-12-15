@@ -61,24 +61,36 @@ const makeClock = (start = Date.parse("2026-01-01T00:00:00Z")) => {
 
 const COOLDOWN_MS = 4 * 60 * 60 * 1000; // 4h
 
-const makeTool = (hub: HubClient, clock: ReturnType<typeof makeClock>) =>
+const makeTool = (
+  hub: HubClient,
+  clock: ReturnType<typeof makeClock>,
+  defaultProjectId?: string,
+) =>
   createReportToolFailureTool({
     hub,
     companyId: "company-1",
     logger,
     cooldownMs: COOLDOWN_MS,
     now: clock.now,
+    ...(defaultProjectId ? { defaultProjectId } : {}),
   });
+
+interface ToolInput {
+  tool: string;
+  error: string;
+  repro_hint?: string | null;
+  project?: string;
+}
 
 const invoke = (
   tool: ReturnType<typeof makeTool>,
-  input: { tool: string; error: string; repro_hint?: string | null },
+  input: ToolInput,
   configurable: Record<string, unknown> = {},
 ) => tool.invoke({ repro_hint: null, ...input }, { configurable });
 
 const parse = async (
   tool: ReturnType<typeof makeTool>,
-  input: { tool: string; error: string; repro_hint?: string | null },
+  input: ToolInput,
   configurable?: Record<string, unknown>,
 ) =>
   JSON.parse(await invoke(tool, input, configurable)) as Record<
@@ -197,7 +209,7 @@ describe("report_tool_failure", () => {
           {
             id: "t1",
             identifier: "HOM-1145",
-            title: "Tool failure: find_actors",
+            title: "Tool failure: find_actors — boom",
             status: "in_progress",
           },
         ],
@@ -217,8 +229,16 @@ describe("report_tool_failure", () => {
     const hub = makeFakeHub({
       searchResult: {
         tasks: [
-          { id: "t1", title: "Tool failure: find_actors", status: "done" },
-          { id: "t2", title: "Tool failure: find_actors", status: "cancelled" },
+          {
+            id: "t1",
+            title: "Tool failure: find_actors — boom",
+            status: "done",
+          },
+          {
+            id: "t2",
+            title: "Tool failure: find_actors — boom",
+            status: "cancelled",
+          },
         ],
       },
     });
@@ -241,7 +261,9 @@ describe("report_tool_failure", () => {
     ]) {
       const hub = makeFakeHub({
         searchResult: {
-          tasks: [{ id: "t1", title: "Tool failure: find_actors", status }],
+          tasks: [
+            { id: "t1", title: "Tool failure: find_actors — boom", status },
+          ],
         },
       });
       const clock = makeClock();
@@ -290,7 +312,7 @@ describe("report_tool_failure", () => {
           {
             id: "t1",
             identifier: "HOM-9",
-            title: "Tool failure: find_actors",
+            title: "Tool failure: find_actors — boom",
             status: "todo",
           },
         ],
@@ -315,7 +337,7 @@ describe("report_tool_failure", () => {
                 {
                   id: "t1",
                   identifier: "HOM-10",
-                  title: "Tool failure: find_actors",
+                  title: "Tool failure: find_actors — boom",
                   status: "backlog",
                 },
               ],
@@ -340,7 +362,7 @@ describe("report_tool_failure", () => {
             {
               id: "t1",
               identifier: "HOM-11",
-              title: "Tool failure: find_actors",
+              title: "Tool failure: find_actors — boom",
               status: "todo",
             },
           ],
@@ -416,5 +438,75 @@ describe("report_tool_failure", () => {
     const create = createCall(hub);
     expect(String(create?.args.title).length).toBeLessThanOrEqual(200);
     expect(String(create?.args.description).length).toBeLessThanOrEqual(50_000);
+  });
+
+  test("dedupes per tool AND error signature: distinct errors file distinct tasks", async () => {
+    const hub = makeFakeHub({});
+    const clock = makeClock();
+    const tool = makeTool(hub, clock);
+
+    const first = await parse(tool, { tool: "find_actors", error: "500 boom" });
+    expect(first.status).toBe("filed");
+
+    // Same tool, different error, past the cooldown: a distinct problem gets
+    // its own task instead of collapsing into the first one.
+    clock.advance(COOLDOWN_MS);
+    const second = await parse(tool, {
+      tool: "find_actors",
+      error: "422 unprocessable",
+    });
+    expect(second.status).toBe("filed");
+
+    const creates = hub.calls.filter((c) =>
+      c.name.endsWith("paperclip_create_task"),
+    );
+    expect(creates).toHaveLength(2);
+    expect(String(creates[0].args.title)).toContain("500 boom");
+    expect(String(creates[1].args.title)).toContain("422 unprocessable");
+  });
+
+  test("passes the project parameter through to search and create", async () => {
+    const hub = makeFakeHub({});
+    const clock = makeClock();
+    const tool = makeTool(hub, clock);
+
+    const result = await parse(tool, {
+      tool: "find_actors",
+      error: "boom",
+      project: "proj-42",
+    });
+
+    expect(result.status).toBe("filed");
+    expect(result.project).toBe("proj-42");
+    const search = hub.calls.find((c) =>
+      c.name.endsWith("paperclip_search_tasks"),
+    );
+    expect(search?.args.projectId).toBe("proj-42");
+    expect(createCall(hub)?.args.projectId).toBe("proj-42");
+  });
+
+  test("falls back to the configured default project", async () => {
+    const hub = makeFakeHub({});
+    const clock = makeClock();
+    const tool = makeTool(hub, clock, "proj-default");
+
+    const result = await parse(tool, { tool: "find_actors", error: "boom" });
+
+    expect(result.status).toBe("filed");
+    expect(result.project).toBe("proj-default");
+    expect(createCall(hub)?.args.projectId).toBe("proj-default");
+  });
+
+  test("echoes the created issue identifier in the response", async () => {
+    const hub = makeFakeHub({
+      createResult: { id: "task-99", identifier: "HOM-1810" },
+    });
+    const clock = makeClock();
+    const tool = makeTool(hub, clock);
+
+    const result = await parse(tool, { tool: "find_actors", error: "boom" });
+
+    expect(result.status).toBe("filed");
+    expect(result.issue).toBe("HOM-1810");
   });
 });
