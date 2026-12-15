@@ -65,6 +65,10 @@ const ENV = Schema.Struct({
   MCPHUB_CF_ACCESS_CLIENT_SECRET: Schema.optional(Schema.String),
   // Paperclip company that tool-failure tasks are filed under.
   PAPERCLIP_COMPANY_ID: Schema.optional(Schema.String),
+  // Default Paperclip project for tool-failure tasks when the caller does
+  // not pass a `project` to report_tool_failure. Optional; tasks without a
+  // project land in the company default.
+  PAPERCLIP_DEFAULT_PROJECT_ID: Schema.optional(Schema.String),
 }).annotations({ title: "AGENT_ENV" });
 
 type ENV = typeof ENV.Type;

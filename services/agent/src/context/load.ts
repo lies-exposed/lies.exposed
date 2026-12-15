@@ -361,6 +361,7 @@ export const getAgentContext =
                       cfAccessClientSecret: env.MCPHUB_CF_ACCESS_CLIENT_SECRET,
                     }),
                     companyId: env.PAPERCLIP_COMPANY_ID,
+                    defaultProjectId: env.PAPERCLIP_DEFAULT_PROJECT_ID,
                     logger: agentLogger,
                   })
                 : undefined;

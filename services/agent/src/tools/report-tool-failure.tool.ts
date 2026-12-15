@@ -132,12 +132,20 @@ const ReportToolFailureInput = Schema.Struct({
         "Short hint on how to reproduce the failure (the input used, the record involved); null if none",
     }),
   ),
+  project: Schema.optional(
+    Schema.String.annotations({
+      description:
+        "Paperclip project to file the report under (project ID or name). Omit to use the configured default project.",
+    }),
+  ),
 });
 
 export interface ReportToolFailureOptions {
   hub: HubClient;
   companyId: string;
   logger: Logger;
+  /** Default Paperclip project when the caller does not pass one. */
+  defaultProjectId?: string;
   /** Override for tests; defaults to 4h. */
   cooldownMs?: number;
   /** Injectable clock; defaults to Date.now. */
@@ -193,12 +201,26 @@ interface PaperclipTask {
 const truncate = (s: string, max: number): string =>
   s.length > max ? `${s.slice(0, max - 1)}…` : s;
 
+/**
+ * Dedupe signature: the first non-empty line of the error, collapsed and
+ * capped. Two failures of the same tool with different signatures are
+ * distinct problems and get distinct tickets (HOM-1810 feedback: dedup keyed
+ * on tool name alone collapsed every future failure into one task).
+ */
+const errorSignature = (error: string): string => {
+  const line = error
+    .split("\n")
+    .map((s) => s.trim())
+    .find((s) => s !== "");
+  return line ? truncate(line, 80) : "";
+};
+
 export const createReportToolFailureTool = (
   options: ReportToolFailureOptions,
 ) => {
   const cooldownMs = options.cooldownMs ?? DEFAULT_COOLDOWN_MS;
   const now = options.now ?? (() => Date.now());
-  /** tool name → timestamp of the last successfully filed report. */
+  /** dedupe key (tool name + error signature) → last filed timestamp. */
   const lastReported = new Map<string, number>();
 
   const resolveTool = async (suffix: string): Promise<string | undefined> => {
@@ -212,9 +234,12 @@ export const createReportToolFailureTool = (
   const findOpenDuplicate = async (
     searchTool: string,
     toolName: string,
+    signature: string,
+    projectId?: string,
   ): Promise<PaperclipTask | undefined> => {
     const result = await options.hub.callTool(searchTool, {
       companyId: options.companyId,
+      ...(projectId ? { projectId } : {}),
       query: toolName,
       limit: 25,
       offset: 0,
@@ -223,12 +248,14 @@ export const createReportToolFailureTool = (
     const tasks = Array.isArray(parsed.tasks)
       ? (parsed.tasks as PaperclipTask[])
       : [];
-    const needle = toolName.toLowerCase();
-    return tasks.find(
-      (t) =>
-        !CLOSED_STATUSES.has((t.status ?? "").toLowerCase()) &&
-        (t.title ?? "").toLowerCase().includes(needle),
+    const needles = [toolName.toLowerCase(), signature.toLowerCase()].filter(
+      Boolean,
     );
+    return tasks.find((t) => {
+      if (CLOSED_STATUSES.has((t.status ?? "").toLowerCase())) return false;
+      const title = (t.title ?? "").toLowerCase();
+      return needles.every((needle) => title.includes(needle));
+    });
   };
 
   return tool(
@@ -237,7 +264,13 @@ export const createReportToolFailureTool = (
         tool: toolName,
         error,
         repro_hint,
-      }: { tool: string; error: string; repro_hint?: string | null },
+        project,
+      }: {
+        tool: string;
+        error: string;
+        repro_hint?: string | null;
+        project?: string;
+      },
       config?: { configurable?: Record<string, unknown> },
     ): Promise<string> => {
       const configurable = config?.configurable ?? {};
@@ -258,10 +291,18 @@ export const createReportToolFailureTool = (
           ? configurable.message_id
           : undefined;
 
+      const candidate =
+        typeof project === "string" && project.trim() !== ""
+          ? project.trim()
+          : options.defaultProjectId?.trim();
+      const projectId = candidate && candidate !== "" ? candidate : undefined;
+      const signature = errorSignature(error);
+      const dedupeKey = `${toolName}
+${signature}`;
       try {
-        // Fast path: per-tool in-memory cooldown (survives across agent
+        // Fast path: per-failure in-memory cooldown (survives across agent
         // types; the Paperclip search below is the cross-restart safety net).
-        const last = lastReported.get(toolName);
+        const last = lastReported.get(dedupeKey);
         if (last !== undefined && now() - last < cooldownMs) {
           return JSON.stringify({
             status: "skipped_cooldown",
@@ -286,7 +327,12 @@ export const createReportToolFailureTool = (
           });
         }
 
-        const duplicate = await findOpenDuplicate(searchTool, toolName);
+        const duplicate = await findOpenDuplicate(
+          searchTool,
+          toolName,
+          signature,
+          projectId,
+        );
         if (duplicate) {
           return JSON.stringify({
             status: "skipped_duplicate",
@@ -296,7 +342,10 @@ export const createReportToolFailureTool = (
           });
         }
 
-        const title = truncate(`Tool failure: ${toolName}`, TITLE_MAX);
+        const title = truncate(
+          `Tool failure: ${toolName}${signature ? ` — ${signature}` : ""}`,
+          TITLE_MAX,
+        );
         const description = truncate(
           [
             `The lies.exposed agent hit an error while using the platform tool \`${toolName}\`.`,
@@ -311,28 +360,40 @@ export const createReportToolFailureTool = (
             `- conversation_id: ${conversationId ?? "unknown"}`,
             `- agent_type: ${agentType ?? "unknown"}`,
             `- message_id: ${messageId ?? "unknown"}`,
+            `- project: ${projectId ?? "unknown"}`,
             `- reported_at: ${new Date(now()).toISOString()}`,
           ].join("\n"),
           DESCRIPTION_MAX,
         );
 
         const requestId = uuid();
-        await options.hub.callTool(createTool, {
+        const createResult = await options.hub.callTool(createTool, {
           companyId: options.companyId,
           requestId,
           title,
           description,
+          ...(projectId ? { projectId } : {}),
         });
-        lastReported.set(toolName, now());
+        lastReported.set(dedupeKey, now());
+        const created = parseToolResult(createResult);
+        const createdIssue =
+          typeof created.identifier === "string" && created.identifier !== ""
+            ? created.identifier
+            : typeof created.id === "string" && created.id !== ""
+              ? created.id
+              : undefined;
         options.logger.info.log(
-          "report_tool_failure: filed task for tool %s (requestId=%s)",
+          "report_tool_failure: filed task for tool %s (requestId=%s, issue=%s)",
           toolName,
           requestId,
+          createdIssue ?? "unknown",
         );
         return JSON.stringify({
           status: "filed",
           tool: toolName,
           request_id: requestId,
+          ...(projectId ? { project: projectId } : {}),
+          ...(createdIssue ? { issue: createdIssue } : {}),
         });
       } catch (e) {
         // Never throw: a reporting failure must not break the agent's turn.
@@ -356,8 +417,9 @@ export const createReportToolFailureTool = (
         "Report a platform tool failure so maintainers can track and fix it. " +
         "Use this ONCE when a platform tool (find*/create*/edit*, searchWeb, webScraping, …) " +
         "returns an error and retrying with adjusted input does not resolve it. " +
-        "Pass the tool name and the error message. Duplicate reports for the same tool " +
-        "are skipped automatically, so calling it repeatedly is harmless but pointless.",
+        "Pass the tool name, the error message, and optionally the Paperclip project " +
+        "to file it under. Reports for the same tool AND error are deduplicated " +
+        "automatically, so calling it repeatedly for the same failure is harmless but pointless.",
       schema: effectToZodObject(ReportToolFailureInput.fields),
     },
   );
