@@ -1,6 +1,13 @@
 import { effectToZodStruct } from "@liexp/shared/lib/utils/schema.utils.js";
+import type { RequestHandlerExtra } from "@modelcontextprotocol/sdk/shared/protocol.js";
+import type {
+  ServerNotification,
+  ServerRequest,
+} from "@modelcontextprotocol/sdk/types.js";
 import { Schema } from "effect";
 import type * as z from "zod/v3";
+
+type McpToolExtra = RequestHandlerExtra<ServerRequest, ServerNotification>;
 
 /**
  * A typed helper for defining MCP tools with Effect schema validation.
@@ -29,6 +36,7 @@ export const defineMcpTool = <A extends Schema.Struct.Fields>(
   effectSchema: Schema.Struct<A>,
   handler: (
     input: DecodedInput<A>,
+    extra?: McpToolExtra,
   ) => Promise<{ content: { text: string; type: "text" }[] }>,
 ) => {
   // Convert Effect schema to Zod struct for MCP inputSchema
@@ -46,10 +54,13 @@ export const defineMcpTool = <A extends Schema.Struct.Fields>(
     inputSchema: zodStruct as {
       [K in keyof A]: z.ZodType<unknown>;
     },
-    handler: async (rawOpts: unknown) => {
+    handler: async (
+      rawOpts: unknown,
+      extra?: McpToolExtra,
+    ): Promise<{ content: { text: string; type: "text" }[] }> => {
       // Decode the raw opts using the Effect schema
       const input = decoder(rawOpts ?? {});
-      return handler(input);
+      return handler(input, extra);
     },
   };
 };

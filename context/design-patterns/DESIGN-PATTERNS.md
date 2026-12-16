@@ -51,6 +51,12 @@
 - Flows (backend): `ReaderTaskEither<Context, ServerError, Result>` in `packages/@liexp/backend/src/flows/`.
 - Frontend queries: `Queries.Resource.Custom.Name.useQuery(...)` via `useEndpointQueries()` hook.
 
+## MCP Tools
+
+- Define tools with `defineMcpTool(Schema.Struct({...}), handler)` (`services/api/src/routes/mcp/tools/helpers.ts`); it yields the Zod `inputSchema` for `server.registerTool` plus a typed handler `(input, extra?)`.
+- Optional fields: `Schema.OptionFromNullishToNull` / `Schema.OptionFromUndefinedOr` so flows receive fp-ts-compatible Options (plain values crash flows reading `_tag`).
+- Handler `extra` is the SDK `RequestHandlerExtra` — use `extra?.authInfo?.extra?.userId` for creator attribution.
+
 ## Commit Conventions
 
 Format: `<type>(<scope>): <description>`.
