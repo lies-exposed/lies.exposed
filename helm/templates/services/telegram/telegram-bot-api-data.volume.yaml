@@ -5,7 +5,7 @@ metadata:
   namespace: {{ .Release.Namespace }}
 {{ tuple . "telegram-bot-api-data" | include "tg.labels" | indent 2 }}
 spec:
-  storageClassName: microk8s-hostpath
+  storageClassName: local-path
   capacity:
     storage: 20Gi
   accessModes:
