@@ -66,6 +66,9 @@ overrides:
   prosemirror-view: ^1.42.6
   prosemirror-model: ^1.25.12
   prosemirror-transform: ^1.12.2
+  glob@<=14.0.5: ^14.0.6
+  react-router@>=6.0.0 <7.18.3: ^7.18.3
+  react-router@>=7.0.0 <7.18.5: ^7.18.5
 
 allowBuilds:
   canvas: false
