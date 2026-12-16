@@ -1,25 +1,25 @@
 import { AreaEntity } from "@liexp/backend/lib/entities/Area.entity.js";
 import { editArea } from "@liexp/backend/lib/flows/areas/editArea.flow.js";
 import {
-  FIND_AREAS,
   CREATE_AREA,
   EDIT_AREA,
+  FIND_AREAS,
 } from "@liexp/backend/lib/providers/ai/toolNames.constants.js";
 import { fetchAreas } from "@liexp/backend/lib/queries/areas/fetchAreas.query.js";
 import { fp, pipe } from "@liexp/core/lib/fp/index.js";
-import {
-  type Area,
-  EditAreaBody,
-  ListAreaQuery,
-} from "@liexp/io/lib/http/Area.js";
+import { type Area, EditAreaBody } from "@liexp/io/lib/http/Area.js";
+import { OptionFromNullishToNull } from "@liexp/io/lib/http/Common/OptionFromNullishToNull.js";
 import { UUID } from "@liexp/io/lib/http/Common/UUID.js";
-import { removeUndefinedFromPayload } from "@liexp/shared/lib/utils/fp.utils.js";
+import {
+  removeUndefinedFromPayload,
+  throwTE,
+} from "@liexp/shared/lib/utils/fp.utils.js";
 import { effectToZodStruct } from "@liexp/shared/lib/utils/schema.utils.js";
 import { type McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { Schema } from "effect";
 import * as TE from "fp-ts/lib/TaskEither.js";
 import { Equal } from "typeorm";
-import { asFlowInput } from "./helpers.js";
+import { asFlowInput, defineMcpTool } from "./helpers.js";
 import type { ServerContext } from "#context/context.type.js";
 
 const areaToOutput = (area: AreaEntity | Area): Record<string, unknown> => ({
@@ -50,16 +50,16 @@ const areaToOutput = (area: AreaEntity | Area): Record<string, unknown> => ({
 
 export const registerAreasTools = (server: McpServer, ctx: ServerContext) => {
   // --- find_areas ---
-  const findAreasInputSchema = effectToZodStruct(
+  const findAreasTool = defineMcpTool(
     Schema.Struct({
-      query: Schema.UndefinedOr(Schema.String).annotations({
+      query: OptionFromNullishToNull(Schema.String).annotations({
         description: "Full-text search query",
       }),
-      ids: Schema.optional(Schema.Array(Schema.String)).annotations({
+      ids: OptionFromNullishToNull(Schema.Array(UUID)).annotations({
         description:
           "Fetch specific areas by UUID (use this to get a record by id)",
       }),
-      sort: Schema.optional(
+      sort: OptionFromNullishToNull(
         Schema.Union(
           Schema.Literal("label"),
           Schema.Literal("slug"),
@@ -70,76 +70,60 @@ export const registerAreasTools = (server: McpServer, ctx: ServerContext) => {
         description:
           'Sort field: "label", "slug", "createdAt", or "updatedAt". Defaults to createdAt',
       }),
-      order: Schema.optional(
+      draft: OptionFromNullishToNull(Schema.Boolean).annotations({
+        description: "Include draft",
+      }),
+      withDeleted: OptionFromNullishToNull(Schema.Boolean).annotations({
+        description: "Include deleted",
+      }),
+      order: OptionFromNullishToNull(
         Schema.Union(Schema.Literal("ASC"), Schema.Literal("DESC")),
       ).annotations({
         description: 'Sort order: "ASC" for ascending or "DESC" for descending',
       }),
-      start: Schema.optional(Schema.Number).annotations({
+      start: OptionFromNullishToNull(Schema.Number).annotations({
         description: "Pagination start index",
       }),
-      end: Schema.optional(Schema.Number).annotations({
+      end: OptionFromNullishToNull(Schema.Number).annotations({
         description: "Pagination end index",
       }),
     }),
-  );
-
-  server.registerTool(
-    FIND_AREAS,
-    {
-      description:
-        "Search and list areas in the database with filtering, sorting, and pagination.",
-      annotations: { readOnlyHint: true },
-      inputSchema: findAreasInputSchema,
-    },
-    async (opts) => {
-      const { query, ids, sort, order, start, end } = opts ?? {};
+    async (input) => {
+      const { query, ids, draft, sort, order, start, end, withDeleted } = input;
 
       try {
-        // Decode through the query schema so every field becomes an
-        // fp-ts-compatible Option (fetchAreas and getORMOptions read `_tag`
-        // off them via O.isSome/O.fold); plain values would crash on the
-        // fields the caller omitted.
-        const decodeQuery = Schema.decodeUnknownEither(ListAreaQuery);
-        const decoded = decodeQuery({
+        const listQuery = {
+          draft,
+          withDeleted,
           q: query,
           ids,
           _sort: sort,
           _order: order,
           _start: start,
           _end: end,
-        });
+        };
 
-        if (fp.E.isLeft(decoded)) {
-          throw new Error(`Invalid find_areas input: ${decoded.left.message}`);
-        }
-
-        const te = fetchAreas(
-          asFlowInput<Parameters<typeof fetchAreas>[0]>(decoded.right),
-          false,
-        )(ctx);
         const result = await pipe(
-          te,
+          fetchAreas(listQuery, false)(ctx),
           fp.TE.map(([results, total]) => ({
             areas: results.map((a) => areaToOutput(a)),
             total,
           })),
-        )();
+          fp.TE.mapBoth(
+            (e) => new Error(e.message ?? "Failed to find areas"),
+            (text) => ({
+              content: [
+                {
+                  text: JSON.stringify(text),
+                  type: "text" as const,
+                },
+              ],
+            }),
+          ),
+          throwTE,
+        );
 
-        if (fp.E.isLeft(result)) {
-          throw new Error(
-            (result.left as Error).message ?? "Failed to find areas",
-          );
-        }
-
-        return {
-          content: [
-            {
-              text: JSON.stringify(result.right),
-              type: "text" as const,
-            },
-          ],
-        };
+        return result;
       } catch (err) {
         ctx.logger.error.log("find_areas error: %O", err);
         throw new Error(
@@ -148,6 +132,17 @@ export const registerAreasTools = (server: McpServer, ctx: ServerContext) => {
         );
       }
     },
+  );
+
+  server.registerTool(
+    FIND_AREAS,
+    {
+      description:
+        "Search and list areas in the database with filtering, sorting, and pagination.",
+      annotations: { readOnlyHint: true },
+      inputSchema: findAreasTool.inputSchema,
+    },
+    findAreasTool.handler,
   );
 
   // --- create_area ---

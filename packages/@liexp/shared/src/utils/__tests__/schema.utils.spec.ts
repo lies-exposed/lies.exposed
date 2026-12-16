@@ -4,7 +4,11 @@ import { Schema } from "effect";
 import { describe, expect, test } from "vitest";
 import type { z } from "zod/v3";
 import { PageIndexSchema } from "../../mcp/schemas/pagination.schemas.js";
-import { effectToZod, effectToZodStruct } from "../schema.utils.js";
+import {
+  effectToZod,
+  effectToZodObject,
+  effectToZodStruct,
+} from "../schema.utils.js";
 
 describe("effectToZod", () => {
   describe("Basic Types", () => {
@@ -589,6 +593,25 @@ describe("effectToZodStruct", () => {
       expect(zodSchema.start.description).toBe(
         "Pagination offset (default: 0)",
       );
+    });
+
+    test("should accept missing, null and plain values for Option fields", () => {
+      const schema = Schema.Struct({
+        query: Schema.OptionFromNullishOr(Schema.String, null),
+      });
+      const zodSchema = effectToZodObject(schema.fields);
+
+      for (const value of [{}, { query: null }, { query: "foo" }]) {
+        const result = zodSchema.safeParse(value);
+        expect(result.success).toBe(true);
+        // still encoded: the Option only exists after the Effect decode
+        expect(result.data).toEqual(value);
+      }
+      expect(zodSchema.safeParse({ query: 1 }).success).toBe(false);
+
+      const encoded: string | null | undefined = zodSchema.parse({}).query;
+      expect(encoded).toBeUndefined();
+      expect(Schema.decodeUnknownSync(schema)({}).query._tag).toBe("None");
     });
 
     test("should keep boolean and date transformations on their encoded side", () => {
