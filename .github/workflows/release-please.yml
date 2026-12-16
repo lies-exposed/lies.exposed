@@ -35,7 +35,7 @@ jobs:
       # github-actions[bot]: PRs opened with GITHUB_TOKEN do not trigger CI
       # normally (here they sit at "action_required" until approved by hand).
       # Falls back to GITHUB_TOKEN until RELEASE_PLEASE_TOKEN exists.
-      - uses: googleapis/release-please-action@v5.0.0
+      - uses: googleapis/release-please-action@v5.0.2
         id: release
         with:
           token: ${{ secrets.RELEASE_PLEASE_TOKEN || secrets.GITHUB_TOKEN }}
