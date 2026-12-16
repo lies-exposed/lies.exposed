@@ -4,11 +4,10 @@ import { type UserEntity } from "@liexp/backend/lib/entities/User.entity.js";
 import { deleteFromSpace } from "@liexp/backend/lib/flows/space/deleteFromSpace.flow.js";
 import { UserRepository } from "@liexp/backend/lib/services/entity-repository.service.js";
 import { fp, pipe } from "@liexp/core/lib/fp/index.js";
+import { OptionFromNullishToNull } from "@liexp/io/lib/http/Common/OptionFromNullishToNull.js";
 import { UUID } from "@liexp/io/lib/http/Common/UUID.js";
-import { EditMediaBody } from "@liexp/io/lib/http/Media/index.js";
-import { effectToZodStruct } from "@liexp/shared/lib/utils/schema.utils.js";
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
-import { Schema } from "effect";
+import { Option, Schema } from "effect";
 import * as O from "fp-ts/lib/Option.js";
 import { Equal } from "typeorm";
 import { asFlowInput, defineMcpTool } from "./helpers.js";
@@ -45,16 +44,16 @@ const mediaToOutput = (media: MediaEntity) => ({
 
 export const registerMediaTools = (server: McpServer, ctx: ServerContext) => {
   // --- find_media ---
-  const findMediaInputSchema = effectToZodStruct(
+  const findMediaTool = defineMcpTool(
     Schema.Struct({
-      query: Schema.UndefinedOr(Schema.String).annotations({
+      query: OptionFromNullishToNull(Schema.String).annotations({
         description: "Full-text search query (matches label or description)",
       }),
-      ids: Schema.optional(Schema.Array(Schema.String)).annotations({
+      ids: OptionFromNullishToNull(Schema.Array(UUID)).annotations({
         description:
           "Fetch specific media by UUID (use this to get a record by id)",
       }),
-      sort: Schema.optional(
+      sort: OptionFromNullishToNull(
         Schema.Union(
           Schema.Literal("createdAt"),
           Schema.Literal("updatedAt"),
@@ -65,42 +64,32 @@ export const registerMediaTools = (server: McpServer, ctx: ServerContext) => {
         description:
           'Sort field: "createdAt", "updatedAt", "label", or "type". Defaults to updatedAt',
       }),
-      order: Schema.optional(
+      order: OptionFromNullishToNull(
         Schema.Union(Schema.Literal("ASC"), Schema.Literal("DESC")),
       ).annotations({
         description: 'Sort order: "ASC" for ascending or "DESC" for descending',
       }),
-      start: Schema.optional(Schema.Number).annotations({
+      start: OptionFromNullishToNull(Schema.Number).annotations({
         description: "Pagination start index",
       }),
-      end: Schema.optional(Schema.Number).annotations({
+      end: OptionFromNullishToNull(Schema.Number).annotations({
         description: "Pagination end index",
       }),
     }),
-  );
-
-  server.registerTool(
-    FIND_MEDIA,
-    {
-      description:
-        "Search and list media files in the database with filtering, sorting, and pagination.",
-      annotations: { readOnlyHint: true },
-      inputSchema: findMediaInputSchema,
-    },
-    async (opts) => {
-      const { query, ids, sort, order, start, end } = opts ?? {};
-
-      // fetchManyMedia expects effect Options for every query field
-      const mediaQuery: Record<string, unknown> = {
-        ...(query ? { q: O.some(query) } : {}),
-        ...(ids && ids.length > 0 ? { ids: O.some(ids) } : {}),
-        ...(sort ? { _sort: O.some(sort) } : {}),
-        ...(order ? { _order: O.some(order) } : {}),
-        ...(start !== undefined ? { _start: O.some(Number(start)) } : {}),
-        ...(end !== undefined ? { _end: O.some(Number(end)) } : {}),
-      };
-
+    async ({ query, ids, sort, order, start, end }) => {
       try {
+        // fetchManyMedia expects effect Options for every query field; the
+        // OptionFromNullishToNull fields above decode to exactly that. An
+        // empty ids array means "no id filter" (as before the refactor).
+        const mediaQuery = {
+          q: query,
+          ids: Option.isSome(ids) && ids.value.length > 0 ? ids : Option.none(),
+          _sort: sort,
+          _order: order,
+          _start: start,
+          _end: end,
+        };
+
         const te = fetchManyMedia(mediaQuery)(ctx);
         const result = await pipe(
           te,
@@ -134,8 +123,19 @@ export const registerMediaTools = (server: McpServer, ctx: ServerContext) => {
     },
   );
 
+  server.registerTool(
+    FIND_MEDIA,
+    {
+      description:
+        "Search and list media files in the database with filtering, sorting, and pagination.",
+      annotations: { readOnlyHint: true },
+      inputSchema: findMediaTool.inputSchema,
+    },
+    findMediaTool.handler,
+  );
+
   // --- create_media ---
-  const createMediaInputSchema = effectToZodStruct(
+  const createMediaTool = defineMcpTool(
     Schema.Struct({
       location: Schema.String.annotations({
         description: "URL or path of the media file (required)",
@@ -165,18 +165,8 @@ export const registerMediaTools = (server: McpServer, ctx: ServerContext) => {
         description: "Array of area UUIDs to associate with this media",
       }),
     }),
-  );
-
-  server.registerTool(
-    CREATE_MEDIA,
-    {
-      description:
-        "Create a new media entry in the database. The media will be processed and thumbnails generated.",
-      annotations: { destructiveHint: true },
-      inputSchema: createMediaInputSchema,
-    },
-    async (opts, extra) => {
-      const {
+    async (
+      {
         location,
         type,
         label,
@@ -186,8 +176,9 @@ export const registerMediaTools = (server: McpServer, ctx: ServerContext) => {
         links,
         keywords,
         areas,
-      } = opts ?? {};
-
+      },
+      extra,
+    ) => {
       if (!location) {
         throw new Error("Media location is required");
       }
@@ -196,7 +187,8 @@ export const registerMediaTools = (server: McpServer, ctx: ServerContext) => {
       }
 
       try {
-        // Build CreateMedia body for the flow (using casting for branded types)
+        // Build CreateMedia body for the flow (the CreateMedia schema uses
+        // plain UndefinedOr fields, not Options)
         const createBody: Record<string, unknown> = {
           id: undefined,
           location,
@@ -260,165 +252,164 @@ export const registerMediaTools = (server: McpServer, ctx: ServerContext) => {
     },
   );
 
+  server.registerTool(
+    CREATE_MEDIA,
+    {
+      description:
+        "Create a new media entry in the database. The media will be processed and thumbnails generated.",
+      annotations: { destructiveHint: true },
+      inputSchema: createMediaTool.inputSchema,
+    },
+    createMediaTool.handler,
+  );
+
   // --- edit_media ---
-  const editMediaInputSchema = effectToZodStruct(
+  // Optional fields that the editMedia flow reads as fp-ts Options
+  // (O.filter/isSome/toUndefined/getOrElse) decode to Options via
+  // OptionFromUndefinedOr; the handler fills omitted ones from the current
+  // record so the flow always receives a complete EditMediaBody.
+  const editMediaTool = defineMcpTool(
     Schema.Struct({
-      id: Schema.String.annotations({
+      id: UUID.annotations({
         description: "UUID of the media to edit (required)",
       }),
-      thumbnail: Schema.optional(
-        Schema.Union(Schema.String, Schema.Null),
+      type: Schema.OptionFromUndefinedOr(
+        Schema.Union(
+          Schema.Literal("image/jpg"),
+          Schema.Literal("image/jpeg"),
+          Schema.Literal("image/png"),
+          Schema.Literal("audio/mp3"),
+          Schema.Literal("audio/ogg"),
+          Schema.Literal("video/mp4"),
+          Schema.Literal("application/pdf"),
+          Schema.Literal("iframe/video"),
+        ),
+      ).annotations({
+        description:
+          'New media type (e.g., "image/jpeg", "video/mp4") or undefined to keep current',
+      }),
+      thumbnail: Schema.OptionFromUndefinedOr(
+        Schema.NullOr(Schema.String),
       ).annotations({
         description:
           "New thumbnail URL, null to remove, or undefined to keep current",
       }),
-      location: Schema.optional(Schema.String).annotations({
+      location: Schema.OptionFromUndefinedOr(Schema.String).annotations({
         description: "New location URL or undefined to keep current",
       }),
-      label: Schema.optional(Schema.String).annotations({
+      label: Schema.OptionFromUndefinedOr(Schema.String).annotations({
         description: "New display label or undefined to keep current",
       }),
-      description: Schema.optional(
-        Schema.Union(Schema.String, Schema.Null),
+      description: Schema.OptionFromUndefinedOr(
+        Schema.NullOr(Schema.String),
       ).annotations({
         description:
           "New description, null to clear, or undefined to keep current",
       }),
-      extra: Schema.optional(
-        Schema.Record({ key: Schema.String, value: Schema.Any }),
+      extra: Schema.OptionFromUndefinedOr(
+        Schema.NullOr(Schema.Record({ key: Schema.String, value: Schema.Any })),
       ).annotations({
         description: "New extra metadata object or undefined to keep current",
       }),
-      events: Schema.optional(Schema.Array(Schema.String)).annotations({
+      events: Schema.OptionFromUndefinedOr(Schema.Array(UUID)).annotations({
         description:
           "Array of event UUIDs to associate, or undefined to keep current",
       }),
-      links: Schema.optional(Schema.Array(Schema.String)).annotations({
+      links: Schema.OptionFromUndefinedOr(Schema.Array(UUID)).annotations({
         description:
           "Array of link UUIDs to associate, or undefined to keep current",
       }),
-      keywords: Schema.optional(Schema.Array(Schema.String)).annotations({
+      keywords: Schema.OptionFromUndefinedOr(Schema.Array(UUID)).annotations({
         description:
           "Array of keyword UUIDs to associate, or undefined to keep current",
       }),
-      areas: Schema.optional(Schema.Array(Schema.String)).annotations({
+      areas: Schema.OptionFromUndefinedOr(Schema.Array(UUID)).annotations({
         description:
           "Array of area UUIDs to associate, or undefined to keep current",
       }),
-      creator: Schema.optional(
-        Schema.Union(Schema.String, Schema.Null),
-      ).annotations({
+      creator: Schema.OptionFromUndefinedOr(Schema.NullOr(UUID)).annotations({
         description:
           "New creator UUID, null to remove, or undefined to keep current",
       }),
-      overrideThumbnail: Schema.optional(Schema.Boolean).annotations({
+      overrideThumbnail: Schema.OptionFromUndefinedOr(
+        Schema.Boolean,
+      ).annotations({
         description: "If true, regenerate thumbnail from the media location",
       }),
-      overrideExtra: Schema.optional(Schema.Boolean).annotations({
+      overrideExtra: Schema.OptionFromUndefinedOr(Schema.Boolean).annotations({
         description: "If true, regenerate extra metadata from the media",
       }),
-      transfer: Schema.optional(Schema.Boolean).annotations({
+      transfer: Schema.OptionFromUndefinedOr(Schema.Boolean).annotations({
         description:
           "If true, transfer media from external provider to local storage",
       }),
-      transferThumbnail: Schema.optional(Schema.Boolean).annotations({
+      transferThumbnail: Schema.OptionFromUndefinedOr(
+        Schema.Boolean,
+      ).annotations({
         description: "If true, transfer thumbnail from external provider",
       }),
-      restore: Schema.optional(Schema.Boolean).annotations({
+      restore: Schema.OptionFromUndefinedOr(Schema.Boolean).annotations({
         description: "If true, restore a previously deleted media entry",
       }),
     }),
-  );
-
-  server.registerTool(
-    EDIT_MEDIA,
-    {
-      description:
-        "Update an existing media entry in the database. Provide the media ID and any fields to update.",
-      annotations: { destructiveHint: true },
-      inputSchema: editMediaInputSchema,
-    },
-    async (opts) => {
-      const {
-        id,
-        thumbnail,
-        location,
-        label,
-        description,
-        extra,
-        events,
-        links,
-        keywords,
-        areas,
-        creator,
-        overrideThumbnail,
-        overrideExtra,
-        transfer,
-        transferThumbnail,
-        restore,
-      } = opts ?? {};
-
-      if (!id) {
-        throw new Error("Media ID is required");
-      }
-
+    async (input) => {
       try {
         // Fetch the existing media: the flow requires type/location/label and
         // full relation arrays, and saves relations as given, so omitted fields
         // must default to the current values (never to [] which would wipe them).
         const existingMedia = await ctx.db.manager.findOne(MediaEntity, {
-          where: { id: Equal(id as UUID) },
+          where: { id: Equal(input.id) },
           loadRelationIds: {
             relations: ["creator", "keywords", "links", "events", "areas"],
           },
         });
 
         if (!existingMedia) {
-          throw new Error(`Media with id ${id} not found`);
+          throw new Error(`Media with id ${input.id} not found`);
         }
 
         const relationIds = (
-          xs: readonly (string | { id: string })[] | undefined,
-        ): string[] =>
+          xs: readonly (string | { id: string })[] | null | undefined,
+        ): readonly string[] =>
           (xs ?? []).map((x) => (typeof x === "string" ? x : x.id));
 
-        // Decode through the flow's body schema so every optional field becomes
-        // an Option and arrays/dates are validated. Location stays a plain
-        // string: locally stored media use non-URL paths.
-        const decodeBody = Schema.decodeUnknownEither(
-          Schema.Struct({
-            ...EditMediaBody.fields,
-            location: Schema.String,
-          }),
-        );
-        const decoded = decodeBody({
-          type: existingMedia.type,
-          thumbnail,
-          location: location ?? existingMedia.location,
-          label: label ?? existingMedia.label ?? existingMedia.location,
-          description,
-          extra,
-          events: events ?? relationIds(existingMedia.events),
-          links: links ?? relationIds(existingMedia.links),
-          keywords: keywords ?? relationIds(existingMedia.keywords),
-          areas: areas ?? relationIds(existingMedia.areas),
-          creator,
-          overrideThumbnail,
-          overrideExtra,
-          transfer,
-          transferThumbnail,
-          restore,
-        });
-
-        if (fp.E.isLeft(decoded)) {
-          throw new Error(`Invalid edit_media input: ${decoded.left.message}`);
-        }
-
-        const flowInput = decoded.right;
+        // Merge omitted (None) fields with the current values so the flow
+        // input is a complete EditMediaBody. Location stays a plain string:
+        // locally stored media use non-URL paths.
+        const flowInput = {
+          type: fp.O.getOrElse(() => existingMedia.type)(input.type),
+          thumbnail: input.thumbnail,
+          location: fp.O.getOrElse<string>(() => existingMedia.location)(
+            input.location,
+          ),
+          label: fp.O.getOrElse(
+            () => existingMedia.label ?? existingMedia.location,
+          )(input.label),
+          description: input.description,
+          extra: input.extra,
+          events: fp.O.getOrElse(() => relationIds(existingMedia.events))(
+            input.events,
+          ),
+          links: fp.O.getOrElse(() => relationIds(existingMedia.links))(
+            input.links,
+          ),
+          keywords: fp.O.getOrElse(() => relationIds(existingMedia.keywords))(
+            input.keywords,
+          ),
+          areas: fp.O.getOrElse(() => relationIds(existingMedia.areas))(
+            input.areas,
+          ),
+          creator: input.creator,
+          overrideThumbnail: input.overrideThumbnail,
+          overrideExtra: input.overrideExtra,
+          transfer: input.transfer,
+          transferThumbnail: input.transferThumbnail,
+          restore: input.restore,
+        };
 
         // Call editMedia flow with context
         const te = editMedia(
-          id as UUID,
+          input.id,
           asFlowInput<Parameters<typeof editMedia>[1]>(flowInput),
         )(ctx);
         const result = await pipe(
@@ -451,6 +442,17 @@ export const registerMediaTools = (server: McpServer, ctx: ServerContext) => {
         });
       }
     },
+  );
+
+  server.registerTool(
+    EDIT_MEDIA,
+    {
+      description:
+        "Update an existing media entry in the database. Provide the media ID and any fields to update.",
+      annotations: { destructiveHint: true },
+      inputSchema: editMediaTool.inputSchema,
+    },
+    editMediaTool.handler,
   );
 
   // --- delete_media ---

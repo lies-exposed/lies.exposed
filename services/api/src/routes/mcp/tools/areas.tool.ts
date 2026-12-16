@@ -7,14 +7,13 @@ import {
 } from "@liexp/backend/lib/providers/ai/toolNames.constants.js";
 import { fetchAreas } from "@liexp/backend/lib/queries/areas/fetchAreas.query.js";
 import { fp, pipe } from "@liexp/core/lib/fp/index.js";
-import { type Area, EditAreaBody } from "@liexp/io/lib/http/Area.js";
+import { type Area } from "@liexp/io/lib/http/Area.js";
 import { OptionFromNullishToNull } from "@liexp/io/lib/http/Common/OptionFromNullishToNull.js";
 import { UUID } from "@liexp/io/lib/http/Common/UUID.js";
 import {
   removeUndefinedFromPayload,
   throwTE,
 } from "@liexp/shared/lib/utils/fp.utils.js";
-import { effectToZodStruct } from "@liexp/shared/lib/utils/schema.utils.js";
 import { type McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { Schema } from "effect";
 import * as TE from "fp-ts/lib/TaskEither.js";
@@ -146,7 +145,7 @@ export const registerAreasTools = (server: McpServer, ctx: ServerContext) => {
   );
 
   // --- create_area ---
-  const createAreaInputSchema = effectToZodStruct(
+  const createAreaTool = defineMcpTool(
     Schema.Struct({
       label: Schema.String.annotations({
         description: "Name of the area (e.g., country, city, region)",
@@ -154,35 +153,19 @@ export const registerAreasTools = (server: McpServer, ctx: ServerContext) => {
       slug: Schema.String.annotations({
         description: "URL-friendly slug for the area",
       }),
-      draft: Schema.Boolean.annotations({
-        description: "Whether the area is a draft (not yet published)",
+      draft: OptionFromNullishToNull(Schema.Boolean).annotations({
+        description:
+          "Whether the area is a draft (not yet published). Defaults to true",
       }),
-      geometry: Schema.Union(
-        Schema.Any,
-        Schema.Null,
-        Schema.Undefined,
-      ).annotations({
+      geometry: OptionFromNullishToNull(Schema.Any).annotations({
         description:
           "GeoJSON geometry object for the area location (e.g., { type: 'Point', coordinates: [lng, lat] })",
       }),
-      body: Schema.Union(Schema.Any, Schema.Null, Schema.Undefined).annotations(
-        {
-          description:
-            "Full description as BlockNote document (array of blocks)",
-        },
-      ),
+      body: OptionFromNullishToNull(Schema.Any).annotations({
+        description: "Full description as BlockNote document (array of blocks)",
+      }),
     }),
-  );
-
-  server.registerTool(
-    CREATE_AREA,
-    {
-      description: "Create a new area (geographic location) in the database.",
-      inputSchema: createAreaInputSchema,
-    },
-    async (opts) => {
-      const { label, slug, draft, geometry, body } = opts ?? {};
-
+    async ({ label, slug, draft, geometry, body }) => {
       if (!label || !slug) {
         throw new Error("label and slug are required");
       }
@@ -227,9 +210,12 @@ export const registerAreasTools = (server: McpServer, ctx: ServerContext) => {
           const areaPayload: Record<string, unknown> = {
             label,
             slug,
-            draft: draft ?? true,
-            geometry: geometry ?? { type: "Point", coordinates: [0, 0] },
-            body: body ?? undefined,
+            draft: fp.O.getOrElse(() => true)(draft),
+            geometry: fp.O.getOrElse(() => ({
+              type: "Point",
+              coordinates: [0, 0],
+            }))(geometry),
+            body: fp.O.toUndefined(body),
           };
 
           const saved = await pipe(
@@ -267,125 +253,63 @@ export const registerAreasTools = (server: McpServer, ctx: ServerContext) => {
     },
   );
 
+  server.registerTool(
+    CREATE_AREA,
+    {
+      description: "Create a new area (geographic location) in the database.",
+      inputSchema: createAreaTool.inputSchema,
+    },
+    createAreaTool.handler,
+  );
+
   // --- edit_area ---
-  const editAreaInputSchema = effectToZodStruct(
+  // Fields mirror EditAreaBody so every optional field decodes to an
+  // fp-ts-compatible Option: the editArea flow reads `_tag` off them via
+  // fp.O.filter/map/chain/fold, and omitted fields keep their current values.
+  const editAreaTool = defineMcpTool(
     Schema.Struct({
-      id: Schema.String.annotations({
+      id: UUID.annotations({
         description: "UUID of the area to edit (required)",
       }),
-      label: Schema.Union(
-        Schema.String,
-        Schema.Null,
-        Schema.Undefined,
-      ).annotations({
+      label: Schema.OptionFromUndefinedOr(Schema.String).annotations({
         description: "New label for the area or null to keep current",
       }),
-      slug: Schema.Union(
-        Schema.String,
-        Schema.Null,
-        Schema.Undefined,
-      ).annotations({
+      slug: Schema.OptionFromUndefinedOr(Schema.String).annotations({
         description: "New slug for the area or null to keep current",
       }),
-      draft: Schema.Union(Schema.Boolean, Schema.Undefined).annotations({
+      draft: Schema.OptionFromUndefinedOr(Schema.Boolean).annotations({
         description: "New draft status or undefined to keep current",
       }),
-      geometry: Schema.Union(
-        Schema.Any,
-        Schema.Null,
-        Schema.Undefined,
-      ).annotations({
+      geometry: Schema.OptionFromUndefinedOr(Schema.Any).annotations({
         description: "New geometry or null to keep current",
       }),
-      body: Schema.Union(Schema.Any, Schema.Null, Schema.Undefined).annotations(
+      body: Schema.OptionFromUndefinedOr(Schema.NullOr(Schema.Any)).annotations(
         {
           description: "New body content or null to keep current",
         },
       ),
-      featuredImage: Schema.Union(
-        Schema.String,
-        Schema.Null,
-        Schema.Undefined,
+      featuredImage: Schema.OptionFromUndefinedOr(
+        Schema.NullOr(UUID),
       ).annotations({
         description: "UUID of the featured image",
       }),
-      media: Schema.Union(
-        Schema.Array(Schema.String),
-        Schema.Undefined,
-      ).annotations({
+      media: Schema.OptionFromUndefinedOr(Schema.Array(UUID)).annotations({
         description: "Array of media UUIDs associated with this area",
       }),
-      events: Schema.Union(
-        Schema.Array(Schema.String),
-        Schema.Undefined,
-      ).annotations({
+      events: Schema.OptionFromUndefinedOr(Schema.Array(UUID)).annotations({
         description: "Array of event UUIDs associated with this area",
       }),
-      updateGeometry: Schema.Union(
-        Schema.Boolean,
-        Schema.Undefined,
-      ).annotations({
+      updateGeometry: Schema.OptionFromUndefinedOr(Schema.Boolean).annotations({
         description:
           "If true, fetch new coordinates from the label using geocoding",
       }),
     }),
-  );
-
-  server.registerTool(
-    EDIT_AREA,
-    {
-      description: "Update an existing area in the database.",
-      annotations: { destructiveHint: true },
-      inputSchema: editAreaInputSchema,
-    },
-    async (opts) => {
-      const {
-        id,
-        label,
-        slug,
-        draft,
-        geometry,
-        body,
-        featuredImage,
-        media,
-        events,
-        updateGeometry,
-      } = opts ?? {};
-
-      if (!id) {
-        throw new Error("Area ID is required");
-      }
-
+    async (input) => {
       try {
-        // Decode through the flow's body schema so every optional field becomes
-        // an fp-ts-compatible Option (the flow reads `_tag` off them via
-        // fp.O.filter/map/chain) and leaves (UUID, geometry, BlockNote document)
-        // are validated. Plain values would crash the flow's Option operations
-        // or be silently stripped by foldOptionals.
-        const decodeBody = Schema.decodeUnknownEither(
-          Schema.Struct({ id: UUID, ...EditAreaBody.fields }),
-        );
-        const decoded = decodeBody({
-          id,
-          label,
-          slug,
-          draft,
-          geometry,
-          body,
-          featuredImage,
-          media,
-          events,
-          updateGeometry,
-        });
-
-        if (fp.E.isLeft(decoded)) {
-          throw new Error(`Invalid edit_area input: ${decoded.left.message}`);
-        }
-
         // Call editArea flow with context
-        const te = editArea(
-          asFlowInput<Parameters<typeof editArea>[0]>(decoded.right),
-        )(ctx);
+        const te = editArea(asFlowInput<Parameters<typeof editArea>[0]>(input))(
+          ctx,
+        );
         const result = await pipe(
           te,
           fp.TE.map((a) => areaToOutput(a)),
@@ -415,5 +339,15 @@ export const registerAreasTools = (server: McpServer, ctx: ServerContext) => {
         );
       }
     },
+  );
+
+  server.registerTool(
+    EDIT_AREA,
+    {
+      description: "Update an existing area in the database.",
+      annotations: { destructiveHint: true },
+      inputSchema: editAreaTool.inputSchema,
+    },
+    editAreaTool.handler,
   );
 };

@@ -1,9 +1,9 @@
 import { NationEntity } from "@liexp/backend/lib/entities/Nation.entity.js";
 import { fp, pipe } from "@liexp/core/lib/fp/index.js";
-import { effectToZodStruct } from "@liexp/shared/lib/utils/schema.utils.js";
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { Schema } from "effect";
 import * as TE from "fp-ts/lib/TaskEither.js";
+import { defineMcpTool } from "./helpers.js";
 import type { ServerContext } from "#context/context.type.js";
 
 const FIND_NATIONS = "find_nations";
@@ -20,7 +20,7 @@ const nationToOutput = (nation: NationEntity): Record<string, unknown> => ({
 
 export const registerNationsTools = (server: McpServer, ctx: ServerContext) => {
   // --- find_nations ---
-  const findNationsInputSchema = effectToZodStruct(
+  const findNationsTool = defineMcpTool(
     Schema.Struct({
       name: Schema.UndefinedOr(Schema.String).annotations({
         description: "Name to search for (partial match supported)",
@@ -32,19 +32,7 @@ export const registerNationsTools = (server: McpServer, ctx: ServerContext) => {
         description: "Pagination end index",
       }),
     }),
-  );
-
-  server.registerTool(
-    FIND_NATIONS,
-    {
-      description:
-        "Search and list nations in the database with filtering and pagination.",
-      annotations: { readOnlyHint: true },
-      inputSchema: findNationsInputSchema,
-    },
-    async (opts) => {
-      const { name, start, end } = opts ?? {};
-
+    async ({ name, start, end }) => {
       const where: Record<string, unknown> = {};
       if (name) {
         where.name = { like: `%${name}%` };
@@ -92,5 +80,16 @@ export const registerNationsTools = (server: McpServer, ctx: ServerContext) => {
         );
       }
     },
+  );
+
+  server.registerTool(
+    FIND_NATIONS,
+    {
+      description:
+        "Search and list nations in the database with filtering and pagination.",
+      annotations: { readOnlyHint: true },
+      inputSchema: findNationsTool.inputSchema,
+    },
+    findNationsTool.handler,
   );
 };

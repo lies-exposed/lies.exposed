@@ -5,10 +5,10 @@ import {
   EDIT_SETTING,
 } from "@liexp/backend/lib/providers/ai/toolNames.constants.js";
 import { fp, pipe } from "@liexp/core/lib/fp/index.js";
-import { effectToZodStruct } from "@liexp/shared/lib/utils/schema.utils.js";
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { Schema } from "effect";
 import * as TE from "fp-ts/lib/TaskEither.js";
+import { defineMcpTool } from "./helpers.js";
 import type { ServerContext } from "#context/context.type.js";
 
 const settingToOutput = (setting: SettingEntity): Record<string, unknown> => ({
@@ -23,23 +23,22 @@ export const registerSettingsTools = (
   ctx: ServerContext,
 ) => {
   // --- find_settings ---
-  const findSettingsInputSchema = effectToZodStruct(
+  const findSettingsTool = defineMcpTool(
     Schema.Struct({
       q: Schema.UndefinedOr(Schema.String).annotations({
         description: "Search query (partial match on key)",
       }),
-      sort: Schema.Union(
-        Schema.Literal("createdAt"),
-        Schema.Literal("updatedAt"),
-        Schema.Literal("key"),
-        Schema.Undefined,
+      sort: Schema.UndefinedOr(
+        Schema.Union(
+          Schema.Literal("createdAt"),
+          Schema.Literal("updatedAt"),
+          Schema.Literal("key"),
+        ),
       ).annotations({
         description: 'Sort field: "createdAt", "updatedAt", or "key"',
       }),
-      order: Schema.Union(
-        Schema.Literal("ASC"),
-        Schema.Literal("DESC"),
-        Schema.Undefined,
+      order: Schema.UndefinedOr(
+        Schema.Union(Schema.Literal("ASC"), Schema.Literal("DESC")),
       ).annotations({
         description: 'Sort order: "ASC" for ascending or "DESC" for descending',
       }),
@@ -50,19 +49,7 @@ export const registerSettingsTools = (
         description: "Pagination end index",
       }),
     }),
-  );
-
-  server.registerTool(
-    FIND_SETTINGS,
-    {
-      description:
-        "Search and list settings in the database with filtering, sorting, and pagination.",
-      annotations: { readOnlyHint: true },
-      inputSchema: findSettingsInputSchema,
-    },
-    async (opts) => {
-      const { q, sort, order, start, end } = opts ?? {};
-
+    async ({ q, sort, order, start, end }) => {
       const where: Record<string, unknown> = {};
       if (q) {
         where.id = { like: `%${q}%` };
@@ -120,8 +107,19 @@ export const registerSettingsTools = (
     },
   );
 
+  server.registerTool(
+    FIND_SETTINGS,
+    {
+      description:
+        "Search and list settings in the database with filtering, sorting, and pagination.",
+      annotations: { readOnlyHint: true },
+      inputSchema: findSettingsTool.inputSchema,
+    },
+    findSettingsTool.handler,
+  );
+
   // --- create_setting ---
-  const createSettingInputSchema = effectToZodStruct(
+  const createSettingTool = defineMcpTool(
     Schema.Struct({
       key: Schema.String.annotations({
         description: "Setting key (required)",
@@ -130,19 +128,7 @@ export const registerSettingsTools = (
         description: "Setting value (required)",
       }),
     }),
-  );
-
-  server.registerTool(
-    CREATE_SETTING,
-    {
-      description:
-        "Create a new setting in the database. Admin-only operation.",
-      annotations: { destructiveHint: true },
-      inputSchema: createSettingInputSchema,
-    },
-    async (opts) => {
-      const { key, value } = opts ?? {};
-
+    async ({ key, value }) => {
       if (!key) {
         throw new Error("Setting key is required");
       }
@@ -183,8 +169,19 @@ export const registerSettingsTools = (
     },
   );
 
+  server.registerTool(
+    CREATE_SETTING,
+    {
+      description:
+        "Create a new setting in the database. Admin-only operation.",
+      annotations: { destructiveHint: true },
+      inputSchema: createSettingTool.inputSchema,
+    },
+    createSettingTool.handler,
+  );
+
   // --- edit_setting ---
-  const editSettingInputSchema = effectToZodStruct(
+  const editSettingTool = defineMcpTool(
     Schema.Struct({
       id: Schema.String.annotations({
         description: "Key/ID of the setting to edit (required)",
@@ -196,19 +193,7 @@ export const registerSettingsTools = (
         description: "Setting value or null to keep current",
       }),
     }),
-  );
-
-  server.registerTool(
-    EDIT_SETTING,
-    {
-      description:
-        "Update an existing setting in the database. Admin-only operation.",
-      annotations: { destructiveHint: true },
-      inputSchema: editSettingInputSchema,
-    },
-    async (opts) => {
-      const { id, key, value } = opts ?? {};
-
+    async ({ id, key, value }) => {
       if (!id) {
         throw new Error("Setting ID is required");
       }
@@ -250,5 +235,16 @@ export const registerSettingsTools = (
         );
       }
     },
+  );
+
+  server.registerTool(
+    EDIT_SETTING,
+    {
+      description:
+        "Update an existing setting in the database. Admin-only operation.",
+      annotations: { destructiveHint: true },
+      inputSchema: editSettingTool.inputSchema,
+    },
+    editSettingTool.handler,
   );
 };
