@@ -15,12 +15,17 @@ interface PropertySignatureDeclaration {
 }
 
 /**
- * Converts a Schema.Struct to an object where each property is the corresponding Zod schema
+ * Converts a Schema.Struct to an object where each property is the corresponding Zod schema.
+ *
+ * The Zod schemas validate the *encoded* side and never decode, so they are
+ * typed as `Encoded`: a field like `OptionFromNullishOr(String)` yields
+ * `string | null | undefined`, not an `Option`. Decode with the original Effect
+ * schema to get the `Type` side (`defineMcpTool` does it for MCP tools).
  */
 export const effectToZodStruct = <A extends Schema.Struct.Fields>(
   schema: Schema.Struct<A>,
 ): {
-  [K in keyof A]: z.ZodType<Schema.Schema.Type<A[K]>>;
+  [K in keyof A]: z.ZodType<Schema.Schema.Encoded<A[K]>>;
 } => {
   const ast = schema.ast;
   if (!("_tag" in ast)) {
@@ -38,7 +43,7 @@ export const effectToZodStruct = <A extends Schema.Struct.Fields>(
     result[key] = effectToZod(value);
   }
 
-  return result as { [K in keyof A]: z.ZodType<Schema.Schema.Type<A[K]>> };
+  return result as { [K in keyof A]: z.ZodType<Schema.Schema.Encoded<A[K]>> };
 };
 
 /**
@@ -102,7 +107,9 @@ const applyAnnotations = (
   return zodSchema;
 };
 
-export const effectToZod = <A>(schema: Schema.Schema<A>): z.ZodType<A> => {
+export const effectToZod = <A, I = A>(
+  schema: Schema.Schema<A, I>,
+): z.ZodType<I> => {
   // Get the AST from schema._ast
   const ast = schema.ast;
 
@@ -279,6 +286,6 @@ export const effectToZod = <A>(schema: Schema.Schema<A>): z.ZodType<A> => {
 
 export const effectToZodObject = <T extends Schema.Struct.Fields>(
   schema: T,
-): z.ZodObject<{ [K in keyof T]: z.ZodType<Schema.Schema.Type<T[K]>> }> => {
+): z.ZodObject<{ [K in keyof T]: z.ZodType<Schema.Schema.Encoded<T[K]>> }> => {
   return z.object(effectToZodStruct(Schema.Struct(schema)));
 };

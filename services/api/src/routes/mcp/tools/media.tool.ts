@@ -11,7 +11,7 @@ import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { Schema } from "effect";
 import * as O from "fp-ts/lib/Option.js";
 import { Equal } from "typeorm";
-import { asFlowInput } from "./helpers.js";
+import { asFlowInput, defineMcpTool } from "./helpers.js";
 import type { ServerContext } from "#context/context.type.js";
 import { createMediaFlow } from "#flows/media/createMedia.flow.js";
 import { editMedia } from "#flows/media/editMedia.flow.js";
@@ -454,7 +454,7 @@ export const registerMediaTools = (server: McpServer, ctx: ServerContext) => {
   );
 
   // --- delete_media ---
-  const deleteMediaInputSchema = effectToZodStruct(
+  const deleteMediaTool = defineMcpTool(
     Schema.Struct({
       id: UUID.annotations({ description: "ID of the media to delete" }),
       hard: Schema.optional(Schema.Boolean).annotations({
@@ -462,21 +462,7 @@ export const registerMediaTools = (server: McpServer, ctx: ServerContext) => {
           "If true, permanently delete the media (also removes its file and links), freeing its unique location. Otherwise soft delete (location stays reserved). Use to retire duplicate media.",
       }),
     }),
-  );
-
-  server.registerTool(
-    DELETE_MEDIA,
-    {
-      description:
-        "Delete a media entry. Soft delete by default; hard=true permanently removes it and frees its location (use to collapse duplicate media rows).",
-      annotations: { destructiveHint: true },
-      inputSchema: deleteMediaInputSchema,
-    },
-    async (opts) => {
-      const { id, hard } = opts ?? {};
-      if (!id) {
-        throw new Error("Media ID is required");
-      }
+    async ({ id, hard }) => {
       try {
         const media = await ctx.db.manager.findOne(MediaEntity, {
           where: { id: Equal(id) },
@@ -527,5 +513,16 @@ export const registerMediaTools = (server: McpServer, ctx: ServerContext) => {
         );
       }
     },
+  );
+
+  server.registerTool(
+    DELETE_MEDIA,
+    {
+      description:
+        "Delete a media entry. Soft delete by default; hard=true permanently removes it and frees its location (use to collapse duplicate media rows).",
+      annotations: { destructiveHint: true },
+      inputSchema: deleteMediaTool.inputSchema,
+    },
+    deleteMediaTool.handler,
   );
 };

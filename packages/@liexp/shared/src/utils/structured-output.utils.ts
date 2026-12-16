@@ -41,7 +41,7 @@ export interface ToolStrategyOptions {
  */
 export const createProviderStrategy = <T extends Schema.Struct.Fields>(
   fields: T,
-): ProviderStrategy<Schema.Struct.Type<T>> => {
+): ProviderStrategy<Schema.Struct.Encoded<T>> => {
   return providerStrategy(effectToZodObject(fields));
 };
 
