@@ -7,12 +7,16 @@ import {
 } from "@liexp/backend/lib/providers/ai/toolNames.constants.js";
 import { fetchAreas } from "@liexp/backend/lib/queries/areas/fetchAreas.query.js";
 import { fp, pipe } from "@liexp/core/lib/fp/index.js";
-import { type Area } from "@liexp/io/lib/http/Area.js";
+import {
+  type Area,
+  EditAreaBody,
+  ListAreaQuery,
+} from "@liexp/io/lib/http/Area.js";
+import { UUID } from "@liexp/io/lib/http/Common/UUID.js";
 import { removeUndefinedFromPayload } from "@liexp/shared/lib/utils/fp.utils.js";
 import { effectToZodStruct } from "@liexp/shared/lib/utils/schema.utils.js";
 import { type McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { Schema } from "effect";
-import * as O from "effect/Option";
 import * as TE from "fp-ts/lib/TaskEither.js";
 import { Equal } from "typeorm";
 import { asFlowInput } from "./helpers.js";
@@ -91,18 +95,27 @@ export const registerAreasTools = (server: McpServer, ctx: ServerContext) => {
     async (opts) => {
       const { query, ids, sort, order, start, end } = opts ?? {};
 
-      // Build query matching ListAreaQuery shape expected by fetchAreas
-      const areaQuery: Record<string, unknown> = {};
-      if (query) areaQuery.q = O.some(query);
-      if (ids && ids.length > 0) areaQuery.ids = O.some(ids);
-      if (sort) areaQuery._sort = O.some(sort);
-      if (order) areaQuery._order = O.some(order);
-      if (start !== undefined) areaQuery._start = O.some(Number(start));
-      if (end !== undefined) areaQuery._end = O.some(Number(end));
-
       try {
+        // Decode through the query schema so every field becomes an
+        // fp-ts-compatible Option (fetchAreas and getORMOptions read `_tag`
+        // off them via O.isSome/O.fold); plain values would crash on the
+        // fields the caller omitted.
+        const decodeQuery = Schema.decodeUnknownEither(ListAreaQuery);
+        const decoded = decodeQuery({
+          q: query,
+          ids,
+          _sort: sort,
+          _order: order,
+          _start: start,
+          _end: end,
+        });
+
+        if (fp.E.isLeft(decoded)) {
+          throw new Error(`Invalid find_areas input: ${decoded.left.message}`);
+        }
+
         const te = fetchAreas(
-          areaQuery as Parameters<typeof fetchAreas>[0],
+          asFlowInput<Parameters<typeof fetchAreas>[0]>(decoded.right),
           false,
         )(ctx);
         const result = await pipe(
@@ -349,23 +362,34 @@ export const registerAreasTools = (server: McpServer, ctx: ServerContext) => {
       }
 
       try {
-        // Build edit input for the flow
-        const flowInput: Record<string, unknown> = { id };
-        if (label !== undefined) flowInput.label = label;
-        if (slug !== undefined) flowInput.slug = slug;
-        if (draft !== undefined) flowInput.draft = draft;
-        if (geometry !== undefined) flowInput.geometry = geometry;
-        if (body !== undefined) flowInput.body = body;
-        if (featuredImage !== undefined)
-          flowInput.featuredImage = featuredImage;
-        if (media !== undefined) flowInput.media = media;
-        if (events !== undefined) flowInput.events = events;
-        if (updateGeometry !== undefined)
-          flowInput.updateGeometry = updateGeometry;
+        // Decode through the flow's body schema so every optional field becomes
+        // an fp-ts-compatible Option (the flow reads `_tag` off them via
+        // fp.O.filter/map/chain) and leaves (UUID, geometry, BlockNote document)
+        // are validated. Plain values would crash the flow's Option operations
+        // or be silently stripped by foldOptionals.
+        const decodeBody = Schema.decodeUnknownEither(
+          Schema.Struct({ id: UUID, ...EditAreaBody.fields }),
+        );
+        const decoded = decodeBody({
+          id,
+          label,
+          slug,
+          draft,
+          geometry,
+          body,
+          featuredImage,
+          media,
+          events,
+          updateGeometry,
+        });
+
+        if (fp.E.isLeft(decoded)) {
+          throw new Error(`Invalid edit_area input: ${decoded.left.message}`);
+        }
 
         // Call editArea flow with context
         const te = editArea(
-          asFlowInput<Parameters<typeof editArea>[0]>(flowInput),
+          asFlowInput<Parameters<typeof editArea>[0]>(decoded.right),
         )(ctx);
         const result = await pipe(
           te,
