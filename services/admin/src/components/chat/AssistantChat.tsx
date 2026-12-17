@@ -33,6 +33,7 @@ import {
 import {
   STREAM_LOST_MESSAGE,
   STREAM_TIMEOUT_MESSAGE,
+  STREAM_TIMEOUT_MS,
 } from "../../hooks/chat/streamMessages.js";
 import { toConversationItem } from "../../hooks/chat/toConversationItem.js";
 import { callCompactApi } from "../../hooks/chat/useChatCompact.js";
@@ -118,7 +119,7 @@ const StallGuard: React.FC<{ onStall: () => void }> = ({ onStall }) => {
     const timeout = setTimeout(() => {
       aui.thread().cancelRun();
       onStall();
-    }, STALL_TIMEOUT_MS);
+    }, STREAM_TIMEOUT_MS);
     return () => {
       clearTimeout(timeout);
     };
@@ -128,7 +129,6 @@ const StallGuard: React.FC<{ onStall: () => void }> = ({ onStall }) => {
 };
 
 const THREAD_KEY = "assistant-chat-thread";
-const STALL_TIMEOUT_MS = 60_000;
 
 const toThreadMessage = (m: ChatMessage): ThreadMessageLike => ({
   id: m.id,

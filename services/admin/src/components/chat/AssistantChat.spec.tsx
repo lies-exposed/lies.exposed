@@ -232,7 +232,7 @@ describe("AssistantChat", () => {
     await send("hi");
     await screen.findByText("Running…");
 
-    await vi.advanceTimersByTimeAsync(61_000);
+    await vi.advanceTimersByTimeAsync(331_000);
     await screen.findByText(/Stream timeout/);
     expect(requests[0].signal.aborted).toBe(true);
     vi.useRealTimers();
