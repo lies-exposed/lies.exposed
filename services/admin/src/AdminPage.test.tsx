@@ -188,6 +188,12 @@ vi.mock("./components/chat/AdminChat.js", () => ({
   AdminChat: () => null,
 }));
 
+vi.mock("./components/chat/AssistantChat.js", () => ({
+  ASSISTANT_UI_FLAG: "chat:assistant-ui",
+  AssistantChat: () => null,
+  AssistantChatPanel: () => null,
+}));
+
 // ---------------------------------------------------------------------------
 // Mock react-router (Route is used inside AdminPage JSX)
 // ---------------------------------------------------------------------------
