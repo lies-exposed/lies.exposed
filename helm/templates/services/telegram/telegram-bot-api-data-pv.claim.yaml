@@ -5,6 +5,7 @@ metadata:
   namespace: {{ .Release.Namespace }}
 {{ tuple . "telegram-bot-api-data-pv-claim" | include "tg.labels" | indent 2 }}
 spec:
+  storageClassName: local-path
   accessModes:
     - ReadWriteOnce
   resources:
