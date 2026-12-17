@@ -1,4 +1,5 @@
 import { verifyEvents } from "@ag-ui/client";
+import { EventType } from "@ag-ui/core";
 import { EventSchemas } from "@ag-ui/core/schemas";
 import { type ChatStreamEvent } from "@liexp/io/lib/http/Chat.js";
 import { from, lastValueFrom, toArray } from "rxjs";
@@ -54,6 +55,27 @@ describe("toAgUiEvents", () => {
       expect.objectContaining({ content: "ERROR: boom" }),
     );
     expect(events.at(-1)?.type).toBe("RUN_FINISHED");
+  });
+
+  it("gives text after a tool call its own message id", async () => {
+    const events = await translate([
+      { ...at, type: "message_start", message_id: "m" },
+      { ...at, type: "content_delta", content: "Looking" },
+      {
+        ...at,
+        type: "tool_call_start",
+        tool_call: { id: "t1", name: "load_skill", arguments: "{}" },
+      },
+      { ...at, type: "content_delta", content: "Done" },
+      { ...at, type: "message_end" },
+    ]);
+
+    await lastValueFrom(from(events).pipe(verifyEvents(false), toArray()));
+    expect(
+      events.flatMap((e) =>
+        e.type === EventType.TEXT_MESSAGE_CONTENT ? [e.messageId] : [],
+      ),
+    ).toEqual(["m", "m-text-1"]);
   });
 
   it("carries thinking, provider and token usage", async () => {

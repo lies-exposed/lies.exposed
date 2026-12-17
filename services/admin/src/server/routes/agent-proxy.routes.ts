@@ -160,6 +160,73 @@ export const registerAgentProxyRoutes = (
   );
 
   /**
+   * POST /api/proxy/agent/chat/compact
+   *
+   * Summarize a conversation and continue it in a new one.
+   * - Proxies to the agent service.
+   * - Requires authentication (AdminRead permission)
+   * - Rate limited per authenticated user
+   * - Audited with correlation ID
+   */
+  router.post(
+    "/chat/compact",
+    authenticationHandler([AdminRead.literals[0]])(ctx),
+    chatRateLimiter,
+    auditMiddleware,
+    (req: Request, res: Response, next: NextFunction) => {
+      const correlationId = generateCorrelationId();
+
+      logger.info.log(
+        "Proxying compact conversation request (correlation: %s, user: %s, ip: %s)",
+        correlationId,
+        req.user?.id ?? "unknown",
+        req.ip,
+      );
+
+      return pipe(
+        TE.fromIO(() => m2m.getToken()),
+        TE.chain(() =>
+          pipe(
+            agent.Chat.Custom.Compact({ Body: req.body }),
+            TE.mapLeft((error) => {
+              logger.error.log(
+                "Agent service error: %O (correlation: %s)",
+                error,
+                correlationId,
+              );
+              return error;
+            }),
+          ),
+        ),
+        TE.fold(
+          (_error: unknown) => () => {
+            res.status(500).json({
+              error: "Internal server error",
+              message: "Failed to compact conversation",
+            });
+            return Promise.resolve();
+          },
+          (response) => () => {
+            logger.info.log(
+              "Compact conversation successful (correlation: %s)",
+              correlationId,
+            );
+            res.status(200).json(response);
+            return Promise.resolve();
+          },
+        ),
+      )().catch((e) => {
+        logger.error.log(
+          "Unexpected error in proxy handler: %O (correlation: %s)",
+          e,
+          correlationId,
+        );
+        next(e);
+      });
+    },
+  );
+
+  /**
    * GET /api/proxy/agent/chat/conversations
    *
    * List chat conversations.

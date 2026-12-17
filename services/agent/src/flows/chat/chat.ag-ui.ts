@@ -13,6 +13,11 @@ export async function* toAgUiEvents(
   let messageId = run.runId;
   let textOpen = false;
   let sentText = false;
+  // text resuming after a tool call gets its own id: clients append by id, and
+  // would otherwise put it above the tool call
+  let textId = messageId;
+  let textSegment = 0;
+  let afterTool = false;
   let reasoningId: string | undefined;
   let reasoningBlocks = 0;
 
@@ -54,7 +59,7 @@ export async function* toAgUiEvents(
   function* closeText(): Generator<BaseEvent> {
     if (!textOpen) return;
     textOpen = false;
-    yield { type: EventType.TEXT_MESSAGE_END, messageId };
+    yield { type: EventType.TEXT_MESSAGE_END, messageId: textId };
   }
 
   function* text(delta: string): Generator<BaseEvent> {
@@ -62,16 +67,19 @@ export async function* toAgUiEvents(
     yield* closeReasoning();
     if (!textOpen) {
       textOpen = true;
+      if (afterTool) textSegment++;
+      afterTool = false;
+      textId = textSegment ? `${messageId}-text-${textSegment}` : messageId;
       yield {
         type: EventType.TEXT_MESSAGE_START,
-        messageId,
+        messageId: textId,
         role: "assistant",
       };
     }
     sentText = true;
     yield {
       type: EventType.TEXT_MESSAGE_CONTENT,
-      messageId,
+      messageId: textId,
       delta,
     };
   }
@@ -88,6 +96,7 @@ export async function* toAgUiEvents(
       const toolCallId = e.tool_call.id;
       yield* closeReasoning();
       yield* closeText();
+      afterTool = sentText;
       yield {
         type: EventType.TOOL_CALL_START,
         toolCallId,

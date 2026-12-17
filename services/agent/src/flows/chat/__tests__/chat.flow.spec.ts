@@ -1001,6 +1001,26 @@ describe("chat.flow", () => {
       expect(addMemory).not.toHaveBeenCalled();
     });
 
+    test("separates the text written before and after a tool call", async () => {
+      ctx = createMockContext({
+        agentFactory: vi.fn().mockReturnValue(
+          TE.right({
+            invoke: vi.fn(),
+            streamEvents: vi.fn().mockImplementation(function* () {
+              yield chatModelEvent("Searching.");
+              yield toolStartEvent("find_actors", {});
+              yield toolEndEvent("find_actors", "none");
+              yield chatModelEvent("Found none.");
+            }),
+          }),
+        ),
+      });
+
+      const events = (await collect(ctx)) as { content?: string }[];
+
+      expect(events.at(-1)?.content).toBe("Searching.\n\nFound none.");
+    });
+
     test("saves the turn when the consumer disconnects mid-stream", async () => {
       const id = "11111111-1111-4111-8111-444444444444";
       const stream = sendChatMessageStream({

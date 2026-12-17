@@ -162,6 +162,28 @@ describe("AssistantChat", () => {
     expect((await screen.findByText("reply")).tagName).toBe("STRONG");
   });
 
+  it("keeps text from after a tool call below it", async () => {
+    serve([
+      {
+        events: [
+          ...text("before"),
+          ...toolStart,
+          ...text("after", "m1-text-1"),
+        ],
+      },
+    ]);
+    renderChat();
+    await send("hi");
+
+    const tool = await screen.findByText("load_skill");
+    const follows = Node.DOCUMENT_POSITION_FOLLOWING;
+    const after = await screen.findByText("after");
+    expect(screen.getByText("before").compareDocumentPosition(tool)).toBe(
+      follows,
+    );
+    expect(tool.compareDocumentPosition(after)).toBe(follows);
+  });
+
   it("stops a running turn and continues the same thread", async () => {
     const requests = serve([
       { events: toolStart, open: true },
