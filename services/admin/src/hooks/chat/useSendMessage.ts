@@ -13,6 +13,7 @@ import {
 import {
   STREAM_LOST_MESSAGE,
   STREAM_TIMEOUT_MESSAGE,
+  STREAM_TIMEOUT_MS,
 } from "./streamMessages.js";
 import { estimateTokens, type StreamingChatState } from "./types.js";
 import { callCompactApi } from "./useChatCompact.js";
@@ -337,7 +338,7 @@ export const useSendMessage = ({
           clearTimeout_();
           timeoutIdRef.current = setTimeout(() => {
             abortController.abort();
-          }, 60000);
+          }, STREAM_TIMEOUT_MS);
         };
         resetActivityTimeout();
 
