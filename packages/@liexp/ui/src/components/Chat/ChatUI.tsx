@@ -49,10 +49,29 @@ const FloatingButton = styled(Paper)(({ theme }) => ({
 
 const ChatModal = styled(Paper, {
   shouldForwardProp: (prop) =>
-    prop !== "isFullSize" && prop !== "isPanel" && prop !== "isInline",
-})<{ isFullSize: boolean; isPanel: boolean; isInline?: boolean }>(
-  ({ theme, isFullSize, isPanel, isInline }) =>
-    isInline
+    prop !== "isFullSize" &&
+    prop !== "isPanel" &&
+    prop !== "isInline" &&
+    prop !== "isPage",
+})<{
+  isFullSize: boolean;
+  isPanel: boolean;
+  isInline?: boolean;
+  isPage?: boolean;
+}>(({ theme, isFullSize, isPanel, isInline, isPage }) =>
+  isPage
+    ? {
+        // fills the window below the host app bar
+        height: `calc(100dvh - ${theme.spacing(9)})`,
+        width: "100%",
+        maxWidth: 800,
+        margin: "0 auto",
+        display: "flex",
+        flexDirection: "column",
+        overflow: "hidden",
+        border: `1px solid ${theme.palette.divider}`,
+      }
+    : isInline
       ? {
           // Inline panel rendered inside the host layout slot (e.g.
           // react-admin). Anchored below the host app bar using the same
@@ -123,8 +142,11 @@ interface ToolCall {
 export interface ChatUIProps {
   /** Whether the chat is open */
   isOpen: boolean;
-  /** Display mode: 'modal' for floating chat, 'panel' for right-side panel */
-  mode?: "modal" | "panel";
+  /**
+   * Display mode: 'modal' for floating chat, 'panel' for right-side panel,
+   * 'page' for a chat that is the page content
+   */
+  mode?: "modal" | "panel" | "page";
   /** When true, render panel inline (no portal) for use in flex containers */
   renderInline?: boolean;
   /** Array of chat messages */
@@ -244,6 +266,10 @@ export interface ChatUIProps {
   conversationsError?: string | null;
   /** Retry loading the history list */
   onRetryConversations?: () => void;
+  /** Stop the reply in progress */
+  onStop?: () => void;
+  /** Extra details shown above a message, by message id */
+  annotations?: Record<string, { thinking?: string; status?: string }>;
 }
 
 const defaultFormatTime = (timestamp: string) => {
@@ -295,6 +321,8 @@ export const ChatUI: React.FC<ChatUIProps> = ({
   conversationsLoading,
   conversationsError,
   onRetryConversations,
+  onStop,
+  annotations,
 }) => {
   const {
     containerRef,
@@ -311,11 +339,136 @@ export const ChatUI: React.FC<ChatUIProps> = ({
     !error &&
     !isLoading &&
     !streamingMessage &&
-    lastMessage?.role === "assistant";
+    (lastMessage?.role === "assistant" || lastMessage?.role === "tool");
+
+  const messageList = (
+    <MessagesContainer ref={containerRef} onScroll={onScroll}>
+      {messages.length === 0 && <WelcomeMessage message={welcomeMessage} />}
+
+      {messages.flatMap((message) => {
+        const messageComponents: React.ReactElement[] = [];
+
+        if (message.role === "tool") {
+          // Tool messages are standalone
+          messageComponents.push(
+            <ToolMessage
+              key={message.id}
+              message={message}
+              formatTime={formatTime}
+            />,
+          );
+        } else if (message.role === "system") {
+          // System messages rendered as centered notifications
+          messageComponents.push(
+            <SystemMessage
+              key={message.id}
+              message={message}
+              formatTime={formatTime}
+            />,
+          );
+        } else {
+          // User or assistant messages
+          if (message.content) {
+            messageComponents.push(
+              <ContentMessage
+                key={message.id}
+                message={message}
+                formatTime={formatTime}
+              />,
+            );
+          }
+
+          // Add separate message bubbles for each tool call (only when
+          // there are no corresponding role:"tool" messages in the list,
+          // i.e. assistant messages loaded from history that include
+          // tool_calls but no separate tool result messages)
+          if (
+            message.role === "assistant" &&
+            message.tool_calls &&
+            message.tool_calls.length > 0
+          ) {
+            const toolMessageIds = new Set(
+              messages
+                .filter((m) => m.role === "tool" && m.tool_call_id)
+                .map((m) => m.tool_call_id),
+            );
+            message.tool_calls.forEach((toolCall, index) => {
+              // Skip if there's already a dedicated tool result message
+              if (toolMessageIds.has(toolCall.id)) return;
+              messageComponents.push(
+                <ToolMessage
+                  key={`${message.id}-tool-${toolCall.id}-${index}`}
+                  message={{
+                    id: toolCall.id,
+                    role: "tool",
+                    content: JSON.stringify({
+                      tool: toolCall.function.name,
+                      arguments: toolCall.function.arguments,
+                    }),
+                    timestamp: message.timestamp,
+                    tool_calls: [toolCall],
+                  }}
+                  formatTime={formatTime}
+                />,
+              );
+            });
+          }
+        }
+
+        const extra = annotations?.[message.id];
+        if (extra?.status) {
+          messageComponents.unshift(
+            <Typography
+              key={`${message.id}-status`}
+              variant="caption"
+              color="text.secondary"
+            >
+              {extra.status}
+            </Typography>,
+          );
+        }
+        if (extra?.thinking) {
+          messageComponents.unshift(
+            <Box
+              key={`${message.id}-thinking`}
+              component="details"
+              sx={{ opacity: 0.7 }}
+            >
+              <summary>Thinking</summary>
+              <Typography variant="body2" sx={{ whiteSpace: "pre-wrap" }}>
+                {extra.thinking}
+              </Typography>
+            </Box>,
+          );
+        }
+
+        return messageComponents;
+      })}
+
+      {streamingMessage && (
+        <StreamingMessage
+          streamingMessage={streamingMessage}
+          formatTime={formatTime}
+        />
+      )}
+
+      {isLoading && !streamingMessage?.content && <LoadingMessage />}
+
+      {showRegenerate && <RegenerateButton onClick={() => onRetry?.()} />}
+
+      <div ref={messagesEndRef} />
+      {!isAtBottom && <JumpToLatest onClick={scrollToBottom} />}
+    </MessagesContainer>
+  );
 
   // Shared panel content (used in both inline and portal rendering)
   const panelContent = (
-    <ChatModal isFullSize={false} isPanel={true} isInline={renderInline}>
+    <ChatModal
+      isFullSize={false}
+      isPanel={true}
+      isInline={renderInline}
+      isPage={mode === "page"}
+    >
       <ChatHeader
         title={title}
         isFullSize={false}
@@ -334,96 +487,7 @@ export const ChatUI: React.FC<ChatUIProps> = ({
         onRetryConversations={onRetryConversations}
       />
 
-      <MessagesContainer ref={containerRef} onScroll={onScroll}>
-        {messages.length === 0 && <WelcomeMessage message={welcomeMessage} />}
-
-        {messages.flatMap((message) => {
-          const messageComponents: React.ReactElement[] = [];
-
-          if (message.role === "tool") {
-            // Tool messages are standalone
-            messageComponents.push(
-              <ToolMessage
-                key={message.id}
-                message={message}
-                formatTime={formatTime}
-              />,
-            );
-          } else if (message.role === "system") {
-            // System messages rendered as centered notifications
-            messageComponents.push(
-              <SystemMessage
-                key={message.id}
-                message={message}
-                formatTime={formatTime}
-              />,
-            );
-          } else {
-            // User or assistant messages
-            if (message.content) {
-              messageComponents.push(
-                <ContentMessage
-                  key={message.id}
-                  message={message}
-                  formatTime={formatTime}
-                />,
-              );
-            }
-
-            // Add separate message bubbles for each tool call (only when
-            // there are no corresponding role:"tool" messages in the list,
-            // i.e. assistant messages loaded from history that include
-            // tool_calls but no separate tool result messages)
-            if (
-              message.role === "assistant" &&
-              message.tool_calls &&
-              message.tool_calls.length > 0
-            ) {
-              const toolMessageIds = new Set(
-                messages
-                  .filter((m) => m.role === "tool" && m.tool_call_id)
-                  .map((m) => m.tool_call_id),
-              );
-              message.tool_calls.forEach((toolCall, index) => {
-                // Skip if there's already a dedicated tool result message
-                if (toolMessageIds.has(toolCall.id)) return;
-                messageComponents.push(
-                  <ToolMessage
-                    key={`${message.id}-tool-${toolCall.id}-${index}`}
-                    message={{
-                      id: toolCall.id,
-                      role: "tool",
-                      content: JSON.stringify({
-                        tool: toolCall.function.name,
-                        arguments: toolCall.function.arguments,
-                      }),
-                      timestamp: message.timestamp,
-                      tool_calls: [toolCall],
-                    }}
-                    formatTime={formatTime}
-                  />,
-                );
-              });
-            }
-          }
-
-          return messageComponents;
-        })}
-
-        {streamingMessage && (
-          <StreamingMessage
-            streamingMessage={streamingMessage}
-            formatTime={formatTime}
-          />
-        )}
-
-        {isLoading && !streamingMessage?.content && <LoadingMessage />}
-
-        {showRegenerate && <RegenerateButton onClick={() => onRetry?.()} />}
-
-        <div ref={messagesEndRef} />
-        {!isAtBottom && <JumpToLatest onClick={scrollToBottom} />}
-      </MessagesContainer>
+      {messageList}
 
       {error && <ErrorDisplay error={error} onRetry={onRetry} />}
 
@@ -437,6 +501,7 @@ export const ChatUI: React.FC<ChatUIProps> = ({
         onKeyPress={onKeyPress}
         onSendMessage={onSendMessage}
         onToggleContext={onToggleContext}
+        onStop={onStop}
       />
 
       {(agentSelector ??
@@ -528,7 +593,7 @@ export const ChatUI: React.FC<ChatUIProps> = ({
   return (
     <div className={className}>
       {/* Floating Chat Button (shown when chat is closed in either mode) */}
-      {!isOpen && (
+      {!isOpen && mode !== "page" && (
         <FloatingButton onClick={onToggle} elevation={6}>
           <Icons.PostAdd />
         </FloatingButton>
@@ -541,9 +606,11 @@ export const ChatUI: React.FC<ChatUIProps> = ({
           ? panelContent
           : createPortal(panelContent, document.body))}
 
+      {isOpen && mode === "page" && panelContent}
+
       {/* Chat Modal (modal mode) */}
       {isOpen &&
-        mode !== "panel" &&
+        mode === "modal" &&
         createPortal(
           <ChatModal isFullSize={isFullSize} isPanel={false}>
             <ChatHeader
@@ -564,92 +631,7 @@ export const ChatUI: React.FC<ChatUIProps> = ({
               onRetryConversations={onRetryConversations}
             />
 
-            <MessagesContainer ref={containerRef} onScroll={onScroll}>
-              {messages.length === 0 && (
-                <WelcomeMessage message={welcomeMessage} />
-              )}
-
-              {messages.flatMap((message) => {
-                const messageComponents: React.ReactElement[] = [];
-
-                if (message.role === "tool") {
-                  messageComponents.push(
-                    <ToolMessage
-                      key={message.id}
-                      message={message}
-                      formatTime={formatTime}
-                    />,
-                  );
-                } else if (message.role === "system") {
-                  messageComponents.push(
-                    <SystemMessage
-                      key={message.id}
-                      message={message}
-                      formatTime={formatTime}
-                    />,
-                  );
-                } else {
-                  if (message.content) {
-                    messageComponents.push(
-                      <ContentMessage
-                        key={message.id}
-                        message={message}
-                        formatTime={formatTime}
-                      />,
-                    );
-                  }
-
-                  if (
-                    message.role === "assistant" &&
-                    message.tool_calls &&
-                    message.tool_calls.length > 0
-                  ) {
-                    const toolMessageIds = new Set(
-                      messages
-                        .filter((m) => m.role === "tool" && m.tool_call_id)
-                        .map((m) => m.tool_call_id),
-                    );
-                    message.tool_calls.forEach((toolCall, index) => {
-                      if (toolMessageIds.has(toolCall.id)) return;
-                      messageComponents.push(
-                        <ToolMessage
-                          key={`${message.id}-tool-${toolCall.id}-${index}`}
-                          message={{
-                            id: toolCall.id,
-                            role: "tool",
-                            content: JSON.stringify({
-                              tool: toolCall.function.name,
-                              arguments: toolCall.function.arguments,
-                            }),
-                            timestamp: message.timestamp,
-                            tool_calls: [toolCall],
-                          }}
-                          formatTime={formatTime}
-                        />,
-                      );
-                    });
-                  }
-                }
-
-                return messageComponents;
-              })}
-
-              {streamingMessage && (
-                <StreamingMessage
-                  streamingMessage={streamingMessage}
-                  formatTime={formatTime}
-                />
-              )}
-
-              {isLoading && !streamingMessage?.content && <LoadingMessage />}
-
-              {showRegenerate && (
-                <RegenerateButton onClick={() => onRetry?.()} />
-              )}
-
-              <div ref={messagesEndRef} />
-              {!isAtBottom && <JumpToLatest onClick={scrollToBottom} />}
-            </MessagesContainer>
+            {messageList}
 
             {error && <ErrorDisplay error={error} onRetry={onRetry} />}
 
@@ -663,6 +645,7 @@ export const ChatUI: React.FC<ChatUIProps> = ({
               onKeyPress={onKeyPress}
               onSendMessage={onSendMessage}
               onToggleContext={onToggleContext}
+              onStop={onStop}
             />
 
             {(agentSelector ??

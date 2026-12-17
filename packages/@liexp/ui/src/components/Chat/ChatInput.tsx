@@ -11,6 +11,8 @@ interface ChatInputProps {
   onKeyPress: (event: React.KeyboardEvent) => void;
   onSendMessage: () => void;
   onToggleContext?: () => void;
+  /** When set, a reply in progress can be stopped */
+  onStop?: () => void;
 }
 
 export const ChatInput: React.FC<ChatInputProps> = ({
@@ -23,6 +25,7 @@ export const ChatInput: React.FC<ChatInputProps> = ({
   onKeyPress,
   onSendMessage,
   onToggleContext,
+  onStop,
 }) => {
   return (
     <Box
@@ -64,6 +67,7 @@ export const ChatInput: React.FC<ChatInputProps> = ({
           disabled={isLoading}
           variant="outlined"
           size="small"
+          inputProps={{ "aria-label": "Message" }}
         />
         {onToggleContext && (
           <IconButton
@@ -78,13 +82,20 @@ export const ChatInput: React.FC<ChatInputProps> = ({
             <Icons.PinOutlined />
           </IconButton>
         )}
-        <IconButton
-          onClick={onSendMessage}
-          disabled={!inputValue.trim() || isLoading}
-          color="primary"
-        >
-          <Icons.ArrowUp />
-        </IconButton>
+        {isLoading && onStop ? (
+          <IconButton onClick={onStop} color="primary" aria-label="Stop">
+            <Icons.Cancel />
+          </IconButton>
+        ) : (
+          <IconButton
+            onClick={onSendMessage}
+            disabled={!inputValue.trim() || isLoading}
+            color="primary"
+            aria-label="Send"
+          >
+            <Icons.ArrowUp />
+          </IconButton>
+        )}
       </Box>
     </Box>
   );

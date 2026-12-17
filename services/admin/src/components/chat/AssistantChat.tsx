@@ -1,19 +1,12 @@
 import { HttpAgent, type RunAgentInput } from "@ag-ui/client";
 import {
-  ActionBarPrimitive,
   AssistantRuntimeProvider,
-  ComposerPrimitive,
-  ErrorPrimitive,
   ExportedMessageRepository,
-  MessagePrimitive,
-  ThreadPrimitive,
   useAuiState,
   useAui,
-  type ReasoningMessagePartComponent,
-  type TextMessagePartComponent,
   type ThreadHistoryAdapter,
+  type ThreadMessage,
   type ThreadMessageLike,
-  type ToolCallMessagePartComponent,
 } from "@assistant-ui/react";
 import { useAgUiRuntime } from "@assistant-ui/react-ag-ui";
 import {
@@ -23,26 +16,9 @@ import {
   type ResourceContext,
 } from "@liexp/io/lib/http/Chat.js";
 import { getAuthFromLocalStorage } from "@liexp/ui/lib/client/api.js";
-import { ChatHeader } from "@liexp/ui/lib/components/Chat/ChatHeader.js";
-import { ErrorDisplay } from "@liexp/ui/lib/components/Chat/ErrorDisplay.js";
-import { MessageBubble } from "@liexp/ui/lib/components/Chat/MessageBubble.js";
-import {
-  ProviderSelector,
-  type AIProvider,
-} from "@liexp/ui/lib/components/Chat/ProviderSelector.js";
-import { ToolMessageDisplay } from "@liexp/ui/lib/components/Chat/ToolMessageDisplay.js";
-import { MarkdownContent } from "@liexp/ui/lib/components/Common/Markdown/MarkdownContent.js";
-import {
-  Box,
-  Button,
-  FormControlLabel,
-  IconButton,
-  Icons,
-  Stack,
-  Switch,
-  Typography,
-} from "@liexp/ui/lib/components/mui/index.js";
-import { styled } from "@liexp/ui/lib/theme/index.js";
+import { ChatUI } from "@liexp/ui/lib/components/Chat/ChatUI.js";
+import { type AIProvider } from "@liexp/ui/lib/components/Chat/ProviderSelector.js";
+import { Button, Icons } from "@liexp/ui/lib/components/mui/index.js";
 import * as React from "react";
 import { useNavigate } from "react-router";
 import {
@@ -63,61 +39,71 @@ import { callCompactApi } from "../../hooks/chat/useChatCompact.js";
 import { useChatPageContext } from "../../hooks/chat/useChatPageContext.js";
 import { useChatConversations } from "../../hooks/useChatConversations.js";
 
-const ToolCall: ToolCallMessagePartComponent = ({
-  toolCallId,
-  toolName,
-  argsText,
-  result,
-  status,
-}) => (
-  <Box sx={{ my: 1 }}>
-    {result === undefined ? (
-      <Typography variant="caption">
-        {status.type === "running" ? "Running…" : "Stopped"}
-      </Typography>
-    ) : null}
-    <ToolMessageDisplay
-      message={{
-        id: toolCallId,
-        role: "tool",
-        content: JSON.stringify({
-          tool: toolName,
-          arguments: argsText,
-          result,
-        }),
-        timestamp: "",
-      }}
-    />
-  </Box>
-);
+type Annotations = NonNullable<
+  React.ComponentProps<typeof ChatUI>["annotations"]
+>;
 
-const Text: TextMessagePartComponent = ({ text }) => (
-  <MarkdownContent content={text} />
-);
+/** The thread as the message list ChatUI draws, keeping parts in order */
+const toChatMessages = (
+  thread: readonly ThreadMessage[],
+  isRunning: boolean,
+): { messages: ChatMessage[]; annotations: Annotations } => {
+  const messages: ChatMessage[] = [];
+  const annotations: Annotations = {};
 
-const Thinking: ReasoningMessagePartComponent = ({ text }) => (
-  <Box component="details" sx={{ my: 1, opacity: 0.7 }}>
-    <summary>Thinking</summary>
-    <Typography variant="body2" sx={{ whiteSpace: "pre-wrap" }}>
-      {text}
-    </Typography>
-  </Box>
-);
+  thread.forEach((m, index) => {
+    if (m.role === "system") return;
+    const timestamp = m.createdAt.toISOString();
+    const role = m.role;
+    const before = messages.length;
+    let thinking = "";
+    const push = (message: ChatMessage, status?: string): void => {
+      if (thinking || status) {
+        annotations[message.id] = { thinking, status };
+        thinking = "";
+      }
+      messages.push(message);
+    };
 
-/** A message saved or started at a given time */
-const Time: React.FC = () => {
-  const createdAt = useAuiState((s) => s.message.createdAt);
-  return (
-    <Typography
-      variant="caption"
-      sx={{ display: "block", opacity: 0.7, fontSize: "0.7rem" }}
-    >
-      {createdAt?.toLocaleTimeString([], {
-        hour: "2-digit",
-        minute: "2-digit",
-      })}
-    </Typography>
-  );
+    m.content.forEach((part, i) => {
+      if (part.type === "reasoning") {
+        thinking += part.text;
+      } else if (part.type === "text" && part.text) {
+        push({
+          id: `${m.id}-${i}`,
+          role,
+          content: part.text,
+          timestamp,
+        });
+      } else if (part.type === "tool-call") {
+        const running = isRunning && index === thread.length - 1;
+        push(
+          {
+            id: `${m.id}-${part.toolCallId}`,
+            role: "tool",
+            content: JSON.stringify({
+              tool: part.toolName,
+              arguments: part.argsText,
+              result: part.result,
+            }),
+            timestamp,
+          },
+          part.result === undefined
+            ? running
+              ? "Running…"
+              : "Stopped"
+            : undefined,
+        );
+      }
+    });
+
+    // thinking with no reply yet, or a reply stopped before it said anything
+    if (thinking || messages.length === before) {
+      push({ id: m.id, role, content: "", timestamp });
+    }
+  });
+
+  return { messages, annotations };
 };
 
 /** Gives up on a run that stays silent for too long */
@@ -140,76 +126,6 @@ const StallGuard: React.FC<{ onStall: () => void }> = ({ onStall }) => {
 
   return null;
 };
-
-const MessageBody: React.FC = () => (
-  <>
-    <MessagePrimitive.Parts
-      components={{
-        Text,
-        Reasoning: Thinking,
-        tools: { Fallback: ToolCall },
-      }}
-    />
-    <MessagePrimitive.Error>
-      <ErrorPrimitive.Root>
-        <Typography variant="body2" color="error">
-          <ErrorPrimitive.Message />
-        </Typography>
-      </ErrorPrimitive.Root>
-    </MessagePrimitive.Error>
-    <Time />
-  </>
-);
-
-const Message: React.FC = () => {
-  const isUser = useAuiState((s) => s.message.role === "user");
-  return (
-    <MessagePrimitive.Root>
-      <Stack
-        direction="column"
-        alignItems={isUser ? "flex-end" : "flex-start"}
-        sx={{ mb: 1 }}
-      >
-        <MessageBubble
-          isUser={isUser}
-          // tool cards need more room than plain text
-          sx={{ maxWidth: isUser ? "80%" : "95%" }}
-        >
-          <MessageBody />
-        </MessageBubble>
-        {/* the server can only replace the latest exchange */}
-        <MessagePrimitive.If assistant last>
-          <ThreadPrimitive.If running={false}>
-            <ActionBarPrimitive.Root>
-              <ActionBarPrimitive.Reload asChild>
-                <Button
-                  size="small"
-                  startIcon={<Icons.Refresh fontSize="small" />}
-                >
-                  Retry
-                </Button>
-              </ActionBarPrimitive.Reload>
-            </ActionBarPrimitive.Root>
-          </ThreadPrimitive.If>
-        </MessagePrimitive.If>
-      </Stack>
-    </MessagePrimitive.Root>
-  );
-};
-
-const MessageInput = styled(ComposerPrimitive.Input)(({ theme }) => ({
-  ...theme.typography.body2,
-  flex: 1,
-  minWidth: 0,
-  resize: "none",
-  padding: theme.spacing(1, 1.5),
-  color: theme.palette.text.primary,
-  backgroundColor: "transparent",
-  border: `1px solid ${theme.palette.divider}`,
-  borderRadius: theme.shape.borderRadius,
-  outline: "none",
-  "&:focus": { borderColor: theme.palette.primary.main },
-}));
 
 const THREAD_KEY = "assistant-chat-thread";
 const STALL_TIMEOUT_MS = 60_000;
@@ -272,15 +188,26 @@ class ChatAgent extends HttpAgent {
 
 type ChatMeta = Pick<ChatStreamEvent, "usedProvider" | "usage">;
 
-type HeaderProps = Omit<
-  React.ComponentProps<typeof ChatHeader>,
-  "isFullSize" | "onCompact" | "isCompacting"
+type HeaderProps = Pick<
+  React.ComponentProps<typeof ChatUI>,
+  | "title"
+  | "onToggle"
+  | "activeConversationId"
+  | "conversations"
+  | "recordConversations"
+  | "conversationsLoading"
+  | "conversationsError"
+  | "onRetryConversations"
+  | "onSelectConversation"
+  | "onNewConversation"
+  | "onDeleteConversation"
 >;
 
 interface ChatProps {
   url: string;
   threadId: string;
   header: HeaderProps;
+  mode: "page" | "panel";
   notice?: string;
   pageContext: ResourceContext | undefined;
   settings: ChatSettings;
@@ -289,16 +216,39 @@ interface ChatProps {
   onCompact: () => Promise<void>;
 }
 
-/** Header actions that depend on the thread state */
-const Header: React.FC<
-  HeaderProps & {
-    onCompact: () => void;
-    isCompacting: boolean;
-    onTurnEnd: () => void;
-  }
-> = ({ onCompact, onTurnEnd, ...props }) => {
+type ViewProps = Pick<
+  ChatProps,
+  "header" | "mode" | "notice" | "settings" | "onSettings" | "onTurnEnd"
+> & {
+  error?: string;
+  meta: ChatMeta;
+  contextLabel?: string;
+  isContextEnabled: boolean;
+  onToggleContext: () => void;
+  onCompact: () => void;
+  isCompacting: boolean;
+};
+
+/** Draws the thread of the surrounding runtime with the shared chat UI */
+const View: React.FC<ViewProps> = ({
+  header,
+  mode,
+  notice,
+  settings,
+  onSettings,
+  onTurnEnd,
+  error,
+  meta,
+  contextLabel,
+  isContextEnabled,
+  onToggleContext,
+  onCompact,
+  isCompacting,
+}) => {
+  const aui = useAui();
+  const thread = useAuiState((s) => s.thread.messages);
   const isRunning = useAuiState((s) => s.thread.isRunning);
-  const isEmpty = useAuiState((s) => s.thread.messages.length === 0);
+  const input = useAuiState((s) => s.composer.text);
   const wasRunning = React.useRef(false);
 
   React.useEffect(() => {
@@ -306,11 +256,96 @@ const Header: React.FC<
     wasRunning.current = isRunning;
   }, [isRunning, onTurnEnd]);
 
+  const { messages, annotations } = React.useMemo(() => {
+    const view = toChatMessages(thread, isRunning);
+    if (notice) {
+      view.messages.unshift({
+        id: "notice",
+        role: "system",
+        content: notice,
+        timestamp: new Date().toISOString(),
+      });
+    }
+    return view;
+  }, [thread, isRunning, notice]);
+
+  const last = thread.at(-1);
+  const runError =
+    last?.status?.type === "incomplete" && last.status.reason === "error"
+      ? typeof last.status.error === "string"
+        ? last.status.error
+        : "The agent could not reply"
+      : undefined;
+
+  const send = (): void => {
+    if (!isRunning && input.trim()) aui.composer().send();
+  };
+
+  const usage = meta.usage;
+
   return (
-    <ChatHeader
-      {...props}
-      isFullSize={false}
-      onCompact={isEmpty || isRunning ? undefined : onCompact}
+    <ChatUI
+      {...header}
+      isOpen
+      mode={mode}
+      renderInline
+      messages={messages}
+      annotations={annotations}
+      welcomeMessage="Ask me about actors, events, fact-checking, or anything else."
+      inputValue={input}
+      onInputChange={(text) => {
+        aui.composer().setText(text);
+      }}
+      onSendMessage={send}
+      onKeyPress={(event) => {
+        if (event.key !== "Enter" || event.shiftKey) return;
+        event.preventDefault();
+        send();
+      }}
+      isLoading={isRunning}
+      onStop={() => {
+        aui.thread().cancelRun();
+      }}
+      // the server can only replace the latest exchange
+      onRetry={
+        last?.role === "assistant"
+          ? () => {
+              aui.thread().message({ id: last.id }).reload();
+            }
+          : undefined
+      }
+      error={error ?? runError}
+      onCompact={messages.length === 0 || isRunning ? undefined : onCompact}
+      isCompacting={isCompacting}
+      autoCompact={settings.autoCompact}
+      onToggleAutoCompact={() => {
+        onSettings({ autoCompact: !settings.autoCompact });
+      }}
+      contextLabel={contextLabel}
+      isContextEnabled={isContextEnabled}
+      onToggleContext={contextLabel ? onToggleContext : undefined}
+      tokenUsage={
+        usage?.total_tokens
+          ? {
+              promptTokens: usage.prompt_tokens ?? 0,
+              completionTokens: usage.completion_tokens ?? 0,
+              totalTokens: usage.total_tokens,
+              isEstimated: false,
+            }
+          : null
+      }
+      providerSelector={{
+        selectedProvider: settings.provider,
+        selectedModel: settings.model,
+        onProviderChange: (provider: AIProvider) => {
+          onSettings({ provider });
+        },
+        onModelChange: (model) => {
+          onSettings({ model });
+        },
+        getAuthToken: getAuthFromLocalStorage,
+      }}
+      usedProvider={meta.usedProvider}
     />
   );
 };
@@ -319,6 +354,7 @@ const Chat: React.FC<ChatProps> = ({
   url,
   threadId,
   header,
+  mode,
   notice,
   pageContext,
   settings,
@@ -453,154 +489,24 @@ const Chat: React.FC<ChatProps> = ({
 
   return (
     <AssistantRuntimeProvider runtime={runtime}>
-      <Header
-        {...header}
+      <StallGuard onStall={onStall} />
+      <View
+        header={header}
+        mode={mode}
+        notice={notice}
+        settings={settings}
+        onSettings={onSettings}
+        onTurnEnd={onTurnEnd}
+        error={error}
+        meta={meta}
+        contextLabel={contextLabel}
+        isContextEnabled={isContextEnabled}
+        onToggleContext={() => {
+          setIsContextEnabled((enabled) => !enabled);
+        }}
         onCompact={compact}
         isCompacting={isCompacting}
-        onTurnEnd={onTurnEnd}
       />
-      <StallGuard onStall={onStall} />
-      <ThreadPrimitive.Root
-        style={{
-          display: "flex",
-          flexDirection: "column",
-          flex: 1,
-          minHeight: 0,
-        }}
-      >
-        <ThreadPrimitive.Viewport
-          style={{ flex: 1, minHeight: 0, overflowY: "auto" }}
-        >
-          <Box
-            sx={{
-              p: 1,
-              minHeight: "100%",
-              display: "flex",
-              flexDirection: "column",
-              backgroundColor: "background.default",
-            }}
-          >
-            {notice ? (
-              <Typography variant="body2" sx={{ whiteSpace: "pre-wrap" }}>
-                {notice}
-              </Typography>
-            ) : (
-              <ThreadPrimitive.Empty>
-                <Typography
-                  variant="body2"
-                  color="text.secondary"
-                  sx={{ textAlign: "center", my: 4 }}
-                >
-                  Ask me about actors, events, fact-checking, or anything else.
-                </Typography>
-              </ThreadPrimitive.Empty>
-            )}
-            <ThreadPrimitive.Messages components={{ Message }} />
-            {/* replies can arrive in one block, so show the run is alive */}
-            <ThreadPrimitive.If running>
-              <Typography variant="caption" sx={{ fontStyle: "italic" }}>
-                Working…
-              </Typography>
-            </ThreadPrimitive.If>
-            <ThreadPrimitive.ScrollToBottom asChild>
-              <Button
-                size="small"
-                variant="contained"
-                startIcon={<Icons.ArrowDown fontSize="small" />}
-                sx={{
-                  position: "sticky",
-                  bottom: 8,
-                  mt: "auto",
-                  alignSelf: "center",
-                  // disabled means already at the bottom
-                  "&:disabled": { display: "none" },
-                }}
-              >
-                Jump to latest
-              </Button>
-            </ThreadPrimitive.ScrollToBottom>
-          </Box>
-        </ThreadPrimitive.Viewport>
-        {error ? <ErrorDisplay error={error} /> : null}
-        <Box
-          sx={{
-            px: 1.5,
-            py: 1,
-            borderTop: (theme) => `1px solid ${theme.palette.divider}`,
-            "& .MuiFormControlLabel-label": { fontSize: "0.75rem" },
-          }}
-        >
-          {isCompacting ? (
-            <Typography variant="caption">Compacting…</Typography>
-          ) : null}
-          <ComposerPrimitive.Root
-            style={{ display: "flex", alignItems: "flex-end", gap: 8 }}
-          >
-            <MessageInput
-              aria-label="Message"
-              placeholder="Type your message..."
-              maxRows={4}
-            />
-            <ThreadPrimitive.If running={false}>
-              <ComposerPrimitive.Send asChild>
-                <IconButton color="primary" aria-label="Send">
-                  <Icons.ArrowUp />
-                </IconButton>
-              </ComposerPrimitive.Send>
-            </ThreadPrimitive.If>
-            <ThreadPrimitive.If running>
-              <ComposerPrimitive.Cancel asChild>
-                <Button size="small" variant="outlined">
-                  Stop
-                </Button>
-              </ComposerPrimitive.Cancel>
-            </ThreadPrimitive.If>
-          </ComposerPrimitive.Root>
-          {contextLabel ? (
-            <FormControlLabel
-              control={
-                <Switch
-                  size="small"
-                  checked={isContextEnabled}
-                  onChange={(e) => {
-                    setIsContextEnabled(e.target.checked);
-                  }}
-                />
-              }
-              label={`Page context: ${contextLabel}`}
-            />
-          ) : null}
-          <ProviderSelector
-            selectedProvider={settings.provider}
-            selectedModel={settings.model}
-            onProviderChange={(provider: AIProvider) => {
-              onSettings({ provider });
-            }}
-            onModelChange={(model) => {
-              onSettings({ model });
-            }}
-            getAuthToken={getAuthFromLocalStorage}
-            usedProvider={meta.usedProvider}
-          />
-          <FormControlLabel
-            control={
-              <Switch
-                size="small"
-                checked={settings.autoCompact}
-                onChange={(e) => {
-                  onSettings({ autoCompact: e.target.checked });
-                }}
-              />
-            }
-            label="Auto-compact"
-          />
-          {meta.usage?.total_tokens ? (
-            <Typography variant="caption">
-              {meta.usage.total_tokens.toLocaleString()} tokens
-            </Typography>
-          ) : null}
-        </Box>
-      </ThreadPrimitive.Root>
     </AssistantRuntimeProvider>
   );
 };
@@ -679,37 +585,22 @@ export const AssistantChat: React.FC<{
   };
 
   return (
-    <Box
-      sx={{
-        display: "flex",
-        flexDirection: "column",
-        // as a page it fills the window below the app bar
-        height: onClose ? "100%" : "calc(100dvh - 72px)",
-        width: "100%",
-        maxWidth: onClose ? undefined : 800,
-        mx: "auto",
-        overflow: "hidden",
-        backgroundColor: "background.paper",
-        border: onClose ? 0 : 1,
-        borderColor: "divider",
+    <Chat
+      key={thread.id}
+      url={url}
+      threadId={thread.id}
+      notice={thread.notice}
+      header={header}
+      mode={onClose ? "panel" : "page"}
+      pageContext={pageContext}
+      settings={settings}
+      onSettings={(patch) => {
+        saveSettings(patch);
+        setSettings((prev) => ({ ...prev, ...patch }));
       }}
-    >
-      <Chat
-        key={thread.id}
-        url={url}
-        threadId={thread.id}
-        notice={thread.notice}
-        header={header}
-        pageContext={pageContext}
-        settings={settings}
-        onSettings={(patch) => {
-          saveSettings(patch);
-          setSettings((prev) => ({ ...prev, ...patch }));
-        }}
-        onTurnEnd={onTurnEnd}
-        onCompact={onCompact}
-      />
-    </Box>
+      onTurnEnd={onTurnEnd}
+      onCompact={onCompact}
+    />
   );
 };
 
@@ -721,21 +612,7 @@ export const AssistantChatPanel: React.FC<{
   onToggleChat: () => void;
 }> = ({ chatOpen, onToggleChat }) =>
   chatOpen ? (
-    <Box
-      sx={{
-        position: "fixed",
-        top: (theme) => theme.spacing(6),
-        right: 0,
-        width: 420,
-        maxWidth: "100%",
-        height: (theme) => `calc(100dvh - ${theme.spacing(6)})`,
-        zIndex: 1300,
-        boxShadow: 8,
-        backgroundColor: "background.paper",
-      }}
-    >
-      <AssistantChat onClose={onToggleChat} />
-    </Box>
+    <AssistantChat onClose={onToggleChat} />
   ) : (
     <Button
       variant="contained"

@@ -128,6 +128,7 @@ describe("AssistantChat", () => {
   beforeEach(() => {
     vi.stubGlobal("ResizeObserver", NoopObserver);
     Element.prototype.scrollTo = () => {};
+    Element.prototype.scrollIntoView = () => {};
     localStorage.clear();
   });
 
@@ -279,7 +280,9 @@ describe("AssistantChat", () => {
     await send("hi");
     await screen.findByText("first");
 
-    await userEvent.click(await screen.findByRole("button", { name: "Retry" }));
+    await userEvent.click(
+      await screen.findByRole("button", { name: "Regenerate" }),
+    );
     await screen.findByText("second");
     expect(screen.queryByText("first")).toBeNull();
     expect(requests[1].body.messages.at(-1)!.id).toBe(
@@ -320,7 +323,7 @@ describe("AssistantChat", () => {
       resource_link: link,
     });
 
-    await userEvent.click(screen.getByLabelText(/Page context/));
+    await userEvent.click(screen.getByTitle("Enable Context"));
     await send("again");
     await screen.findByText("two");
     expect(requests[1].body.forwardedProps.resource_context).toEqual(link);
