@@ -24,6 +24,8 @@ import {
 } from "@liexp/io/lib/http/Chat.js";
 import { getAuthFromLocalStorage } from "@liexp/ui/lib/client/api.js";
 import { ChatHeader } from "@liexp/ui/lib/components/Chat/ChatHeader.js";
+import { ErrorDisplay } from "@liexp/ui/lib/components/Chat/ErrorDisplay.js";
+import { MessageBubble } from "@liexp/ui/lib/components/Chat/MessageBubble.js";
 import {
   ProviderSelector,
   type AIProvider,
@@ -34,10 +36,13 @@ import {
   Box,
   Button,
   FormControlLabel,
+  IconButton,
   Icons,
+  Stack,
   Switch,
   Typography,
 } from "@liexp/ui/lib/components/mui/index.js";
+import { styled } from "@liexp/ui/lib/theme/index.js";
 import * as React from "react";
 import { useNavigate } from "react-router";
 import {
@@ -103,7 +108,10 @@ const Thinking: ReasoningMessagePartComponent = ({ text }) => (
 const Time: React.FC = () => {
   const createdAt = useAuiState((s) => s.message.createdAt);
   return (
-    <Typography variant="caption" sx={{ ml: 1, opacity: 0.6 }}>
+    <Typography
+      variant="caption"
+      sx={{ display: "block", opacity: 0.7, fontSize: "0.7rem" }}
+    >
       {createdAt?.toLocaleTimeString([], {
         hour: "2-digit",
         minute: "2-digit",
@@ -133,43 +141,75 @@ const StallGuard: React.FC<{ onStall: () => void }> = ({ onStall }) => {
   return null;
 };
 
-const Message: React.FC = () => (
-  <MessagePrimitive.Root>
-    <Box sx={{ my: 2 }}>
-      <MessagePrimitive.If user>
-        <Typography variant="caption">You</Typography>
-      </MessagePrimitive.If>
-      <MessagePrimitive.If assistant>
-        <Typography variant="caption">Agent</Typography>
-      </MessagePrimitive.If>
-      <Time />
-      <Box>
-        <MessagePrimitive.Parts
-          components={{
-            Text,
-            Reasoning: Thinking,
-            tools: { Fallback: ToolCall },
-          }}
-        />
-      </Box>
-      <MessagePrimitive.Error>
-        <ErrorPrimitive.Root>
-          <Typography color="error">
-            <ErrorPrimitive.Message />
-          </Typography>
-        </ErrorPrimitive.Root>
-      </MessagePrimitive.Error>
-      {/* the server can only replace the latest exchange */}
-      <MessagePrimitive.If assistant last>
-        <ThreadPrimitive.If running={false}>
-          <ActionBarPrimitive.Root>
-            <ActionBarPrimitive.Reload>Retry</ActionBarPrimitive.Reload>
-          </ActionBarPrimitive.Root>
-        </ThreadPrimitive.If>
-      </MessagePrimitive.If>
-    </Box>
-  </MessagePrimitive.Root>
+const MessageBody: React.FC = () => (
+  <>
+    <MessagePrimitive.Parts
+      components={{
+        Text,
+        Reasoning: Thinking,
+        tools: { Fallback: ToolCall },
+      }}
+    />
+    <MessagePrimitive.Error>
+      <ErrorPrimitive.Root>
+        <Typography variant="body2" color="error">
+          <ErrorPrimitive.Message />
+        </Typography>
+      </ErrorPrimitive.Root>
+    </MessagePrimitive.Error>
+    <Time />
+  </>
 );
+
+const Message: React.FC = () => {
+  const isUser = useAuiState((s) => s.message.role === "user");
+  return (
+    <MessagePrimitive.Root>
+      <Stack
+        direction="column"
+        alignItems={isUser ? "flex-end" : "flex-start"}
+        sx={{ mb: 1 }}
+      >
+        <MessageBubble
+          isUser={isUser}
+          // tool cards need more room than plain text
+          sx={{ maxWidth: isUser ? "80%" : "95%" }}
+        >
+          <MessageBody />
+        </MessageBubble>
+        {/* the server can only replace the latest exchange */}
+        <MessagePrimitive.If assistant last>
+          <ThreadPrimitive.If running={false}>
+            <ActionBarPrimitive.Root>
+              <ActionBarPrimitive.Reload asChild>
+                <Button
+                  size="small"
+                  startIcon={<Icons.Refresh fontSize="small" />}
+                >
+                  Retry
+                </Button>
+              </ActionBarPrimitive.Reload>
+            </ActionBarPrimitive.Root>
+          </ThreadPrimitive.If>
+        </MessagePrimitive.If>
+      </Stack>
+    </MessagePrimitive.Root>
+  );
+};
+
+const MessageInput = styled(ComposerPrimitive.Input)(({ theme }) => ({
+  ...theme.typography.body2,
+  flex: 1,
+  minWidth: 0,
+  resize: "none",
+  padding: theme.spacing(1, 1.5),
+  color: theme.palette.text.primary,
+  backgroundColor: "transparent",
+  border: `1px solid ${theme.palette.divider}`,
+  borderRadius: theme.shape.borderRadius,
+  outline: "none",
+  "&:focus": { borderColor: theme.palette.primary.main },
+}));
 
 const THREAD_KEY = "assistant-chat-thread";
 const STALL_TIMEOUT_MS = 60_000;
@@ -429,43 +469,91 @@ const Chat: React.FC<ChatProps> = ({
         }}
       >
         <ThreadPrimitive.Viewport
-          style={{ flex: 1, minHeight: 0, overflowY: "auto", padding: 8 }}
+          style={{ flex: 1, minHeight: 0, overflowY: "auto" }}
         >
-          {notice ? (
-            <Typography variant="body2" sx={{ whiteSpace: "pre-wrap" }}>
-              {notice}
-            </Typography>
-          ) : (
-            <ThreadPrimitive.Empty>
-              <Typography variant="body2">
-                Ask me about actors, events, fact-checking, or anything else.
+          <Box
+            sx={{
+              p: 1,
+              minHeight: "100%",
+              display: "flex",
+              flexDirection: "column",
+              backgroundColor: "background.default",
+            }}
+          >
+            {notice ? (
+              <Typography variant="body2" sx={{ whiteSpace: "pre-wrap" }}>
+                {notice}
               </Typography>
-            </ThreadPrimitive.Empty>
-          )}
-          <ThreadPrimitive.Messages components={{ Message }} />
-          {/* replies can arrive in one block, so show the run is alive */}
-          <ThreadPrimitive.If running>
-            <Typography variant="caption">Working…</Typography>
-          </ThreadPrimitive.If>
-          <ThreadPrimitive.ScrollToBottom>
-            Jump to latest
-          </ThreadPrimitive.ScrollToBottom>
+            ) : (
+              <ThreadPrimitive.Empty>
+                <Typography
+                  variant="body2"
+                  color="text.secondary"
+                  sx={{ textAlign: "center", my: 4 }}
+                >
+                  Ask me about actors, events, fact-checking, or anything else.
+                </Typography>
+              </ThreadPrimitive.Empty>
+            )}
+            <ThreadPrimitive.Messages components={{ Message }} />
+            {/* replies can arrive in one block, so show the run is alive */}
+            <ThreadPrimitive.If running>
+              <Typography variant="caption" sx={{ fontStyle: "italic" }}>
+                Working…
+              </Typography>
+            </ThreadPrimitive.If>
+            <ThreadPrimitive.ScrollToBottom asChild>
+              <Button
+                size="small"
+                variant="contained"
+                startIcon={<Icons.ArrowDown fontSize="small" />}
+                sx={{
+                  position: "sticky",
+                  bottom: 8,
+                  mt: "auto",
+                  alignSelf: "center",
+                  // disabled means already at the bottom
+                  "&:disabled": { display: "none" },
+                }}
+              >
+                Jump to latest
+              </Button>
+            </ThreadPrimitive.ScrollToBottom>
+          </Box>
         </ThreadPrimitive.Viewport>
-        <Box sx={{ px: 1, pb: 1 }}>
+        {error ? <ErrorDisplay error={error} /> : null}
+        <Box
+          sx={{
+            px: 1.5,
+            py: 1,
+            borderTop: (theme) => `1px solid ${theme.palette.divider}`,
+            "& .MuiFormControlLabel-label": { fontSize: "0.75rem" },
+          }}
+        >
           {isCompacting ? (
             <Typography variant="caption">Compacting…</Typography>
           ) : null}
-          {error ? <Typography color="error">{error}</Typography> : null}
-          <ComposerPrimitive.Root>
-            <ComposerPrimitive.Input
+          <ComposerPrimitive.Root
+            style={{ display: "flex", alignItems: "flex-end", gap: 8 }}
+          >
+            <MessageInput
               aria-label="Message"
-              style={{ width: "100%" }}
+              placeholder="Type your message..."
+              maxRows={4}
             />
             <ThreadPrimitive.If running={false}>
-              <ComposerPrimitive.Send>Send</ComposerPrimitive.Send>
+              <ComposerPrimitive.Send asChild>
+                <IconButton color="primary" aria-label="Send">
+                  <Icons.ArrowUp />
+                </IconButton>
+              </ComposerPrimitive.Send>
             </ThreadPrimitive.If>
             <ThreadPrimitive.If running>
-              <ComposerPrimitive.Cancel>Stop</ComposerPrimitive.Cancel>
+              <ComposerPrimitive.Cancel asChild>
+                <Button size="small" variant="outlined">
+                  Stop
+                </Button>
+              </ComposerPrimitive.Cancel>
             </ThreadPrimitive.If>
           </ComposerPrimitive.Root>
           {contextLabel ? (
@@ -595,9 +683,15 @@ export const AssistantChat: React.FC<{
       sx={{
         display: "flex",
         flexDirection: "column",
-        height: "100%",
-        maxHeight: "calc(100dvh - 48px)",
-        maxWidth: 800,
+        // as a page it fills the window below the app bar
+        height: onClose ? "100%" : "calc(100dvh - 72px)",
+        width: "100%",
+        maxWidth: onClose ? undefined : 800,
+        mx: "auto",
+        overflow: "hidden",
+        backgroundColor: "background.paper",
+        border: onClose ? 0 : 1,
+        borderColor: "divider",
       }}
     >
       <Chat
