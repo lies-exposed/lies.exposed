@@ -1,14 +1,11 @@
-import { type ChatConversation } from "@liexp/io/lib/http/Chat.js";
 import { getAuthFromLocalStorage } from "@liexp/ui/lib/client/api.js";
 import { ChatUI } from "@liexp/ui/lib/components/Chat/ChatUI.js";
 import { type AIProvider } from "@liexp/ui/lib/components/Chat/ProviderSelector.js";
-import {
-  useRecordContext,
-  useResourceContext,
-} from "@liexp/ui/lib/components/admin/react-admin.js";
 import type React from "react";
 import { useState, useMemo, useRef, useEffect } from "react";
-import { useLocation } from "react-router";
+import { loadSettings, saveSettings } from "../../hooks/chat/chatSettings.js";
+import { toConversationItem } from "../../hooks/chat/toConversationItem.js";
+import { useChatPageContext } from "../../hooks/chat/useChatPageContext.js";
 import {
   useChatConversations,
   useChatConversation,
@@ -22,64 +19,6 @@ interface ChatProps {
   /** Callback to toggle the panel (required if chatOpen is provided) */
   onToggleChat?: () => void;
 }
-
-const SETTINGS_KEY = "chat:settings";
-
-interface ChatSettings {
-  provider: AIProvider | null;
-  model: string | null;
-  autoCompact: boolean;
-}
-
-const loadSettings = (): ChatSettings => {
-  try {
-    const raw = localStorage.getItem(SETTINGS_KEY);
-    if (raw)
-      return {
-        provider: null,
-        model: null,
-        autoCompact: false,
-        ...JSON.parse(raw),
-      };
-  } catch {
-    // ignore parse errors
-  }
-  return {
-    provider: null,
-    model: null,
-    autoCompact: false,
-  };
-};
-
-const saveSettings = (patch: Partial<ChatSettings>) => {
-  try {
-    const current = loadSettings();
-    localStorage.setItem(
-      SETTINGS_KEY,
-      JSON.stringify({ ...current, ...patch }),
-    );
-  } catch {
-    // ignore write errors
-  }
-};
-
-const toConversationItem = (recordId?: string) => (conv: ChatConversation) => {
-  const first = conv.messages.find((m) => m.role === "user")?.content;
-  return {
-    id: conv.id,
-    title: !first
-      ? "Untitled"
-      : first.length > 40
-        ? `${first.substring(0, 40)}...`
-        : first,
-    updatedAt: conv.updated_at,
-    modified:
-      !!recordId &&
-      (conv.resources ?? []).some(
-        (r) => r.recordId === recordId && r.relation === "modified",
-      ),
-  };
-};
 
 export const AdminChat: React.FC<ChatProps> = ({
   className,
@@ -101,7 +40,6 @@ export const AdminChat: React.FC<ChatProps> = ({
     initialSettings.model,
   );
 
-  const location = useLocation();
   const streamingStartTimeRef = useRef<string | null>(null);
 
   // Use streaming chat hook
@@ -203,62 +141,9 @@ export const AdminChat: React.FC<ChatProps> = ({
     });
   };
 
-  // Use react-admin hooks to get resource context
-  const hookResource = useResourceContext();
-  const hookRecord = useRecordContext();
-
-  // Extract resource context from hooks or fallback to URL parsing.
   // Always computed: it links the conversation to the record even when
   // context injection into the prompt (isContextEnabled) is off.
-  const pageContext = useMemo(():
-    | {
-        resource: string;
-        recordId: string | null;
-        action?: string;
-      }
-    | undefined => {
-    if (hookResource) {
-      const pathParts = location.pathname.split("/").filter(Boolean);
-      const recordId = hookRecord?.id ? String(hookRecord.id) : null;
-
-      const action = pathParts.includes("create")
-        ? "create"
-        : pathParts.includes("show")
-          ? "show"
-          : recordId
-            ? "edit"
-            : "list";
-
-      return {
-        resource: hookResource,
-        recordId,
-        action,
-      };
-    }
-
-    const pathParts = location.pathname.split("/").filter(Boolean);
-    if (pathParts.length === 0) return undefined;
-
-    const resource = pathParts[0];
-    const recordId =
-      pathParts.length > 1 && !["create", "show"].includes(pathParts[1])
-        ? pathParts[1]
-        : null;
-
-    const action = pathParts.includes("create")
-      ? "create"
-      : pathParts.includes("show")
-        ? "show"
-        : recordId
-          ? "edit"
-          : "list";
-
-    return {
-      resource,
-      recordId,
-      action,
-    };
-  }, [hookResource, hookRecord, location.pathname]);
+  const pageContext = useChatPageContext();
 
   const context = isContextEnabled ? pageContext : undefined;
 

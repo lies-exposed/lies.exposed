@@ -44,6 +44,8 @@ export const sendChatMessageStream = (
     onRawEvent?: (event: unknown) => void;
     /** Aborted when the client stops the turn: cancels the run and model call. */
     signal?: AbortSignal;
+    /** Client id to store the user message under, to recognise a retry. */
+    userMessageId?: string;
   },
 ) => {
   return async function* (ctx: AgentContext): AsyncGenerator<ChatStreamEvent> {
@@ -85,6 +87,8 @@ export const sendChatMessageStream = (
     // duplicates when LangGraph or the provider sends both per-token deltas
     // AND a final "summary" chunk that replays the full response.
     let visibleContent = "";
+    // keeps text from before and after a tool call from running together
+    let toolSinceText = false;
     // Tool calls seen in this turn, keyed by run id (start args + end result)
     const toolCalls = new Map<string, ToolCallTrace>();
 
@@ -95,7 +99,7 @@ export const sendChatMessageStream = (
         conversationId,
         agentType: payload.agent_type,
         userMessage: {
-          id: uuid(),
+          id: payload.userMessageId ?? uuid(),
           content: payload.message,
           role: "user",
           timestamp: new Date().toISOString(),
@@ -269,12 +273,15 @@ export const sendChatMessageStream = (
             for (const e of events) {
               yield e;
               if (e.type === "content_delta" && !e.thinking) {
-                visibleContent += e.content ?? "";
+                const paragraph = toolSinceText && visibleContent ? "\n\n" : "";
+                visibleContent += paragraph + (e.content ?? "");
+                toolSinceText = false;
               }
               if (
                 (e.type === "tool_call_start" || e.type === "tool_call_end") &&
                 e.tool_call
               ) {
+                toolSinceText = true;
                 const prev = toolCalls.get(e.tool_call.id);
                 toolCalls.set(e.tool_call.id, {
                   name: e.tool_call.name,

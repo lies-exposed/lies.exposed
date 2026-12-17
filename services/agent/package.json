@@ -46,6 +46,8 @@
     "src/**/*.(ts|tsx|js|jsx)": "eslint --cache --fix"
   },
   "dependencies": {
+    "@ag-ui/core": "^1.0.5",
+    "@ag-ui/encoder": "^1.0.5",
     "@langchain/anthropic": "^1.6.9",
     "@langchain/mcp-adapters": "^2.0.3",
     "@langchain/openai": "^1.8.8",
@@ -70,6 +72,7 @@
     "puppeteer-extra": "^3.3.6"
   },
   "devDependencies": {
+    "@ag-ui/client": "^1.0.5",
     "@liexp/eslint-config": "workspace:*",
     "@liexp/test": "workspace:*",
     "@types/cors": "^2.8.18",
@@ -81,6 +84,7 @@
     "@typescript/native": "npm:typescript@^7.0.2",
     "eslint": "^10.17.0",
     "msw": "^3.0.10",
+    "rxjs": "^7.8.2",
     "supertest": "^7.3.2",
     "tsx": "^4.23.15",
     "typescript": "npm:@typescript/typescript6@^6.0.2",

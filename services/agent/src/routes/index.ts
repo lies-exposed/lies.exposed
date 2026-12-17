@@ -1,4 +1,5 @@
 import express from "express";
+import { MakeAgUiRoute } from "./chat/ag-ui.controller.js";
 import {
   MakeSendChatMessageRoute,
   MakeListChatConversationsRoute,
@@ -17,6 +18,7 @@ export const createRoutes = (ctx: AgentContext) => {
   // Chat routes
   MakeSendChatMessageRoute(router, ctx);
   MakeSendChatMessageStreamRoute(router, ctx);
+  MakeAgUiRoute(router, ctx);
   MakeListChatConversationsRoute(router, ctx);
   MakeGetChatConversationRoute(router, ctx);
   MakeDeleteChatConversationRoute(router, ctx);

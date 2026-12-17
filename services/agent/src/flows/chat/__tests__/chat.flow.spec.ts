@@ -1001,6 +1001,26 @@ describe("chat.flow", () => {
       expect(addMemory).not.toHaveBeenCalled();
     });
 
+    test("separates the text written before and after a tool call", async () => {
+      ctx = createMockContext({
+        agentFactory: vi.fn().mockReturnValue(
+          TE.right({
+            invoke: vi.fn(),
+            streamEvents: vi.fn().mockImplementation(function* () {
+              yield chatModelEvent("Searching.");
+              yield toolStartEvent("find_actors", {});
+              yield toolEndEvent("find_actors", "none");
+              yield chatModelEvent("Found none.");
+            }),
+          }),
+        ),
+      });
+
+      const events = (await collect(ctx)) as { content?: string }[];
+
+      expect(events.at(-1)?.content).toBe("Searching.\n\nFound none.");
+    });
+
     test("saves the turn when the consumer disconnects mid-stream", async () => {
       const id = "11111111-1111-4111-8111-444444444444";
       const stream = sendChatMessageStream({
@@ -1304,6 +1324,7 @@ describe("chat.flow", () => {
         message: "hello",
         conversation_id: id,
         signal: controller.signal,
+        userMessageId: "client-1",
       })(ctx)) {
         events.push(e);
       }
@@ -1314,6 +1335,7 @@ describe("chat.flow", () => {
       const stored =
         get._tag === "Right" && O.isSome(get.right) ? get.right.value : null;
       expect(stored?.messages.at(-1)?.content).toContain("stopped by the user");
+      expect(stored?.messages.at(-2)?.id).toBe("client-1");
     });
 
     test("yields error event when streamEvents throws", async () => {
