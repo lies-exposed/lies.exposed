@@ -1,5 +1,6 @@
 import { LinkEntity } from "@liexp/backend/lib/entities/Link.entity.js";
 import { UserEntity } from "@liexp/backend/lib/entities/User.entity.js";
+import { ServerError } from "@liexp/backend/lib/errors/ServerError.js";
 import { fromURL } from "@liexp/backend/lib/flows/links/link.flow.js";
 import {
   FIND_LINKS,
@@ -16,6 +17,9 @@ import { Schema } from "effect";
 import * as O from "effect/Option";
 import { defineMcpTool } from "./helpers.js";
 import type { ServerContext } from "#context/context.type.js";
+
+const toErrorMessage = (e: unknown): string =>
+  e instanceof Error ? e.message : (JSON.stringify(e) ?? "Unknown error");
 
 const linkToOutput = (link: LinkEntity) => ({
   id: link.id,
@@ -179,6 +183,30 @@ export const registerLinksTools = (server: McpServer, ctx: ServerContext) => {
             description: undefined,
             type: "image/jpeg" as const,
           })(ctx),
+          // Normalize the error type so the persistence steps below
+          // compose (fromURL fails with APIError | ServerError).
+          fp.TE.mapLeft((e) => ServerError.of([toErrorMessage(e)])),
+          // fromURL only builds the entity: persist it so the link is
+          // findable by find_links and referenceable by other tools
+          // (HOM-1915). The fabricated creator user is never saved, and
+          // the FK is nullable, so drop the attribution instead of
+          // failing the save on a missing user row.
+          fp.TE.chain((link) => {
+            link.creator = null;
+            return pipe(
+              ctx.db.save(LinkEntity, [link]),
+              fp.TE.mapLeft((e) => ServerError.of([toErrorMessage(e)])),
+            );
+          }),
+          fp.TE.chain(([link]) =>
+            pipe(
+              ctx.db.findOneOrFail(LinkEntity, {
+                where: { id: link.id },
+                relations: { image: true, keywords: true, events: true },
+              }),
+              fp.TE.mapLeft((e) => ServerError.of([toErrorMessage(e)])),
+            ),
+          ),
           fp.TE.map((link) => ({
             link: linkToOutput(link),
             created: true,

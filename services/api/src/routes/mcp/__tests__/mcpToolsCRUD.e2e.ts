@@ -606,6 +606,46 @@ describe("MCP CRUD Tools E2E Tests", () => {
         }),
       ).rejects.toThrow();
     });
+
+    test("editEvent - links: accepts existing UUIDs, reports missing ones (HOM-1915)", async () => {
+      const suffix = Math.random().toString(36).slice(2, 8);
+      const created = (await callMcpTool(
+        Test,
+        serviceClientToken,
+        "create_event",
+        {
+          type: "Uncategorized",
+          title: "HOM-1915 links regression event",
+          date: "2024-01-01",
+        },
+      )) as { event: { id: string } };
+
+      const link = (await callMcpTool(Test, serviceClientToken, "create_link", {
+        url: `https://example.com/hom-1915-event-${suffix}`,
+      })) as { link: { id: string } };
+
+      // a valid link UUID must be accepted and reflected on the event
+      const edited = (await callMcpTool(
+        Test,
+        serviceClientToken,
+        "edit_event",
+        {
+          id: created.event.id,
+          links: [link.link.id],
+        },
+      )) as { event: { id: string; links: string[] } };
+      expect(edited.event.id).toBe(created.event.id);
+      expect(edited.event.links).toEqual([link.link.id]);
+
+      // before the fix, a nonexistent link UUID failed with the opaque
+      // "Failed to edit event: Failed to edit event" (raw FK violation)
+      await expect(
+        callMcpTool(Test, serviceClientToken, "edit_event", {
+          id: created.event.id,
+          links: ["00000000-0000-4000-8000-000000000000"],
+        }),
+      ).rejects.toThrow(/Link not found/);
+    });
   });
 
   // ============================================================
@@ -644,6 +684,28 @@ describe("MCP CRUD Tools E2E Tests", () => {
       await expect(
         callMcpTool(Test, serviceClientToken, "create_link", {}),
       ).rejects.toThrow();
+    });
+
+    test("createLink - persists the link so find_links can retrieve it (HOM-1915)", async () => {
+      const suffix = Math.random().toString(36).slice(2, 8);
+      const created = (await callMcpTool(
+        Test,
+        serviceClientToken,
+        "create_link",
+        {
+          url: `https://example.com/hom-1915-${suffix}`,
+        },
+      )) as { link: { id: string }; created: boolean };
+
+      expect(created.created).toBe(true);
+      expect(created.link.id).toBeTruthy();
+
+      // the link must be really persisted: fetchable by id
+      const found = (await callMcpTool(Test, serviceClientToken, "find_links", {
+        ids: [created.link.id],
+      })) as { links: { id: string }[]; total: number };
+      expect(found.total).toBe(1);
+      expect(found.links[0].id).toBe(created.link.id);
     });
 
     test("editLink - validates input schema (missing id)", async () => {

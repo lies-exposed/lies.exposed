@@ -374,7 +374,9 @@ export const registerEventsTools = (server: McpServer, ctx: ServerContext) => {
         )();
 
         if (fp.E.isLeft(editedResult)) {
-          throw new Error("Failed to edit event");
+          throw new Error(
+            (editedResult.left as Error).message ?? "Failed to edit event",
+          );
         }
 
         return {
