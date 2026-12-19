@@ -184,12 +184,7 @@ vi.mock("./components/CustomAppBar.js", () => ({
   CustomAppBar: () => null,
 }));
 
-vi.mock("./components/chat/AdminChat.js", () => ({
-  AdminChat: () => null,
-}));
-
 vi.mock("./components/chat/AssistantChat.js", () => ({
-  ASSISTANT_UI_FLAG: "chat:assistant-ui",
   AssistantChat: () => null,
   AssistantChatPanel: () => null,
 }));

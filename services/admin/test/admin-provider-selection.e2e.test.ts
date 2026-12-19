@@ -73,7 +73,7 @@ describe("Admin Provider Selection E2E", () => {
 
     it("should accept streaming chat request with aiConfig", async () => {
       const response = await AdminTest.req
-        .post("/api/proxy/agent/chat/message/stream")
+        .post("/api/proxy/agent/chat/ag-ui")
         .send({
           message: "Test message",
           conversation_id: "test-conv-123",
@@ -103,7 +103,7 @@ describe("Admin Provider Selection E2E", () => {
 
     it("should accept streaming chat without aiConfig (backward compatibility)", async () => {
       const response = await AdminTest.req
-        .post("/api/proxy/agent/chat/message/stream")
+        .post("/api/proxy/agent/chat/ag-ui")
         .send({
           message: "Streaming without provider",
           conversation_id: "conv-456",
@@ -222,7 +222,7 @@ describe("Admin Provider Selection E2E", () => {
 
     it("should work with legacy request structure", async () => {
       const response = await AdminTest.req
-        .post("/api/proxy/agent/chat/message/stream")
+        .post("/api/proxy/agent/chat/ag-ui")
         .send({
           message: "Legacy format",
           conversation_id: null,
@@ -296,9 +296,9 @@ describe("Admin Provider Selection E2E", () => {
       expect([200, 401, 500]).toContain(response.status);
     });
 
-    it("should accept requests to /api/proxy/agent/chat/message/stream endpoint", async () => {
+    it("should accept requests to /api/proxy/agent/chat/ag-ui endpoint", async () => {
       const response = await AdminTest.req
-        .post("/api/proxy/agent/chat/message/stream")
+        .post("/api/proxy/agent/chat/ag-ui")
         .send({ message: "test" })
         .expect([200, 401, 500]);
 

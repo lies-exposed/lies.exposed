@@ -12,7 +12,7 @@ Content management SPA: react-admin 5.x, Vite 7.x, CRUD for all platform resourc
 | Main admin component | `services/admin/src/AdminPage.tsx` |
 | Resource pages | `services/admin/src/pages/<resource>/` |
 | AI chat integration | `services/admin/src/components/chat/` |
-| Streaming chat hook | `services/admin/src/hooks/useStreamingChat.ts` |
+| Chat hooks (streaming, compact, context) | `services/admin/src/hooks/chat/` |
 | Theme | `services/admin/src/theme.ts` |
 | UI components | `packages/@liexp/ui/src/` (import from `lib/`) |
 

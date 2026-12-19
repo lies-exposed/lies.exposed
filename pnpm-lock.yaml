@@ -1134,9 +1134,6 @@ importers:
       fp-ts:
         specifier: ^2.16.10
         version: 2.16.11
-      openai:
-        specifier: ^7.71.0
-        version: 7.71.0(@aws-sdk/credential-provider-node@3.972.102)(@smithy/signature-v4@5.7.6)(undici@8.12.3)(ws@8.23.0)(zod@4.6.7)
       react:
         specifier: ^19.2.0
         version: 19.3.1

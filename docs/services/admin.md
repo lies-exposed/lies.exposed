@@ -33,7 +33,8 @@ services/admin/
 │   │   ├── chat/         # AI chat integration
 │   │   └── MergedEventPreview.tsx
 │   ├── hooks/
-│   │   └── useStreamingChat.ts
+│   │   ├── useChatConversations.ts
+│   │   └── chat/           # chat hooks (settings, streaming, compact, context)
 │   ├── pages/            # Admin pages by resource
 │   │   ├── actors/
 │   │   ├── areas/
@@ -100,7 +101,7 @@ The admin uses react-admin `Resource` components for CRUD operations:
 
 ## AI Chat Integration
 
-The admin includes an AI chat assistant (`components/chat/AdminChat.tsx`):
+The admin includes an AI chat assistant (`components/chat/AssistantChat.tsx`), built on assistant-ui and the AG-UI protocol:
 - Streaming chat with Server-Sent Events
 - Context-aware assistance (current resource/record)
 - Tool call visualization
@@ -118,7 +119,7 @@ The admin service includes an Express server that proxies AI agent requests:
 ```typescript
 // Key routes (server/routes/agent-proxy.routes.ts)
 POST   /api/proxy/agent/chat/message        # Send chat message
-POST   /api/proxy/agent/chat/message/stream # Streaming chat (SSE)
+POST   /api/proxy/agent/chat/ag-ui          # AG-UI streaming chat (SSE)
 GET    /api/proxy/agent/chat/conversations  # List conversations
 GET    /api/proxy/agent/chat/conversations/:id
 DELETE /api/proxy/agent/chat/conversations/:id

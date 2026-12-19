@@ -604,9 +604,7 @@ export const AssistantChat: React.FC<{
   );
 };
 
-/** Set to "1" in localStorage to use this chat as the side panel */
-export const ASSISTANT_UI_FLAG = "chat:assistant-ui";
-
+/** The side-panel chat: a floating button that opens the AssistantChat panel */
 export const AssistantChatPanel: React.FC<{
   chatOpen: boolean;
   onToggleChat: () => void;
