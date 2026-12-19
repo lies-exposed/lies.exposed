@@ -19,6 +19,7 @@ import {
   LoadingPage,
   NumberInput,
   SavedQueriesList,
+  SelectInput,
   SimpleForm,
   TextInput,
   useGetIdentity,
@@ -157,6 +158,14 @@ export const LinkCreate: React.FC = () => {
         <URLMetadataInput source="url" type={"Link"} />
         <DateInput source="publishDate" />
         <TextInput source="description" />
+        <SelectInput
+          source="status"
+          choices={Link.Status.members.map((l) => ({
+            id: l.literals[0],
+            name: l.literals[0],
+          }))}
+          defaultValue={Link.DRAFT.literals[0]}
+        />
         <ReferenceArrayEventInput source="events" defaultValue={[]} />
       </SimpleForm>
     </Create>
