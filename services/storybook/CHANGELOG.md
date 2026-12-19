@@ -1,5 +1,30 @@
 # Changelog
 
+## [0.11.0](https://github.com/lies-exposed/lies.exposed/compare/lies.exposed@0.10.0...@liexp/storybook@0.11.0) (2026-12-19)
+
+
+### Features
+
+* **ui:** responsive admin chat conversation UI (HOM-1929) ([#4329](https://github.com/lies-exposed/lies.exposed/issues/4329)) ([0bc5343](https://github.com/lies-exposed/lies.exposed/commit/0bc534373ceb874756d7267c5ffc06965e61c908))
+
+
+### Miscellaneous
+
+* **deps:** bump eslint deps to latest patches ([#4292](https://github.com/lies-exposed/lies.exposed/issues/4292)) ([5dc39cc](https://github.com/lies-exposed/lies.exposed/commit/5dc39cc60240a207cc356aa29a0395ca492dbbd7))
+* **deps:** bump vitest deps to latest patches ([#4291](https://github.com/lies-exposed/lies.exposed/issues/4291)) ([8836888](https://github.com/lies-exposed/lies.exposed/commit/8836888e6b10ff078a535b7c83275d2d6f27ab86))
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * dependencies
+    * @liexp/io bumped to 0.11.0
+    * @liexp/shared bumped to 0.11.0
+    * @liexp/test bumped to 0.11.0
+    * @liexp/ui bumped to 0.11.0
+  * devDependencies
+    * @liexp/eslint-config bumped to 0.11.0
+
 ## [0.10.0](https://github.com/lies-exposed/lies.exposed/compare/lies.exposed@0.9.0...@liexp/storybook@0.10.0) (2026-12-11)
 
 
