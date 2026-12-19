@@ -1,9 +1,13 @@
 import { type ChatMessage } from "@liexp/io/lib/http/Chat.js";
 import type React from "react";
+import { useState } from "react";
 import { createPortal } from "react-dom";
 import { styled } from "../../theme/index.js";
 import {
   Box,
+  Button,
+  Drawer,
+  IconButton,
   Paper,
   Icons,
   Switch,
@@ -15,6 +19,7 @@ import { ChatHeader } from "./ChatHeader.js";
 import { ChatInput } from "./ChatInput.js";
 import { JumpToLatest, RegenerateButton } from "./ChatTail.js";
 import { ContentMessage } from "./ContentMessage.js";
+import { ConversationList } from "./ConversationList.js";
 import { ErrorDisplay } from "./ErrorDisplay.js";
 import { LoadingMessage } from "./LoadingMessage.js";
 import { ProviderSelector, type AIProvider } from "./ProviderSelector.js";
@@ -61,8 +66,9 @@ const ChatModal = styled(Paper, {
 }>(({ theme, isFullSize, isPanel, isInline, isPage }) =>
   isPage
     ? {
-        // fills the window below the host app bar
-        height: `calc(100dvh - ${theme.spacing(9)})`,
+        // fills its PageLayout slot below the host app bar
+        flex: 1,
+        height: "100%",
         width: "100%",
         maxWidth: 800,
         margin: "0 auto",
@@ -115,6 +121,27 @@ const ChatModal = styled(Paper, {
           transition: "all 0.3s ease-in-out",
         },
 );
+
+const PageLayout = styled(Box)(({ theme }) => ({
+  display: "flex",
+  width: "100%",
+  height: `calc(100dvh - ${theme.spacing(9)})`,
+  overflow: "hidden",
+}));
+
+const ConversationRail = styled(Box)(({ theme }) => ({
+  display: "none",
+  [theme.breakpoints.up("md")]: {
+    display: "flex",
+    flexDirection: "column",
+    flexShrink: 0,
+    width: 320,
+    gap: theme.spacing(1),
+    padding: theme.spacing(1),
+    borderRight: `1px solid ${theme.palette.divider}`,
+    overflowY: "auto",
+  },
+}));
 
 const MessagesContainer = styled(Box)(({ theme }) => ({
   flex: 1,
@@ -332,6 +359,23 @@ export const ChatUI: React.FC<ChatUIProps> = ({
     scrollToBottom,
   } = useStickToBottom([messages, streamingMessage]);
 
+  // Conversation history: side rail on desktop, temporary drawer on mobile
+  const hasConversationControls = Boolean(
+    conversations ??
+    recordConversations ??
+    onSelectConversation ??
+    onNewConversation ??
+    onDeleteConversation ??
+    conversationsLoading ??
+    conversationsError ??
+    false,
+  );
+  const [mobileConversationsOpen, setMobileConversationsOpen] = useState(false);
+  const handleSelectConversation = (id: string): void => {
+    setMobileConversationsOpen(false);
+    onSelectConversation?.(id);
+  };
+
   // Offer "Regenerate" once the assistant has answered the last user message
   const lastMessage = messages[messages.length - 1];
   const showRegenerate =
@@ -342,7 +386,13 @@ export const ChatUI: React.FC<ChatUIProps> = ({
     (lastMessage?.role === "assistant" || lastMessage?.role === "tool");
 
   const messageList = (
-    <MessagesContainer ref={containerRef} onScroll={onScroll}>
+    <MessagesContainer
+      ref={containerRef}
+      onScroll={onScroll}
+      role="log"
+      aria-live="polite"
+      aria-label="Chat messages"
+    >
       {messages.length === 0 && <WelcomeMessage message={welcomeMessage} />}
 
       {messages.flatMap((message) => {
@@ -477,7 +527,9 @@ export const ChatUI: React.FC<ChatUIProps> = ({
         onCompact={onCompact}
         isCompacting={isCompacting}
         conversations={conversations}
-        onSelectConversation={onSelectConversation}
+        onSelectConversation={
+          hasConversationControls ? handleSelectConversation : undefined
+        }
         activeConversationId={activeConversationId}
         onNewConversation={onNewConversation}
         onDeleteConversation={onDeleteConversation}
@@ -486,6 +538,25 @@ export const ChatUI: React.FC<ChatUIProps> = ({
         conversationsError={conversationsError}
         onRetryConversations={onRetryConversations}
       />
+
+      {mode === "page" && hasConversationControls && (
+        <Box
+          sx={{
+            display: { xs: "flex", md: "none" },
+            px: 1.5,
+            py: 1,
+            borderBottom: (theme) => `1px solid ${theme.palette.divider}`,
+          }}
+        >
+          <Button
+            size="small"
+            startIcon={<Icons.MenuIcon />}
+            onClick={() => setMobileConversationsOpen(true)}
+          >
+            Conversations
+          </Button>
+        </Box>
+      )}
 
       {messageList}
 
@@ -594,7 +665,7 @@ export const ChatUI: React.FC<ChatUIProps> = ({
     <div className={className}>
       {/* Floating Chat Button (shown when chat is closed in either mode) */}
       {!isOpen && mode !== "page" && (
-        <FloatingButton onClick={onToggle} elevation={6}>
+        <FloatingButton onClick={onToggle} elevation={6} aria-label="Open chat">
           <Icons.PostAdd />
         </FloatingButton>
       )}
@@ -606,7 +677,64 @@ export const ChatUI: React.FC<ChatUIProps> = ({
           ? panelContent
           : createPortal(panelContent, document.body))}
 
-      {isOpen && mode === "page" && panelContent}
+      {isOpen && mode === "page" && (
+        <PageLayout>
+          {hasConversationControls && (
+            <ConversationRail>
+              <ConversationList
+                conversations={conversations}
+                recordConversations={recordConversations}
+                activeConversationId={activeConversationId}
+                conversationsLoading={conversationsLoading}
+                conversationsError={conversationsError}
+                onSelectConversation={handleSelectConversation}
+                onNewConversation={onNewConversation}
+                onDeleteConversation={onDeleteConversation}
+                onRetryConversations={onRetryConversations}
+              />
+            </ConversationRail>
+          )}
+          {panelContent}
+          <Drawer
+            anchor="left"
+            open={mobileConversationsOpen}
+            onClose={() => setMobileConversationsOpen(false)}
+            ModalProps={{ keepMounted: false }}
+            PaperProps={{ sx: { width: 320, maxWidth: "85vw", p: 1.5 } }}
+          >
+            <Box
+              sx={{
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "space-between",
+                mb: 1,
+              }}
+            >
+              <Typography variant="subtitle2" id="mobile-conversations-title">
+                Conversations
+              </Typography>
+              <IconButton
+                aria-label="Close conversations list"
+                onClick={() => setMobileConversationsOpen(false)}
+              >
+                <Icons.Close />
+              </IconButton>
+            </Box>
+            <ConversationList
+              label="Conversations"
+              conversations={conversations}
+              recordConversations={recordConversations}
+              activeConversationId={activeConversationId}
+              conversationsLoading={conversationsLoading}
+              conversationsError={conversationsError}
+              onSelectConversation={handleSelectConversation}
+              onNewConversation={onNewConversation}
+              onDeleteConversation={onDeleteConversation}
+              onRetryConversations={onRetryConversations}
+            />
+          </Drawer>
+        </PageLayout>
+      )}
 
       {/* Chat Modal (modal mode) */}
       {isOpen &&
