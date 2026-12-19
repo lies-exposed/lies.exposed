@@ -389,7 +389,7 @@ describe("AssistantChat", () => {
 
     await userEvent.click(await screen.findByTitle("History"));
     const deleteButton = screen.getByRole("button", {
-      name: "Delete conversation",
+      name: /^Delete conversation/,
     });
     await userEvent.click(deleteButton);
     await waitFor(() => expect(deleted[0]).toMatch(/conversations\/past$/));
