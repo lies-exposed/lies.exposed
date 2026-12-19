@@ -383,11 +383,15 @@ describe("AssistantChat", () => {
     renderChat();
 
     await userEvent.click(screen.getByTitle("History"));
-    await userEvent.click(await screen.findByText("old topic"));
+    const item = await screen.findByRole("menuitem", { name: /old topic/i });
+    await userEvent.click(item);
     expect(localStorage.getItem("assistant-chat-thread")).toBe("past");
 
     await userEvent.click(await screen.findByTitle("History"));
-    await userEvent.click(screen.getByTitle("Delete conversation"));
+    const deleteButton = screen.getByRole("button", {
+      name: "Delete conversation",
+    });
+    await userEvent.click(deleteButton);
     await waitFor(() => expect(deleted[0]).toMatch(/conversations\/past$/));
     await waitFor(() =>
       expect(localStorage.getItem("assistant-chat-thread")).not.toBe("past"),
