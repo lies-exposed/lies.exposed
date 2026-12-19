@@ -141,6 +141,61 @@ export const Conversation: Story = {
   },
 };
 
+// Page-mode chat: two-pane layout with a conversation rail (desktop) / drawer (mobile)
+export const PageModeWithConversations: Story = {
+  render: (args) => <InteractiveChatUI {...args} />,
+  args: {
+    isOpen: true,
+    mode: "page",
+    messages: [
+      {
+        id: "1",
+        role: "user",
+        content: "Can you summarise the saved links about climate policy?",
+        timestamp: new Date(Date.now() - 300000).toISOString(),
+      },
+      {
+        id: "2",
+        role: "assistant",
+        content:
+          "Sure! Here are the main themes across the saved climate-policy links:\n\n1. **Renewables** — most sources favour solar and wind expansion\n2. **Carbon pricing** — debate between carbon tax and cap-and-trade\n3. **Transport** — several links discuss electrification targets",
+        timestamp: new Date(Date.now() - 240000).toISOString(),
+      },
+    ],
+    inputValue: "",
+    isLoading: false,
+    conversations: [
+      {
+        id: "c1",
+        title: "Climate policy summary",
+        updatedAt: new Date(Date.now() - 3600000).toISOString(),
+      },
+      {
+        id: "c2",
+        title: "Election fact-checks",
+        updatedAt: new Date(Date.now() - 86400000).toISOString(),
+      },
+      {
+        id: "c3",
+        title: "Local council budgets",
+        updatedAt: new Date(Date.now() - 6 * 86400000).toISOString(),
+      },
+    ],
+    recordConversations: [
+      {
+        id: "r1",
+        title: "Links about climate policy",
+        updatedAt: new Date(Date.now() - 7200000).toISOString(),
+        modified: true,
+      },
+    ],
+    activeConversationId: "c1",
+    onSelectConversation: () => {},
+    onNewConversation: () => {},
+    onDeleteConversation: () => {},
+  },
+};
+
 // Chat with system message
 export const WithSystemMessage: Story = {
   render: (args) => <InteractiveChatUI {...args} />,

@@ -145,6 +145,7 @@ This document categorizes all 384 components in `packages/@liexp/ui/src/componen
 | **ChatUI** | messages, onSend | Main chat interface | Admin | ⚠️ |
 | **ChatInput** | value, onChange, onSend | Chat input bar | Admin | ⚠️ |
 | **ChatHeader** | title, onClose | Chat window header | Admin | ⚠️ |
+| **ConversationList** | conversations, activeConversationId, onSelect | Conversation history listbox (rail + mobile drawer) | Admin | ✅ |
 | **MessageBubble** | message, isUser | Single message bubble | Admin | ⚠️ |
 | **ContentMessage** | content | System content message | Admin | ⚠️ |
 | **ToolMessage** | tool, result | Tool execution message | Admin | ⚠️ |
