@@ -455,9 +455,9 @@ export const registerAgentProxyRoutes = (
   );
 
   /**
-   * POST /api/proxy/agent/chat/message/stream
+   * POST /api/proxy/agent/chat/ag-ui
    *
-   * Proxy streaming chat messages to agent service with M2M authentication.
+   * Proxy AG-UI streaming chat messages to agent service with M2M authentication.
    * Returns Server-Sent Events (SSE) stream with tool calls and responses.
    * - Requires authentication (AdminRead permission)
    * - Rate limited per authenticated user
@@ -465,8 +465,7 @@ export const registerAgentProxyRoutes = (
    * - Streams events in real-time to client
    */
   router.post(
-    // /chat/ag-ui shares the SSE pass-through
-    ["/chat/message/stream", "/chat/ag-ui"],
+    "/chat/ag-ui",
     authenticationHandler([AdminRead.literals[0]])(ctx),
     chatRateLimiter,
     auditMiddleware,
@@ -718,17 +717,6 @@ export const registerAgentProxyRoutes = (
    * POST only is supported
    */
   router.all("/chat/message", (_req: Request, res: Response) => {
-    res.status(405).json({
-      error: "Method not allowed",
-      message: "POST requests only",
-    });
-  });
-
-  /**
-   * Reject unsupported HTTP methods for /chat/message/stream
-   * POST only is supported
-   */
-  router.all("/chat/message/stream", (_req: Request, res: Response) => {
     res.status(405).json({
       error: "Method not allowed",
       message: "POST requests only",

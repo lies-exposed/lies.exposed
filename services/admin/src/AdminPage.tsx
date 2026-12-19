@@ -48,11 +48,9 @@ import { Route } from "react-router";
 import { ChatPanelContext } from "./components/ChatPanelContext.js";
 import { CustomAppBar } from "./components/CustomAppBar.js";
 import { LayoutError } from "./components/LayoutError.js";
-import { AdminChat } from "./components/chat/AdminChat.js";
 import {
   AssistantChat,
   AssistantChatPanel,
-  ASSISTANT_UI_FLAG,
 } from "./components/chat/AssistantChat.js";
 import { createAdminThemeOptions } from "./theme.js";
 
@@ -418,10 +416,7 @@ const MyLayout: React.FC<LayoutProps> = ({ children, ...props }) => {
     onToggleChat: () => {},
   };
 
-  const ChatPanel =
-    localStorage.getItem(ASSISTANT_UI_FLAG) === "1"
-      ? AssistantChatPanel
-      : AdminChat;
+  const ChatPanel = AssistantChatPanel;
 
   return (
     <Layout {...props} menu={MyMenu} appBar={CustomAppBar} error={LayoutError}>

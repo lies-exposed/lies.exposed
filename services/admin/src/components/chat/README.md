@@ -1,105 +1,49 @@
-# AdminChat Component
+# Assistant Chat
 
-The AdminChat component provides an integrated AI assistant for the lies.exposed admin interface.
+The admin interface's AI assistant is built on [assistant-ui](https://www.assistant-ui.com)
+and the [AG-UI](https://docs.ag-ui.com) protocol. It is the default (and only) chat
+implementation — the legacy `AdminChat` component and its hooks were removed.
 
-## Features
+## Components
 
-- **Floating Chat Button**: Always accessible chat interface
-- **Real-time AI Responses**: Connects to the agent service for intelligent responses
-- **Conversation History**: Maintains chat history within the session
-- **Error Handling**: Graceful error handling with user-friendly messages
-- **Responsive Design**: Works on desktop and mobile devices
+- `AssistantChat.tsx`
+  - `AssistantChat` — the chat page rendered at `/#/assistant-chat` (no page context).
+  - `AssistantChatPanel` — the panel variant embedded in the admin layout; selected
+    unconditionally by `AdminPage.tsx`.
 
-## Usage
-
-The AdminChat component is automatically integrated into the admin interface. It appears as a floating chat button in the bottom-right corner.
-
-```tsx
-import { AdminChat } from "./components/chat/AdminChat.js";
-
-// Usage in the admin layout
-export const AdminLayout = () => {
-  return (
-    <div>
-      {/* Your admin content */}
-      <AdminChat />
-    </div>
-  );
-};
-```
-
-## Configuration
-
-The component automatically detects the environment and uses the appropriate agent service URL:
-
-- **Development**: `http://localhost:3003` (local agent service)
-- **Production**: `http://agent.liexp.dev` (deployed agent service)
+Both wrap the shared `ChatUI` component from `@liexp/ui`, which provides the
+conversation list, responsive layout (rail at MUI `md` >= 900px, drawer below) and
+the accessible listbox (roving tabindex).
 
 ## Agent Service Integration
 
-The AdminChat component communicates with the agent service via HTTP requests to the `/v1/chat/message` endpoint.
+The chat talks to the agent service through the admin proxy
+(`src/server/routes/agent-proxy.routes.ts`):
 
-### Request Format
+| Proxy route | Purpose |
+|-------------|---------|
+| `POST /api/proxy/agent/chat/ag-ui` | AG-UI streaming chat (SSE pass-through) |
+| `GET /api/proxy/agent/chat/conversations` | List conversations |
+| `GET /api/proxy/agent/chat/conversations/:id` | Load a conversation history |
+| `DELETE /api/proxy/agent/chat/conversations/:id` | Delete a conversation |
+| `POST /api/proxy/agent/chat/compact` | Summarize a conversation into a new one |
+| `GET /api/proxy/agent/providers` | List available AI providers and models |
 
-```json
-{
-  "message": "User's message",
-  "conversation_id": "default"
-}
-```
+The proxy adds M2M authentication, per-user rate limiting and request auditing with
+correlation IDs.
 
-### Response Format
+## Supporting hooks (`src/hooks/chat/`)
 
-```json
-{
-  "message": "AI assistant response",
-  "conversationId": "default"
-}
-```
-
-## Features
-
-1. **Intelligent Assistance**: The AI assistant can help with:
-   - Understanding platform features
-   - Fact-checking guidance
-   - Actor and event management
-   - Data analysis questions
-
-2. **Context Awareness**: The assistant understands the lies.exposed platform context and can provide relevant help.
-
-3. **Conversation Management**: Maintains conversation context for better assistance.
-
-## Error Handling
-
-The component includes comprehensive error handling:
-
-- Network connectivity issues
-- Service unavailability
-- Invalid responses
-- User-friendly error messages
-
-## Styling
-
-The component uses Material-UI theming and includes:
-
-- Floating action button design
-- Modal chat interface
-- Message bubbles with proper styling
-- Responsive layout
-- Theme-aware colors
+- `chatSettings.ts` — persisted chat settings (provider/model selection)
+- `streamMessages.ts` — message streaming helpers
+- `toConversationItem.ts` — maps agent conversations to `ConversationList` items
+- `useChatPageContext.ts` — current resource/record context for the chat
+- `useChatCompact.ts` — `callCompactApi`, posts to the compact endpoint
+- `reportChatError.ts` — user-friendly error reporting
 
 ## Dependencies
 
-- React 18+
-- Material-UI
-- lies.exposed UI components
-- Agent service running on port 3003 (development) or agent.liexp.dev (production)
-
-## AssistantChat (preview)
-
-`AssistantChat` is the same assistant built on [assistant-ui](https://www.assistant-ui.com)
-and the [AG-UI](https://docs.ag-ui.com) protocol (`POST /chat/ag-ui` on the agent service).
-`AdminChat` stays the default until this one is validated.
-
-- Page: `/#/assistant-chat` (no page context)
-- Side panel: `localStorage.setItem("chat:assistant-ui", "1")`, then reload
+- React 19, Material-UI
+- `@ag-ui/client`, `@assistant-ui/react`, `@assistant-ui/react-ag-ui`
+- `@liexp/ui` shared `ChatUI` components
+- Agent service (dev: `http://localhost:3003`; prod: `http://agent.liexp.dev`)
