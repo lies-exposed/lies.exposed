@@ -17,14 +17,17 @@ services:
       - reverseproxy
 
   space.liexp.dev:
-    image: minio/minio:RELEASE.2024-08-03T04-33-23Z
-    command: server --console-address ":9001" /data
+    # PGSTY Silo (MinIO fork, hence the MINIO_* names), same digest as home.server.
+    image: &silo-image docker.io/pgsty/silo:RELEASE.2026-11-12T00-00-00Z@sha256:c20d112390b9a9ce8c11b8af95ad35bcaa62f4759663c09c936cd8d2b511f329
+    command: silo server --console-address ":9001" /data
     ports:
       - "9000:9000"
       - "127.0.0.1:9001:9001"
     environment:
       MINIO_ROOT_USER: space-access-key-id
       MINIO_ROOT_PASSWORD: space-access-key-secret-id
+      # Required by Silo when taking over a data directory written by MinIO.
+      MINIO_UPDATE: "off"
       VIRTUAL_HOST: space.liexp.dev
       VIRTUAL_PORT: 9000
     volumes:
@@ -32,11 +35,33 @@ services:
     restart: on-failure
     networks:
       - reverseproxy
-    # healthcheck:
-    #   test: ["CMD", "curl", "-f", "http://space.liexp.dev:9000/minio/health/live"]
-    #   interval: 10s
-    #   timeout: 20s
-    #   retries: 3
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://127.0.0.1:9000/minio/health/ready"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  # One-shot: creates the bucket named by SPACE_BUCKET, then exits.
+  space-init.liexp.dev:
+    image: *silo-image
+    entrypoint: ["/bin/sh", "/init-bucket.sh"]
+    env_file:
+      - ./services/api/.env
+      - path: ./services/api/.env.local
+        required: false
+    environment:
+      MINIO_ROOT_USER: space-access-key-id
+      MINIO_ROOT_PASSWORD: space-access-key-secret-id
+    volumes:
+      - ./resources/s3/init-bucket.sh:/init-bucket.sh:ro
+    # The image declares /data; without this every recreate leaves an empty volume.
+    tmpfs:
+      - /data
+    depends_on:
+      space.liexp.dev:
+        condition: service_healthy
+    networks:
+      - reverseproxy
 
   redis.liexp.dev:
     restart: always
@@ -71,9 +96,14 @@ services:
       retries: 10
       start_period: 15s
     depends_on:
-      - db.liexp.dev
-      - space.liexp.dev
-      - redis.liexp.dev
+      db.liexp.dev:
+        condition: service_started
+      space.liexp.dev:
+        condition: service_started
+      redis.liexp.dev:
+        condition: service_started
+      space-init.liexp.dev:
+        condition: service_completed_successfully
     volumes:
       - api-node-modules:/usr/src/app/node_modules
       - ./packages/@liexp:/usr/src/app/packages/@liexp:ro
@@ -99,9 +129,14 @@ services:
       DB_HOST: db.liexp.dev
       DB_PORT: 5432
     depends_on:
-      - db.liexp.dev
-      - space.liexp.dev
-      - redis.liexp.dev
+      db.liexp.dev:
+        condition: service_started
+      space.liexp.dev:
+        condition: service_started
+      redis.liexp.dev:
+        condition: service_started
+      space-init.liexp.dev:
+        condition: service_completed_successfully
     volumes:
       - worker-node-modules:/usr/src/app/node_modules
       - ./packages/@liexp:/usr/src/app/packages/@liexp:ro
