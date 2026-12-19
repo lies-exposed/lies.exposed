@@ -700,7 +700,10 @@ export const ChatUI: React.FC<ChatUIProps> = ({
             open={mobileConversationsOpen}
             onClose={() => setMobileConversationsOpen(false)}
             ModalProps={{ keepMounted: false }}
-            PaperProps={{ sx: { width: 320, maxWidth: "85vw", p: 1.5 } }}
+            PaperProps={{
+              sx: { width: 320, maxWidth: "85vw", p: 1.5 },
+              "aria-labelledby": "mobile-conversations-title",
+            }}
           >
             <Box
               sx={{
