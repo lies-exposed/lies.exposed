@@ -313,11 +313,10 @@ describe("effectToZodStruct", () => {
     const validResult = zodStruct.blocknote.safeParse(validBlockNote);
     expect(validResult.success).toBe(true);
 
-    // Test with invalid BlockNote document (empty array)
-    // Effect filters are properly converted, so empty arrays should fail
-    const invalidBlockNote: unknown[] = [];
-    const invalidResult = zodStruct.blocknote.safeParse(invalidBlockNote);
-    expect(invalidResult.success).toBe(false); // Empty arrays fail the filter requirement
+    // Test with an empty BlockNote document (an empty array is a valid empty document)
+    const emptyBlockNote: unknown[] = [];
+    const emptyResult = zodStruct.blocknote.safeParse(emptyBlockNote);
+    expect(emptyResult.success).toBe(true); // Empty arrays are valid empty documents
 
     // Test with invalid BlockNote document (not an array)
     // Objects should fail validation as BlockNoteDocument expects an array
@@ -356,8 +355,8 @@ describe("effectToZodStruct", () => {
 
     // Test with invalid data
     expect(zodStruct.title.safeParse(123).success).toBe(false);
-    // Empty arrays fail validation due to the filter requirement
-    expect(zodStruct.blocknote.safeParse([]).success).toBe(false);
+    // Empty arrays are valid (empty) documents
+    expect(zodStruct.blocknote.safeParse([]).success).toBe(true);
     expect(zodStruct.count.safeParse("not a number").success).toBe(false);
   });
 

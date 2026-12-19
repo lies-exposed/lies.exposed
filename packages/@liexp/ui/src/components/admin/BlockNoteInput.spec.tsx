@@ -36,6 +36,19 @@ describe("BlockNoteInput", () => {
     expect(editor.textContent).toBe("[]");
   });
 
+  it("renders an editor on a create form with no record", async () => {
+    render(
+      <TestMemoryRouter>
+        <Form>
+          <BlockNoteInput source="body" />
+        </Form>
+      </TestMemoryRouter>,
+    );
+
+    const editor = await screen.findByTestId("bn-editor");
+    expect(editor.textContent).toBe("[]");
+  });
+
   it("passes an existing document to the editor", async () => {
     const document = [toParagraph("hello")];
 

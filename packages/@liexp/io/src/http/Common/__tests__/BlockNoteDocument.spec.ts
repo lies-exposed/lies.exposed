@@ -27,8 +27,12 @@ describe("BlockNoteDocument codec", () => {
     expectDecodeResult(Schema.decodeUnknownEither(BlockNoteDocument)(blocks));
   });
 
+  test("Should decode an empty document", () => {
+    expectDecodeResult(Schema.decodeUnknownEither(BlockNoteDocument)([]));
+  });
+
   test("Should failed to decode given input", () => {
-    const tags: unknown[] = [];
+    const tags: unknown = "not a blocknote document";
 
     expectDecodeResult(
       Schema.decodeUnknownEither(BlockNoteDocument)(tags),

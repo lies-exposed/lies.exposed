@@ -66,11 +66,12 @@ const RaBlockNoteInput: React.FC<RaBlockNoteInputProps> = ({
     setShowJSONEditor(false);
   };
 
-  // Guard: only render the editor once the record is available AND the field
-  // value is empty or a valid document. Rendering before the record loads or
-  // with invalid content leads to TypeError during render.
+  // Guard: only render the editor when the field value is a valid document
+  // (an empty value counts as valid). Rendering with invalid content leads to a
+  // TypeError during render. A record is not required, so the create form (no
+  // record yet) still shows the editor.
   // See: https://github.com/TypeCellOS/BlockNote/issues/1021
-  if (!record || !value || !Array.isArray(value)) {
+  if (!value || !Array.isArray(value)) {
     return null;
   }
 
