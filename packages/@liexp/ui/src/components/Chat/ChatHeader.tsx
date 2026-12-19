@@ -88,6 +88,7 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
         <IconButton
           size="small"
           title="Delete conversation"
+          aria-label={`Delete conversation: ${conv.title || "Untitled"}`}
           onClick={(e) => {
             e.stopPropagation();
             onDeleteConversation(conv.id);
@@ -123,6 +124,7 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
               color="inherit"
               onClick={onNewConversation}
               title="New conversation"
+              aria-label="New conversation"
             >
               <Icons.AddIcon />
             </IconButton>
@@ -134,6 +136,11 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
                 color="inherit"
                 onClick={handleOpenMenu}
                 title={
+                  conversationsError
+                    ? `History unavailable: ${conversationsError}`
+                    : "History"
+                }
+                aria-label={
                   conversationsError
                     ? `History unavailable: ${conversationsError}`
                     : "History"
@@ -200,6 +207,7 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
               onClick={onCompact}
               disabled={isCompacting}
               title="Compact conversation (summarize and start fresh thread)"
+              aria-label="Compact conversation (summarize and start fresh thread)"
             >
               <Icons.Compress />
             </IconButton>
@@ -209,6 +217,7 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
               color="inherit"
               onClick={onToggleFullSize}
               title={isFullSize ? "Minimize" : "Maximize"}
+              aria-label={isFullSize ? "Minimize" : "Maximize"}
             >
               {isFullSize ? (
                 <Icons.OpenInFull sx={{ transform: "rotate(180deg)" }} />
@@ -217,7 +226,12 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
               )}
             </IconButton>
           )}
-          <IconButton color="inherit" onClick={onToggle} title="Close">
+          <IconButton
+            color="inherit"
+            onClick={onToggle}
+            title="Close"
+            aria-label="Close chat"
+          >
             <Icons.Close />
           </IconButton>
         </Box>

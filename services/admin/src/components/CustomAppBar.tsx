@@ -17,7 +17,12 @@ export const CustomAppBar: React.FC = () => {
   return (
     <AppBar>
       <Box sx={{ flex: 1 }} />
-      <IconButton onClick={onToggleChat} color="inherit" title="AI Chat">
+      <IconButton
+        onClick={onToggleChat}
+        color="inherit"
+        title="AI Chat"
+        aria-label="AI Chat"
+      >
         <ChatIcon />
       </IconButton>
       <ThemeSwitcher />
