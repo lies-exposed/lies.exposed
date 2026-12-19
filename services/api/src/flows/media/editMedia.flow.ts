@@ -96,14 +96,7 @@ export const editMedia = (
               }),
               fp.RTE.map(() => m.thumbnail),
             )
-          : Schema.is(ImageMediaExtra)(extra) && extra.needRegenerateThumbnail
-            ? pipe(
-                MediaPubSub.GenerateThumbnailPubSub.publish({
-                  id: m.id,
-                }),
-                fp.RTE.map(() => m.thumbnail),
-              )
-            : fp.RTE.right(fp.O.getOrElse(() => m.thumbnail)(thumbnail)),
+          : fp.RTE.right(fp.O.getOrElse(() => m.thumbnail)(thumbnail)),
     ),
     fp.RTE.bind("location", ({ media }) => {
       if (O.isSome(transfer)) {
@@ -126,14 +119,14 @@ export const editMedia = (
         fp.RTE.map(() => location),
       );
     }),
-    fp.RTE.chain(({ media, location, thumbnail }) =>
+    fp.RTE.chain(({ media, location, thumbnail: nextThumbnail }) =>
       pipe(
         MediaRepository.save<ServerContext>([
           {
             ...media,
             ...body,
             location,
-            thumbnail,
+            thumbnail: nextThumbnail,
             keywords: body.keywords.map((id) => ({ id })),
             links: body.links.map((id) => ({ id })),
             events: body.events.map((id) => ({
@@ -153,6 +146,26 @@ export const editMedia = (
             id,
           },
         ]),
+        // Published after the save, which would otherwise overwrite the worker's result.
+        // The worker clears the flag when it succeeds.
+        fp.RTE.chainFirst(() => {
+          const hasNewThumbnail =
+            O.isSome(thumbnail) && thumbnail.value !== media.thumbnail;
+          // These write the thumbnail or the extra themselves.
+          const isRewritten = [
+            overrideThumbnail,
+            overrideExtra,
+            transfer,
+            transferThumbnail,
+          ].some(O.isSome);
+
+          return Schema.is(ImageMediaExtra)(extra) &&
+            extra.needRegenerateThumbnail &&
+            !hasNewThumbnail &&
+            !isRewritten
+            ? MediaPubSub.GenerateThumbnailPubSub.publish({ id })
+            : fp.RTE.right(0);
+        }),
       ),
     ),
     fp.RTE.map((mm) => mm[0]),
