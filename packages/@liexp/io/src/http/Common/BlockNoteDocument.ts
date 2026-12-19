@@ -11,7 +11,13 @@ export const BlockNoteBlock = Schema.Struct({
 export type BlockNoteBlock = typeof BlockNoteBlock.Type;
 
 export const BlockNoteDocument = Schema.mutable(Schema.Array(BlockNoteBlock))
-  .pipe(Schema.filter((s) => s.length >= 1 && typeof s[0].type === "string"))
+  .pipe(
+    Schema.filter(
+      // An empty array is a valid (empty) document; a non-empty one must have a
+      // block whose `type` is a string.
+      (s) => s.length === 0 || typeof s[0].type === "string",
+    ),
+  )
   .pipe(Schema.brand("BlockNoteDocument"))
   .annotations({
     title: "BlockNoteDocument",

@@ -107,4 +107,23 @@ describe("Create Actor", () => {
 
     expect(response.status).toEqual(201);
   });
+
+  test("Should create actor from the admin create form (empty excerpt/body)", async () => {
+    const response = await Test.req
+      .post("/v1/actors")
+      .set("Authorization", authorizationToken)
+      .send({
+        _from: "plain",
+        color: "13ac44",
+        fullName: "Verify Person",
+        username: "verify-person",
+        nationalities: [],
+        excerpt: [],
+        body: [],
+        id: "ad6154e6-9a6b-46c0-9bb1-1706577ab4a6",
+        memberIn: [],
+      });
+
+    expect(response.status).toEqual(201);
+  });
 });
