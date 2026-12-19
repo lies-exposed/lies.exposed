@@ -250,6 +250,7 @@ const View: React.FC<ViewProps> = ({
   const isRunning = useAuiState((s) => s.thread.isRunning);
   const input = useAuiState((s) => s.composer.text);
   const wasRunning = React.useRef(false);
+  const [isFullSize, setIsFullSize] = React.useState(false);
 
   React.useEffect(() => {
     if (wasRunning.current && !isRunning) onTurnEnd();
@@ -289,6 +290,8 @@ const View: React.FC<ViewProps> = ({
       isOpen
       mode={mode}
       renderInline
+      isFullSize={isFullSize}
+      onToggleFullSize={() => setIsFullSize((v) => !v)}
       messages={messages}
       annotations={annotations}
       welcomeMessage="Ask me about actors, events, fact-checking, or anything else."
@@ -616,7 +619,17 @@ export const AssistantChatPanel: React.FC<{
       variant="contained"
       aria-label="Open chat"
       onClick={onToggleChat}
-      sx={{ position: "fixed", bottom: 24, right: 24 }}
+      sx={{
+        // FloatingChatButton: 60×60, radius md, elevation 6, primary surface
+        position: "fixed",
+        bottom: 24,
+        right: 24,
+        width: 60,
+        height: 60,
+        minWidth: 60, // overrides the MuiButton min-size theme override
+        borderRadius: "8px",
+        boxShadow: 6,
+      }}
     >
       <Icons.PostAdd />
     </Button>

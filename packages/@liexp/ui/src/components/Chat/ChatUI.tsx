@@ -30,13 +30,14 @@ import { WelcomeMessage } from "./WelcomeMessage.js";
 import { useStickToBottom } from "./useStickToBottom.js";
 
 // Styled components
-const FloatingButton = styled(Paper)(({ theme }) => ({
+/** Floating chat launcher: 60×60, radius md, elevation 6, primary surface */
+export const FloatingButton = styled(Paper)(({ theme }) => ({
   position: "fixed",
   bottom: theme.spacing(3),
   right: theme.spacing(3),
   width: 60,
   height: 60,
-  borderRadius: "50%",
+  borderRadius: theme.spacing(1), // md radius (8px) per the design system
   display: "flex",
   alignItems: "center",
   justifyContent: "center",
@@ -88,11 +89,13 @@ const ChatModal = styled(Paper, {
           // `auto` and the panel would grow with its content instead of
           // scrolling internally.
           position: "fixed",
-          top: theme.spacing(6),
+          // default MUI Toolbar heights: 64px (sm and up), 56px (xs)
+          top: theme.spacing(8),
           right: 0,
-          width: 420,
+          // full-size spans the full width under the app bar (frame D3)
+          width: isFullSize ? "100%" : 420,
           maxWidth: "100%",
-          height: `calc(100dvh - ${theme.spacing(6)})`,
+          height: `calc(100dvh - ${theme.spacing(8)} - env(safe-area-inset-bottom))`,
           zIndex: 1300,
           borderRadius: 0,
           display: "flex",
@@ -105,13 +108,19 @@ const ChatModal = styled(Paper, {
           },
         }
       : {
-          position: isPanel ? "fixed" : isFullSize ? "fixed" : "fixed",
-          top: isPanel || isFullSize ? 0 : "auto",
-          right: isPanel ? 0 : isFullSize ? 0 : theme.spacing(3),
-          bottom: isPanel || isFullSize ? 0 : "auto",
-          left: isPanel ? "auto" : isFullSize ? 0 : "auto",
-          width: isPanel ? 420 : isFullSize ? "100vw" : 400,
-          height: isPanel || isFullSize ? "100vh" : 500,
+          position: "fixed",
+          // full-size sits under the host app bar (design frame D3):
+          // default MUI Toolbar heights 64px (sm and up), 56px (xs)
+          top: isFullSize ? theme.spacing(8) : "auto",
+          right: isFullSize || isPanel ? 0 : theme.spacing(3),
+          bottom: isFullSize || isPanel ? 0 : "auto",
+          left: isFullSize ? 0 : "auto",
+          width: isFullSize ? "100%" : isPanel ? 420 : 400,
+          height: isFullSize
+            ? `calc(100dvh - ${theme.spacing(8)} - env(safe-area-inset-bottom))`
+            : isPanel
+              ? `calc(100dvh - ${theme.spacing(8)} - env(safe-area-inset-bottom))`
+              : 500,
           zIndex: 1300,
           borderRadius: isFullSize || isPanel ? 0 : theme.spacing(2),
           display: "flex",
@@ -119,6 +128,14 @@ const ChatModal = styled(Paper, {
           boxShadow: theme.shadows[8],
           overflow: "hidden",
           transition: "all 0.3s ease-in-out",
+          [theme.breakpoints.down("sm")]: {
+            ...(isFullSize || isPanel
+              ? {
+                  top: theme.spacing(7),
+                  height: `calc(100dvh - ${theme.spacing(7)} - env(safe-area-inset-bottom))`,
+                }
+              : {}),
+          },
         },
 );
 
@@ -514,16 +531,16 @@ export const ChatUI: React.FC<ChatUIProps> = ({
   // Shared panel content (used in both inline and portal rendering)
   const panelContent = (
     <ChatModal
-      isFullSize={false}
+      isFullSize={isFullSize}
       isPanel={true}
       isInline={renderInline}
       isPage={mode === "page"}
     >
       <ChatHeader
         title={title}
-        isFullSize={false}
+        isFullSize={isFullSize}
         onToggle={onToggle}
-        onToggleFullSize={undefined}
+        onToggleFullSize={onToggleFullSize}
         onCompact={onCompact}
         isCompacting={isCompacting}
         conversations={conversations}
