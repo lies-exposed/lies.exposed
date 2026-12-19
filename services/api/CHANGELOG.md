@@ -1,5 +1,38 @@
 # Changelog
 
+## [0.11.0](https://github.com/lies-exposed/lies.exposed/compare/lies.exposed@0.10.0...api@0.11.0) (2026-12-19)
+
+
+### Features
+
+* **api:** delete_media MCP tool for retiring duplicate media ([#4297](https://github.com/lies-exposed/lies.exposed/issues/4297)) ([ddc9b94](https://github.com/lies-exposed/lies.exposed/commit/ddc9b9414115cc9abc846002b2ba7ca54f20f55a))
+
+
+### Bug Fixes
+
+* **api:** decode areas MCP tool input via flow schemas (HOM-1890) ([#4314](https://github.com/lies-exposed/lies.exposed/issues/4314)) ([f7bfcd5](https://github.com/lies-exposed/lies.exposed/commit/f7bfcd5f3fa5d7b4abe26dc4a869a234209a5c18))
+* **api:** keep a picked thumbnail when a media edit asks for regeneration ([#4328](https://github.com/lies-exposed/lies.exposed/issues/4328)) ([7e8120a](https://github.com/lies-exposed/lies.exposed/commit/7e8120adb99a6894242f75aa2bbe5c161cc64406))
+* **api:** persist links created via MCP create_link and surface real edit_event errors (HOM-1915) ([#4325](https://github.com/lies-exposed/lies.exposed/issues/4325)) ([f7d7275](https://github.com/lies-exposed/lies.exposed/commit/f7d7275ede429a31826812b55664ed02c268e3e3))
+
+
+### Miscellaneous
+
+* **deps:** bump eslint deps to latest patches ([#4292](https://github.com/lies-exposed/lies.exposed/issues/4292)) ([5dc39cc](https://github.com/lies-exposed/lies.exposed/commit/5dc39cc60240a207cc356aa29a0395ca492dbbd7))
+* **deps:** bump vitest deps to latest patches ([#4291](https://github.com/lies-exposed/lies.exposed/issues/4291)) ([8836888](https://github.com/lies-exposed/lies.exposed/commit/8836888e6b10ff078a535b7c83275d2d6f27ab86))
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * dependencies
+    * @liexp/backend bumped to 0.11.0
+    * @liexp/core bumped to 0.11.0
+    * @liexp/io bumped to 0.11.0
+    * @liexp/shared bumped to 0.11.0
+  * devDependencies
+    * @liexp/eslint-config bumped to 0.11.0
+    * @liexp/test bumped to 0.11.0
+
 ## [0.10.0](https://github.com/lies-exposed/lies.exposed/compare/lies.exposed@0.9.0...api@0.10.0) (2026-12-11)
 
 

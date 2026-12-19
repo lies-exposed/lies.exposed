@@ -1,5 +1,43 @@
 # Changelog
 
+## [0.11.0](https://github.com/lies-exposed/lies.exposed/compare/lies.exposed@0.10.0...admin@0.11.0) (2026-12-19)
+
+
+### Features
+
+* **admin,ui:** use the shared ChatUI for the AG-UI chat ([#4323](https://github.com/lies-exposed/lies.exposed/issues/4323)) ([77cec66](https://github.com/lies-exposed/lies.exposed/commit/77cec664f8da198a09ba2779ca6104a8c3edd061))
+* **agent,admin:** assistant-ui chat over AG-UI, opt-in beside the current one ([#4300](https://github.com/lies-exposed/lies.exposed/issues/4300)) ([c341e7e](https://github.com/lies-exposed/lies.exposed/commit/c341e7e68a39e7beae677df9652bb01d98e984de))
+* **ui:** responsive admin chat conversation UI (HOM-1929) ([#4329](https://github.com/lies-exposed/lies.exposed/issues/4329)) ([0bc5343](https://github.com/lies-exposed/lies.exposed/commit/0bc534373ceb874756d7267c5ffc06965e61c908))
+
+
+### Bug Fixes
+
+* **admin:** style the assistant-ui chat ([#4322](https://github.com/lies-exposed/lies.exposed/issues/4322)) ([50a7673](https://github.com/lies-exposed/lies.exposed/commit/50a76737fe42f14a0d0778d86f4a0e496f56a5d3))
+* **admin:** wait longer for a silent agent in the chat ([#4324](https://github.com/lies-exposed/lies.exposed/issues/4324)) ([4ece475](https://github.com/lies-exposed/lies.exposed/commit/4ece4754c013ed4edae396dd6e80aa759cbe3981))
+* **agent,admin:** close the remaining chat recovery gaps ([#4295](https://github.com/lies-exposed/lies.exposed/issues/4295)) ([576a5f7](https://github.com/lies-exposed/lies.exposed/commit/576a5f7c507b4ee2b41044df80313e74b243f88d))
+* **agent,admin:** make Stop cancel the model call and close the stopped turn ([#4299](https://github.com/lies-exposed/lies.exposed/issues/4299)) ([5f53902](https://github.com/lies-exposed/lies.exposed/commit/5f5390220b602fbaa6f870e85ba16fb3e373201c))
+* **agent,admin:** make stopped chats continuable and surface stream failures ([#4294](https://github.com/lies-exposed/lies.exposed/issues/4294)) ([9358d2f](https://github.com/lies-exposed/lies.exposed/commit/9358d2fa7ba0b934ad66915ea17dfd510336fc46))
+
+
+### Miscellaneous
+
+* **deps:** bump eslint deps to latest patches ([#4292](https://github.com/lies-exposed/lies.exposed/issues/4292)) ([5dc39cc](https://github.com/lies-exposed/lies.exposed/commit/5dc39cc60240a207cc356aa29a0395ca492dbbd7))
+* **deps:** bump vitest deps to latest patches ([#4291](https://github.com/lies-exposed/lies.exposed/issues/4291)) ([8836888](https://github.com/lies-exposed/lies.exposed/commit/8836888e6b10ff078a535b7c83275d2d6f27ab86))
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * dependencies
+    * @liexp/backend bumped to 0.11.0
+    * @liexp/core bumped to 0.11.0
+    * @liexp/io bumped to 0.11.0
+    * @liexp/shared bumped to 0.11.0
+    * @liexp/ui bumped to 0.11.0
+  * devDependencies
+    * @liexp/eslint-config bumped to 0.11.0
+    * @liexp/test bumped to 0.11.0
+
 ## [0.10.0](https://github.com/lies-exposed/lies.exposed/compare/lies.exposed@0.9.0...admin@0.10.0) (2026-12-11)
 
 
