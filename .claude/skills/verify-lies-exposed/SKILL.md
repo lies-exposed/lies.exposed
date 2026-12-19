@@ -114,7 +114,7 @@ Stops only the processes it started (by recorded session id and start time) and 
 
 - No worker, agent or ai-bot service: queue jobs stay pending, and admin AI buttons and chat do not work.
 - The browser blocks external hosts, but the **API process does not**: features that fetch metadata from a URL, or search Wikipedia or RationalWiki, call out from the server. Stay away from them unless the change needs it.
-- This stack is a stand-in. Not exercised: `compose.yml` and its images (its S3 is still a MinIO image, not Silo), the cluster's Helm chart (resources, probes, persistent volume, root keys), its `storybook` bucket and existing objects, TLS, the Cloudflare tunnel and the `space.lies.exposed` / `*.liexp.dev` hostnames, cross-origin cookie behavior under those names, production builds of web and admin (Vite dev server here), and an existing database with real data.
+- This stack is a stand-in. Not exercised: `compose.yml` and its services (the CLI does not start them), the cluster's Helm chart (resources, probes, persistent volume, root keys), its `storybook` bucket and existing objects, TLS, the Cloudflare tunnel and the `space.lies.exposed` / `*.liexp.dev` hostnames, cross-origin cookie behavior under those names, production builds of web and admin (Vite dev server here), and an existing database with real data.
 
 ## Helpers
 

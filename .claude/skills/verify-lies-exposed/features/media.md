@@ -17,7 +17,7 @@ v sql 'select id, type, location from image'
 curl -o /tmp/readback http://127.0.0.1:19000/public/media/<id>/<file>   # compare sha256sum
 ```
 
-Both fail to save the record at 59d204a (seen 2026-12-19):
+Both fail to save the record at f7d7275 (seen 2026-12-19):
 
 - **`media-upload-image` (and every non-MP4 type):** `POST /v1/uploads/getSignedURL` is 200, then the browser's `PUT` to S3 is 400. The admin sends an `x-amz-acl` header the presigned URL does not sign; Silo answers `headers present in the request which were not signed`. The same URL without that header returns 200.
 - **`media-upload-video` (MP4):** `PUT /v1/uploads-multipart/<id>` is 201 and the object is in S3, byte-identical on read-back. `POST /v1/media` is then 400, because the admin sends the object key as `location` instead of a URL.
