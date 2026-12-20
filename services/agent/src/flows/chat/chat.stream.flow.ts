@@ -14,10 +14,7 @@ import {
 import {
   type ChatErrorMeta,
   captureChatError,
-  captureToolLoop,
   toChatErrorEvent,
-  toToolLoopErrorEvent,
-  TOOL_LOOP_ERROR_CODE,
 } from "./chat.errors.js";
 import { type ChatPayload } from "./chat.flow.js";
 import { closeStoppedTurn } from "./chat.stopped-turn.js";
@@ -28,12 +25,10 @@ import {
   totalTokens,
 } from "./chat.stream.js";
 import {
-  initialToolLoopTracker,
   initialWrapUpState,
   isAbortLikeError,
   nudgeStepThreshold,
   observeWrapUp,
-  trackToolCall,
   WRAP_UP_HINT_MESSAGE,
 } from "./chat.tool-loop.js";
 import { type ToolCallTrace } from "./conversation.resources.js";
@@ -160,14 +155,12 @@ export const sendChatMessageStream = (
         regenerate: payload.regenerate,
       });
 
-      // Loop detection + wrap-up nudge (HOM-1780): repeated near-identical
-      // tool calls stop the turn early with an actionable message instead of
-      // burning the remaining budget; crossing nudgeStepThreshold of the step
+      // Wrap-up nudge (HOM-1780): crossing nudgeStepThreshold of the step
       // budget breaks the run and resumes the same thread with a wrap-up hint.
+      // Tool-loop detection lives in localai-gateway, not here.
       const recursionLimit = recursionLimitOf(ctx);
       const nudgeAt = nudgeStepThreshold(recursionLimit);
       let wrapUp = initialWrapUpState();
-      let loopTracker = initialToolLoopTracker();
       const streamConfig = {
         version: "v2" as const,
         // agent_type/message_id ride along in `configurable` so local tools
@@ -181,17 +174,13 @@ export const sendChatMessageStream = (
         signal: payload.signal,
       };
 
-      type SegmentOutcome =
-        | { outcome: "completed" }
-        | { outcome: "nudge" }
-        | { outcome: "loop"; tool: string; repeats: number };
+      type SegmentOutcome = { outcome: "completed" } | { outcome: "nudge" };
 
       const consumeSegment = async function* (
         messages: (
           (typeof history)[number] | { role: "user"; content: string } | string
         )[],
       ): AsyncGenerator<ChatStreamEvent, SegmentOutcome> {
-        let loopStop: { tool: string; repeats: number } | null = null;
         let nudgeStop = false;
         try {
           for await (const event of agent.streamEvents(
@@ -220,22 +209,6 @@ export const sendChatMessageStream = (
                 event.name ?? "unknown",
                 inputText.slice(0, 300),
               );
-              const [nextTracker, verdict] = trackToolCall(
-                loopTracker,
-                event.name ?? "unknown",
-                inputText,
-              );
-              loopTracker = nextTracker;
-              if (verdict.detected) {
-                ctx.logger.warn.log(
-                  "chat %s: tool loop detected (%s x%d) — stopping turn early",
-                  conversationId,
-                  verdict.tool,
-                  verdict.repeats,
-                );
-                loopStop = { tool: verdict.tool, repeats: verdict.repeats };
-                break;
-              }
             }
 
             if (event.event === "on_chat_model_end") {
@@ -295,17 +268,10 @@ export const sendChatMessageStream = (
           // Breaking out of the stream cancels the underlying LangGraph run;
           // the cancellation can surface as an abort error from its teardown.
           // Expected on the intentional early stops — ignore it there only.
-          if ((loopStop === null && !nudgeStop) || !isAbortLikeError(error)) {
+          if (!nudgeStop || !isAbortLikeError(error)) {
             throw error;
           }
           ctx.logger.debug.log("stream abort acknowledged: %O", error);
-        }
-        if (loopStop !== null) {
-          return {
-            outcome: "loop",
-            tool: loopStop.tool,
-            repeats: loopStop.repeats,
-          };
         }
         return { outcome: nudgeStop ? "nudge" : "completed" };
       };
@@ -320,18 +286,6 @@ export const sendChatMessageStream = (
         outcome = yield* consumeSegment([
           { role: "user", content: WRAP_UP_HINT_MESSAGE },
         ]);
-      }
-
-      if (outcome.outcome === "loop") {
-        captureToolLoop(new Error(TOOL_LOOP_ERROR_CODE), {
-          ...errorMeta,
-          tool: outcome.tool,
-          repeats: outcome.repeats,
-        });
-        const loopEvent = toToolLoopErrorEvent(outcome.tool, outcome.repeats);
-        failure = loopEvent.error ?? failure;
-        yield { ...loopEvent, conversation_id: conversationId };
-        return;
       }
 
       // Flush any buffered partial think-tag fragment that was never completed
