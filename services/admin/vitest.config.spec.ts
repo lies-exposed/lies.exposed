@@ -30,6 +30,9 @@ export default extendBaseConfig(import.meta.url, (toAlias) => ({
       "@liexp/ui/lib/components/admin/BlockNoteInput.js": toAlias(
         "./test/mocks/BlockNoteInput.mock.tsx",
       ),
+      "@liexp/ui/lib/components/actors/ActorFamilyTree.js": toAlias(
+        "./test/mocks/ActorFamilyTree.mock.tsx",
+      ),
       "@liexp/ui/lib/components/admin/previews/GroupPreview.js": toAlias(
         "./test/mocks/GroupPreview.mock.tsx",
       ),
