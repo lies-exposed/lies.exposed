@@ -34,13 +34,14 @@ export const postToSocialPlatforms =
       }),
       fp.TE.bind("result", ({ socialPost }) => {
         return sequenceS(fp.TE.ApplicativePar)({
-          ig: platforms.IG
-            ? postToIG({ ...socialPost, platforms }, (_e) =>
-                Promise.resolve({
-                  code: "invalid",
-                }),
-              )(ctx)
-            : fp.TE.right(undefined),
+          ig:
+            platforms.IG && ctx.env.IG_ENABLED
+              ? postToIG({ ...socialPost, platforms }, (_e) =>
+                  Promise.resolve({
+                    code: "invalid",
+                  }),
+                )(ctx)
+              : fp.TE.right(undefined),
           tg: platforms.TG
             ? postToTG({ ...socialPost, platforms, id })(ctx)
             : fp.TE.right(undefined),

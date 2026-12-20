@@ -17,7 +17,7 @@ export type OnLoginErrorFn = (
 ) => Promise<{ code: string }>;
 
 export interface IGProvider {
-  ig: IgApiClient;
+  ig?: IgApiClient;
   login: (
     onError: OnLoginErrorFn,
   ) => TE.TaskEither<Error, AccountRepositoryLoginResponseLogged_in_user>;
@@ -125,3 +125,16 @@ export const IGProvider = (opts: IGProviderOpts): IGProvider => {
     },
   };
 };
+
+/**
+ * A no-op provider used when the Instagram integration is disabled
+ * (IG_ENABLED=false). It never contacts Instagram: login and posting
+ * resolve without performing any network call.
+ */
+export const DisabledIGProvider = (): IGProvider => ({
+  login: () => TE.right({} as AccountRepositoryLoginResponseLogged_in_user),
+  postPhoto: () => TE.right({} as MediaRepositoryConfigureResponseRootObject),
+  postVideo: () => TE.right({} as MediaRepositoryConfigureResponseRootObject),
+  postAlbum: () =>
+    TE.right({} as MediaRepositoryConfigureSidecarResponseRootObject),
+});
