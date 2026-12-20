@@ -7,7 +7,7 @@ import {
 } from "@liexp/backend/lib/providers/ai/toolNames.constants.js";
 import { fetchAreas } from "@liexp/backend/lib/queries/areas/fetchAreas.query.js";
 import { fp, pipe } from "@liexp/core/lib/fp/index.js";
-import { type Area } from "@liexp/io/lib/http/Area.js";
+import { type Area, type ListAreaQuery } from "@liexp/io/lib/http/Area.js";
 import { OptionFromNullishToNull } from "@liexp/io/lib/http/Common/OptionFromNullishToNull.js";
 import { UUID } from "@liexp/io/lib/http/Common/UUID.js";
 import {
@@ -16,6 +16,7 @@ import {
 } from "@liexp/shared/lib/utils/fp.utils.js";
 import { type McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { Schema } from "effect";
+import * as O from "effect/Option";
 import * as TE from "fp-ts/lib/TaskEither.js";
 import { Equal } from "typeorm";
 import { asFlowInput, defineMcpTool } from "./helpers.js";
@@ -91,11 +92,15 @@ export const registerAreasTools = (server: McpServer, ctx: ServerContext) => {
       const { query, ids, draft, sort, order, start, end, withDeleted } = input;
 
       try {
-        const listQuery = {
+        // OptionFromNullishToNull decodes each field to an Effect Option.
+        // fetchAreas uses fp-ts Option, whose Some/None representations are
+        // structurally compatible at runtime, so pass the decoded options
+        // through without wrapping them a second time.
+        const listQuery: ListAreaQuery = {
+          q: query,
+          ids: O.isSome(ids) && ids.value.length > 0 ? ids : O.none(),
           draft,
           withDeleted,
-          q: query,
-          ids,
           _sort: sort,
           _order: order,
           _start: start,
