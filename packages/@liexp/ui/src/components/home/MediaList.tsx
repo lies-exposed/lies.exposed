@@ -135,7 +135,7 @@ const MediaList: React.FC<MediaListProps> = ({ count = 9, onClick }) => {
                         alt={m.label}
                         sx={{
                           width: "100%",
-                          height: 140,
+                          height: { xs: 120, sm: 140, md: 160 },
                           objectFit: "cover",
                           borderRadius: homeTokens.radii.md,
                           display: "block",
@@ -145,7 +145,7 @@ const MediaList: React.FC<MediaListProps> = ({ count = 9, onClick }) => {
                       <Box
                         sx={{
                           width: "100%",
-                          height: 140,
+                          height: { xs: 120, sm: 140, md: 160 },
                           borderRadius: homeTokens.radii.md,
                           bgcolor: homeTokens.colors.background,
                           display: "flex",

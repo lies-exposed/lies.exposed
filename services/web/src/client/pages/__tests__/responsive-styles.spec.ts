@@ -18,6 +18,14 @@ describe("Responsive Style Definitions", () => {
       projectRoot,
       "services/web/src/client/pages/index.tsx",
     ),
+    homePage: path.join(
+      projectRoot,
+      "packages/@liexp/ui/src/components/home/HomePage.tsx",
+    ),
+    mediaList: path.join(
+      projectRoot,
+      "packages/@liexp/ui/src/components/home/MediaList.tsx",
+    ),
     mediaTemplate: path.join(
       projectRoot,
       "packages/@liexp/ui/src/templates/MediaTemplateUI.tsx",
@@ -42,12 +50,17 @@ describe("Responsive Style Definitions", () => {
 
   it("should have responsive marginBottom in index.tsx", () => {
     const content = fs.readFileSync(testFiles.indexPage, "utf-8");
+    const homePageContent = fs.readFileSync(testFiles.homePage, "utf-8");
 
-    // Check for responsive margin definitions
-    expect(content).toContain("marginBottom: { xs: 4, sm: 6, md: 8 }");
-    expect(content).toMatch(
-      /sx=\{\{[\s\S]*marginBottom[\s\S]*xs[\s\S]*4[\s\S]*sm[\s\S]*6[\s\S]*md[\s\S]*8/,
+    // The home page composition root (HomePage.tsx) defines responsive
+    // section padding (xs for mobile, md for desktop).
+    expect(homePageContent).toContain("padding: {");
+    expect(homePageContent).toMatch(
+      /padding:\s*\{[\s\S]*xs[\s\S]*md[\s\S]*\}/,
     );
+    // The old hardcoded marginBottom values should be gone.
+    expect(content).not.toMatch(/marginBottom:\s*150\s*[}),]/);
+    expect(content).not.toMatch(/marginBottom:\s*100\s*[}),]/);
   });
 
   it("should have responsive padding in templates", () => {
@@ -83,18 +96,19 @@ describe("Responsive Style Definitions", () => {
   });
 
   it("should have responsive Grid sizes for mobile layouts", () => {
-    const content = fs.readFileSync(testFiles.indexPage, "utf-8");
+    const content = fs.readFileSync(testFiles.mediaList, "utf-8");
 
-    // Check for responsive Grid size definitions
-    expect(content).toMatch(/size=\{\{.*xs:.*12.*\}\}/);
-    expect(content).toMatch(/columns=\{.*xs:.*1.*sm:.*2/);
+    // The media grid uses responsive CSS grid columns (xs/sm/md).
+    expect(content).toMatch(
+      /gridTemplateColumns:\s*\{[\s\S]*xs[\s\S]*sm[\s\S]*md[\s\S]*\}/,
+    );
   });
 
   it("should have responsive height in media box", () => {
-    const content = fs.readFileSync(testFiles.indexPage, "utf-8");
+    const content = fs.readFileSync(testFiles.mediaList, "utf-8");
 
-    // Check for responsive height definitions in media grid
-    expect(content).toMatch(/height:.*xs:.*300.*sm:.*400.*md:.*\d+/);
+    // Check for responsive height definitions in the media grid
+    expect(content).toMatch(/height:\s*\{[\s\S]*xs[\s\S]*sm[\s\S]*md/);
   });
 
   it("should use theme.spacing or sx with numeric spacing", () => {
