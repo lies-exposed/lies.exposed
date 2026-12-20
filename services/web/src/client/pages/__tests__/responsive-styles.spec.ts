@@ -55,9 +55,7 @@ describe("Responsive Style Definitions", () => {
     // The home page composition root (HomePage.tsx) defines responsive
     // section padding (xs for mobile, md for desktop).
     expect(homePageContent).toContain("padding: {");
-    expect(homePageContent).toMatch(
-      /padding:\s*\{[\s\S]*xs[\s\S]*md[\s\S]*\}/,
-    );
+    expect(homePageContent).toMatch(/padding:\s*\{[\s\S]*xs[\s\S]*md[\s\S]*\}/);
     // The old hardcoded marginBottom values should be gone.
     expect(content).not.toMatch(/marginBottom:\s*150\s*[}),]/);
     expect(content).not.toMatch(/marginBottom:\s*100\s*[}),]/);
