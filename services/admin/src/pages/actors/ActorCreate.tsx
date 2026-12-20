@@ -1,6 +1,6 @@
 import { fp } from "@liexp/core/lib/fp/index.js";
 import { UUID, uuid } from "@liexp/io/lib/http/Common/UUID.js";
-import { type Media } from "@liexp/io/lib/http/Media/Media.js";
+import { type MediaType } from "@liexp/io/lib/http/Media/MediaType.js";
 import { generateRandomColor } from "@liexp/shared/lib/utils/colors.js";
 import { throwTE } from "@liexp/shared/lib/utils/fp.utils.js";
 import { uploadImages } from "@liexp/ui/lib/client/admin/MediaAPI.js";
@@ -29,6 +29,91 @@ import { pipe } from "fp-ts/lib/function";
 import type * as React from "react";
 import { transformActorRelation } from "../AdminActorRelation";
 
+/**
+ * Avatar fields hold either an existing media id, an uploaded file, or nothing.
+ * Normalising to a discriminated union keeps the create/edit transforms from
+ * inventing a media record when the form never received an avatar (HOM-1933).
+ */
+type ResolvedActorAvatar =
+  | { _tag: "Id"; id: string }
+  | { _tag: "Upload"; type: MediaType; location: File };
+
+const resolveAvatar = (
+  avatar: unknown,
+  upload: unknown,
+): ResolvedActorAvatar | undefined => {
+  const toFile = (value: unknown): File | undefined =>
+    typeof value === "object" &&
+    value !== null &&
+    "rawFile" in value &&
+    value.rawFile instanceof File
+      ? value.rawFile
+      : undefined;
+
+  // A newly chosen upload takes precedence over a selected media id.
+  const file = toFile(upload) ?? toFile(avatar);
+  if (file) {
+    return { _tag: "Upload", type: file.type as MediaType, location: file };
+  }
+
+  // A ReferenceInput holds the selected media id; an API record may wrap it.
+  const id =
+    typeof avatar === "object" && avatar !== null && "id" in avatar
+      ? (avatar as { id: unknown }).id
+      : avatar;
+
+  if (Schema.is(UUID)(id)) {
+    return { _tag: "Id", id: id as string };
+  }
+
+  return undefined;
+};
+
+/**
+ * Turn a resolved avatar into the media id the actor payload expects, uploading
+ * the file and creating the media record only when an upload was chosen.
+ */
+const avatarToMediaId =
+  (dataProvider: APIRESTClient, actorId: string, fullName: unknown) =>
+  (
+    avatar: ResolvedActorAvatar | undefined,
+  ): TE.TaskEither<Error, string | undefined> => {
+    if (avatar === undefined) {
+      return fp.TE.right(undefined);
+    }
+
+    if (avatar._tag === "Id") {
+      return fp.TE.right(avatar.id);
+    }
+
+    return pipe(
+      uploadImages(dataProvider)("actors", actorId, [
+        { file: avatar.location, type: avatar.type },
+      ]),
+      fp.TE.chain(([uploaded]) =>
+        pipe(
+          fp.TE.tryCatch(
+            () =>
+              dataProvider.create("media", {
+                data: {
+                  type: uploaded.type,
+                  location: uploaded.location,
+                  label: fullName,
+                  description: fullName,
+                  events: [],
+                  links: [],
+                  keywords: [],
+                  areas: [],
+                },
+              }),
+            toError,
+          ),
+          fp.TE.map((r) => (r.data as { id: string }).id),
+        ),
+      ),
+    );
+  };
+
 export const transformActor =
   (dataProvider: APIRESTClient) =>
   async (
@@ -44,71 +129,13 @@ export const transformActor =
       return data;
     }
 
+    const resolvedAvatar = resolveAvatar(data.avatar, newAvatarUpload);
+
     return pipe(
       fp.TE.Do,
-      fp.TE.bind("avatar", (): TE.TaskEither<Error, Partial<Media>> => {
-        // New avatar upload takes precedence
-        if (newAvatarUpload?.rawFile) {
-          return pipe(
-            uploadImages(dataProvider)("actors", id, [
-              {
-                file: newAvatarUpload.rawFile,
-                type: newAvatarUpload.rawFile.type,
-              },
-            ]),
-            fp.TE.map((avatar) => avatar[0]),
-          );
-        }
-
-        if (data?.avatar?.rawFile) {
-          return pipe(
-            uploadImages(dataProvider)("actors", id, [
-              { file: data.avatar.rawFile, type: data.avatar.rawFile.type },
-            ]),
-            fp.TE.map((avatar) => avatar[0]),
-          );
-        }
-
-        // Check if avatar is a UUID (selected existing media)
-        if (Schema.is(UUID)(data.avatar)) {
-          return fp.TE.right({ id: data.avatar });
-        }
-
-        // Check if avatar is an object with id (e.g., from Edit form)
-        if (Schema.is(UUID)(data.avatar?.id)) {
-          return fp.TE.right({ id: data.avatar.id });
-        }
-
-        return fp.TE.right(data.avatar);
-      }),
-      fp.TE.bind("avatarMedia", ({ avatar }) => {
-        if (!avatar) {
-          return fp.TE.right(null);
-        }
-
-        if (Schema.is(UUID)(avatar.id)) {
-          return fp.TE.right({ id: avatar.id });
-        }
-
-        return pipe(
-          fp.TE.tryCatch(
-            () =>
-              dataProvider.create("media", {
-                data: {
-                  ...avatar,
-                  events: [],
-                  links: [],
-                  keywords: [],
-                  areas: [],
-                  label: data.fullName,
-                  description: data.fullName,
-                },
-              }),
-            toError,
-          ),
-          fp.TE.map((r) => r.data),
-        );
-      }),
+      fp.TE.bind("avatar", () =>
+        avatarToMediaId(dataProvider, id, data.fullName)(resolvedAvatar),
+      ),
       fp.TE.chainFirst(() =>
         pipe(
           newRelationsAsSource.map((r: RaRecord) =>
@@ -125,12 +152,12 @@ export const transformActor =
           fp.TE.sequenceArray,
         ),
       ),
-      fp.TE.map(({ avatarMedia }) => ({
+      fp.TE.map(({ avatar }) => ({
         ...data,
         body: data.body,
         excerpt: data.excerpt,
         id,
-        avatar: avatarMedia?.id,
+        avatar,
         memberIn: (data.memberIn ?? []).concat(
           newMemberIn.map((m: Record<string, unknown>) => ({
             ...m,
@@ -147,8 +174,10 @@ const ActorCreate: React.FC<CreateProps> = (props) => {
   return (
     <Create
       {...props}
+      resource="actors"
       title="Create an Actor"
       transform={(a) => transformActor(dataProvider)(uuid(), a)}
+      data-testid="create-actor-form"
     >
       <SimpleForm>
         <SelectInput
