@@ -116,6 +116,24 @@ Release PRs are opened by release-please with a **human-owned fine-grained PAT**
 - PAT setup: **Contents** and **Pull requests** *Read & write* (add *Issues* only if labels fail to apply), repository access restricted to `lies-exposed/lies.exposed`, then `gh secret set RELEASE_PLEASE_TOKEN`.
 - An already-stuck bot PR: approve its held run from the Actions tab, or merge it as admin.
 
+## Provider Credentials (prod)
+
+<!-- exodia:section:provider-credentials -->
+
+Prod secrets live in `home-server` cluster, namespace `prod`, as `<service>-env` Secrets (HOM-1813/HOM-1887). Where each provider credential lives and how to rotate it:
+
+| Credential | Secret(s) | Provider / rotation |
+|------------|-----------|---------------------|
+| `OPENAI_API_KEY` | `agent-env` | **LocalAI gateway**, not api.openai.com (`OPENAI_BASE_URL` → `localai-gateway.home-workstation.lan:30080`, model `rhino-coder`). The key is the shared `LOCALAI_API_KEY` on the `home-workstation` cluster (`local` ns): `localai-secret`, `localai-gateway-env`, plus consumers `immobiliare-mcp-env`, `paperclip-env`, `crypto-bot*-env`, `forex-bot-env`. Rotate = generate new key, patch all of them, rollout restart `localai`, `localai-gateway`, `immobiliare-mcp`, `paperclip`, `agent`. |
+| `BRAVE_API_KEY` | `agent-env` | Brave Search API. Keys are dashboard-only: https://api-dashboard.search.brave.com/app/keys (create new → deploy → delete old). No management API. |
+| `GEO_CODE_API_KEY` | `api-env`, `worker-env` | geocode.maps.co (`GEO_CODE_BASE_URL`). Key management is the account page https://geocode.maps.co/account/ (browser login). |
+| `TG_BOT_TOKEN` | `worker-env` | Bot @lies_exposed_bot. Rotate via @BotFather in Telegram (`/token` → select bot → regenerate); no API. |
+| `TELEGRAM_API_ID` / `TELEGRAM_API_HASH` | `worker-env`, `telegram-bot-api-env` | **Accepted risk (2026-12-20, HOM-1887): not rotated.** Telegram pairs api_id+api_hash per app; the only reset path is registering a new app at https://my.telegram.org (browser login), which changes both values. The bot keeps working as long as both are updated together in the two secrets above, but the pair was exposed in ConfigMaps and is treated as acceptable until the next natural app re-registration. |
+| `SPACE_ACCESS_KEY_ID` / `SPACE_ACCESS_KEY_SECRET` | `api-env`, `worker-env` | DigitalOcean Spaces (bucket `public`, endpoint in `SPACE_ENDPOINT`). Rotate in the DO control panel (API → Spaces Keys → Generate New Key) or via `doctl spaces` / DO API v2 `POST /v2/spaces/keys` with a DO API token. No DO token is stored on this workstation or in either cluster. |
+| `IG_USERNAME` / `IG_PASSWORD` | `api-env`, `worker-env` | Instagram via `instagram-private-api` (username/password login). Rotate = change the account password at instagram.com, then update both secrets and restart `api` + `worker`. |
+
+After changing a secret: `kubectl -n prod rollout restart deployment/<svc>` (the chart has no checksum annotations), then verify `POST /v1/users/login` returns 201 + JWT and service logs are clean.
+
 ## L3 Data
 
 <!-- exodia:section:l3 -->
