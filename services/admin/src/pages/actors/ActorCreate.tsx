@@ -34,11 +34,11 @@ import { transformActorRelation } from "../AdminActorRelation";
  * Normalising to a discriminated union keeps the create/edit transforms from
  * inventing a media record when the form never received an avatar (HOM-1933).
  */
-export type ResolvedActorAvatar =
+type ResolvedActorAvatar =
   | { _tag: "Id"; id: string }
   | { _tag: "Upload"; type: MediaType; location: File };
 
-export const resolveAvatar = (
+const resolveAvatar = (
   avatar: unknown,
   upload: unknown,
 ): ResolvedActorAvatar | undefined => {
@@ -73,7 +73,7 @@ export const resolveAvatar = (
  * Turn a resolved avatar into the media id the actor payload expects, uploading
  * the file and creating the media record only when an upload was chosen.
  */
-export const avatarToMediaId =
+const avatarToMediaId =
   (dataProvider: APIRESTClient, actorId: string, fullName: unknown) =>
   (
     avatar: ResolvedActorAvatar | undefined,
