@@ -13,14 +13,6 @@
       "type": "http",
       "url": "https://mcp.context7.com/mcp"
     },
-    "mem0": {
-      "type": "http",
-      "url": "https://mem0.ascariandrea.it/mcp",
-      "headers": {
-        "CF-Access-Client-Id": "${CF_ACCESS_CLIENT_ID}",
-        "CF-Access-Client-Secret": "${CF_ACCESS_CLIENT_SECRET}"
-      }
-    },
     "playwright": {
       "args": [
         "@playwright/mcp@latest"
@@ -43,11 +35,7 @@
     "hub-lies-exposed": {
       "type": "http",
       "url": "https://mcp.ascariandrea.it/mcp/lies-exposed",
-      "headers": {
-        "Authorization": "Bearer ${MCPHUB_LIES_EXPOSED_KEY}",
-        "CF-Access-Client-Id": "${CF_ACCESS_CLIENT_ID}",
-        "CF-Access-Client-Secret": "${CF_ACCESS_CLIENT_SECRET}"
-      }
+      "headersHelper": "/home/ascariandrea/.claude/bin/mcphub-lies-exposed-headers.sh"
     }
   }
 }
