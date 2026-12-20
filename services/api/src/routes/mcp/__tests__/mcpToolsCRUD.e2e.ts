@@ -198,6 +198,84 @@ describe("MCP CRUD Tools E2E Tests", () => {
       ).rejects.toThrow();
     });
 
+    test("createActor - persists an actor from minimal fields and it is findable", async () => {
+      // Regression for HOM-1913: create_actor with only the required fields
+      // (username/fullName/color) used to fall through to the search-only
+      // branch and return { success: true } without saving anything.
+      const username = `tapie-${Date.now()}`;
+      const result = await callMcpTool(
+        Test,
+        serviceClientToken,
+        "create_actor",
+        {
+          username,
+          fullName: "Bernard Tapie",
+          color: "8e44ad",
+        },
+      );
+
+      // A persisted actor is returned as a full record, not { success: true }.
+      expect(result).not.toHaveProperty("success");
+      expect(result.username).toBe(username);
+      expect(result.fullName).toBe("Bernard Tapie");
+      expect(typeof result.id).toBe("string");
+
+      // The created actor must be retrievable via find_actors by fullName.
+      const found = await callMcpTool(Test, serviceClientToken, "find_actors", {
+        fullName: "Tapie",
+      });
+      expect(found.total).toBeGreaterThanOrEqual(1);
+      expect(
+        (found.actors as { username: string }[]).some(
+          (a) => a.username === username,
+        ),
+      ).toBe(true);
+    });
+
+    test("createActor - persists an actor with all optional fields", async () => {
+      const username = `full-actor-${Date.now()}`;
+      const result = await callMcpTool(
+        Test,
+        serviceClientToken,
+        "create_actor",
+        {
+          username,
+          fullName: "Full Field Actor",
+          color: "13ac44",
+          excerpt: [
+            {
+              type: "paragraph",
+              id: "b1",
+              props: {},
+              content: [{ type: "text", text: "short bio" }],
+              children: [],
+            },
+          ],
+          nationalities: [],
+          body: [
+            {
+              type: "paragraph",
+              id: "b2",
+              props: {},
+              content: [{ type: "text", text: "long bio" }],
+              children: [],
+            },
+          ],
+          bornOn: "1943-11-10",
+          diedOn: "2021-05-19",
+        },
+      );
+
+      expect(result).not.toHaveProperty("success");
+      expect(result.username).toBe(username);
+      expect(typeof result.id).toBe("string");
+
+      const found = await callMcpTool(Test, serviceClientToken, "find_actors", {
+        ids: [result.id as string],
+      });
+      expect(found.total).toBe(1);
+    });
+
     test("editActor - validates input schema (missing id)", async () => {
       await expect(
         callMcpTool(Test, serviceClientToken, "edit_actor", {

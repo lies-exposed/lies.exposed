@@ -216,15 +216,24 @@ export const registerActorsTools = (server: McpServer, ctx: ServerContext) => {
     }),
     async (input) => {
       try {
+        // The MCP tool exposes every field except username/fullName/color as
+        // optional, but the flow's `AddActorBody` guard requires `excerpt` and
+        // `nationalities`. Without defaults a minimal create_actor call fails
+        // that guard and silently falls through to the search-only branch (which
+        // returns { success: true } without persisting). Supply the documented
+        // defaults so the body satisfies AddActorBody and the actor is saved.
+        const excerpt = input.excerpt ?? [];
+        const body = input.body ?? [];
+
         // MCP input carries unbranded strings/dates; the createActor flow
         // validates them at runtime via its own schema guard.
         const createBody: CreateActorBody = {
           username: input.username,
           fullName: input.fullName,
           color: input.color,
-          excerpt: input.excerpt,
+          excerpt: (Array.isArray(excerpt) ? excerpt : [excerpt]) as never,
           nationalities: (input.nationalities ?? []) as readonly UUID[],
-          body: input.body,
+          body: (Array.isArray(body) ? body : [body]) as never,
           avatar: input.avatar as UUID | undefined,
           bornOn:
             input.bornOn !== undefined ? new Date(input.bornOn) : undefined,
