@@ -9,7 +9,10 @@ import {
   type GetFSClientContext,
 } from "@liexp/backend/lib/providers/fs/fs.provider.js";
 import { GeocodeProvider } from "@liexp/backend/lib/providers/geocode/geocode.provider.js";
-import { IGProvider } from "@liexp/backend/lib/providers/ig/ig.provider.js";
+import {
+  DisabledIGProvider,
+  IGProvider,
+} from "@liexp/backend/lib/providers/ig/ig.provider.js";
 import { MakeImgProcClient } from "@liexp/backend/lib/providers/imgproc/imgproc.provider.js";
 import { GetNERProvider } from "@liexp/backend/lib/providers/ner/ner.provider.js";
 import { GetTypeORMClient } from "@liexp/backend/lib/providers/orm/database.provider.js";
@@ -128,13 +131,15 @@ export const makeContext = (
         fp.TE.right,
       ),
       ig: fp.TE.right(
-        IGProvider({
-          logger: serverLogger.extend("ig"),
-          credentials: {
-            username: env.IG_USERNAME,
-            password: env.IG_PASSWORD,
-          },
-        }),
+        env.IG_ENABLED
+          ? IGProvider({
+              logger: serverLogger.extend("ig"),
+              credentials: {
+                username: env.IG_USERNAME ?? "",
+                password: env.IG_PASSWORD ?? "",
+              },
+            })
+          : DisabledIGProvider(),
       ),
       urlMetadata: fp.TE.right(urlMetadataClient),
       puppeteer: fp.TE.right(

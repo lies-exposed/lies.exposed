@@ -22,8 +22,13 @@ const TG_BOT_ENVS = Schema.Struct({
   TG_BOT_USERNAME: Schema.String,
   TG_BOT_POLLING: Schema.BooleanFromString,
   TG_BOT_BASE_API_URL: Schema.String,
-  IG_USERNAME: Schema.String,
-  IG_PASSWORD: Schema.String,
+  // Instagram integration: disabled unless IG_ENABLED is set to true.
+  // Credentials are optional so the worker starts cleanly while disabled.
+  IG_ENABLED: Schema.optionalWith(Schema.BooleanFromString, {
+    default: () => false,
+  }),
+  IG_USERNAME: Schema.optional(Schema.String),
+  IG_PASSWORD: Schema.optional(Schema.String),
 }).annotations({
   title: "TG_BOT_ENV",
 });

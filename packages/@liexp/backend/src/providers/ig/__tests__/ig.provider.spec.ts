@@ -165,3 +165,32 @@ describe("IGProvider", () => {
     expect(result._tag).toBe("Right");
   });
 });
+
+describe("DisabledIGProvider", () => {
+  it("resolves every operation without contacting Instagram", async () => {
+    const { DisabledIGProvider } = await import("../ig.provider.js");
+    const provider = DisabledIGProvider();
+
+    expect(provider.ig).toBeUndefined();
+
+    const login = await provider.login(async () =>
+      Promise.resolve({ code: "123456" }),
+    )();
+    expect(login._tag).toBe("Right");
+
+    const photo = await provider.postPhoto(Buffer.from("image"), "caption")();
+    expect(photo._tag).toBe("Right");
+
+    const video = await provider.postVideo({
+      video: Buffer.from("video"),
+      caption: "video caption",
+    })();
+    expect(video._tag).toBe("Right");
+
+    const album = await provider.postAlbum({
+      photos: [Buffer.from("photo1")],
+      caption: "album caption",
+    })();
+    expect(album._tag).toBe("Right");
+  });
+});
