@@ -174,9 +174,7 @@ export const sendChatMessageStream = (
         signal: payload.signal,
       };
 
-      type SegmentOutcome =
-        | { outcome: "completed" }
-        | { outcome: "nudge" };
+      type SegmentOutcome = { outcome: "completed" } | { outcome: "nudge" };
 
       const consumeSegment = async function* (
         messages: (
