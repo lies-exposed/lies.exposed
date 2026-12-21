@@ -7,6 +7,7 @@ import {
   type Media,
 } from "@liexp/io/lib/http/index.js";
 import type * as React from "react";
+import { PageContentBox } from "../../containers/PageContentBox.js";
 import { homeCssVariables, homeTokens } from "../../theme/home.js";
 import { Box } from "../mui/index.js";
 import { ActorAvatarGrid } from "./ActorAvatarGrid.js";
@@ -17,6 +18,8 @@ import { OrganizationLogoRow } from "./OrganizationLogoRow.js";
 import { StoryCardGrid } from "./StoryCardGrid.js";
 
 export interface HomePageProps {
+  /** CMS page path for the content section (default "index"). */
+  cmsPath?: string;
   /** Max keywords in the hero cloud (default 40). */
   keywordCount?: number;
   /** Max actors in the avatar grid (default 20). */
@@ -41,13 +44,15 @@ export interface HomePageProps {
  * HomePage — composition root for the lies.exposed home page
  * (design-spec v3, HOM-1911/HOM-1914).
  *
- * Section order: KeywordCloudHero → ActorAvatarGrid → OrganizationLogoRow →
- * StoryCardGrid → EventsTimelineList → MediaList. The root Box applies the
- * home design tokens as CSS variables, `color.background` and the Source
- * Sans Pro font stack. The home shell (SiteHeader + HomeFooter) is rendered
- * by App.tsx around this content composition root for the home route.
+ * Section order: PageContentBox (CMS content) → KeywordCloudHero →
+ * ActorAvatarGrid → OrganizationLogoRow → StoryCardGrid → EventsTimelineList →
+ * MediaList. The root Box applies the home design tokens as CSS variables,
+ * `color.background` and the Source Sans Pro font stack. The home shell
+ * (SiteHeader + HomeFooter) is rendered by App.tsx around this content
+ * composition root for the home route.
  */
 const HomePage: React.FC<HomePageProps> = ({
+  cmsPath = "index",
   keywordCount = 40,
   actorCount = 20,
   organizationCount = 20,
@@ -85,6 +90,7 @@ const HomePage: React.FC<HomePageProps> = ({
           width: "100%",
         }}
       >
+        <PageContentBox path={cmsPath} />
         <KeywordCloudHero count={keywordCount} onClick={onKeywordClick} />
         <ActorAvatarGrid count={actorCount} onClick={onActorClick} />
         <OrganizationLogoRow count={organizationCount} onClick={onGroupClick} />
