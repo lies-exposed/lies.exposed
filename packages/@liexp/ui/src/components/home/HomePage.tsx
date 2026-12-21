@@ -7,7 +7,8 @@ import {
   type Media,
 } from "@liexp/io/lib/http/index.js";
 import type * as React from "react";
-import { homeCssVariables, homeTokens } from "../../theme/home.js";
+import { getHomeTokens, homeCssVariables } from "../../theme/home.js";
+import { useTheme } from "../../theme/index.js";
 import { Box } from "../mui/index.js";
 import { ActorAvatarGrid } from "./ActorAvatarGrid.js";
 import { EventsTimelineList } from "./EventsTimelineList.js";
@@ -61,13 +62,16 @@ const HomePage: React.FC<HomePageProps> = ({
   onEventClick,
   onMediaClick,
 }) => {
+  const theme = useTheme();
+  const t = getHomeTokens(theme);
+
   return (
     <Box
       sx={{
         ...homeCssVariables,
-        bgcolor: homeTokens.colors.background,
-        color: homeTokens.colors.onBackground,
-        fontFamily: homeTokens.fontFamily,
+        bgcolor: t.colors.background,
+        color: t.colors.onBackground,
+        fontFamily: t.fontFamily,
         minHeight: "60vh",
       }}
     >
@@ -75,10 +79,10 @@ const HomePage: React.FC<HomePageProps> = ({
         sx={{
           display: "flex",
           flexDirection: "column",
-          gap: `${homeTokens.spacing.space7}px`,
+          gap: `${t.spacing.space7}px`,
           padding: {
-            xs: `${homeTokens.spacing.space5}px ${homeTokens.spacing.space4}px`,
-            md: `${homeTokens.spacing.space7}px ${homeTokens.spacing.space5}px`,
+            xs: `${t.spacing.space5}px ${t.spacing.space4}px`,
+            md: `${t.spacing.space7}px ${t.spacing.space5}px`,
           },
           maxWidth: 1440,
           margin: "0 auto",

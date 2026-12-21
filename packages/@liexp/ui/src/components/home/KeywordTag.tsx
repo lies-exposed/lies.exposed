@@ -1,5 +1,6 @@
 import type * as React from "react";
-import { homeTokens, keywordColor } from "../../theme/home.js";
+import { getHomeTokens, keywordColor } from "../../theme/home.js";
+import { useTheme } from "../../theme/index.js";
 import { Box } from "../mui/index.js";
 
 export interface KeywordTagProps {
@@ -21,6 +22,8 @@ export const KeywordTag: React.FC<KeywordTagProps> = ({
   onClick,
   style,
 }) => {
+  const theme = useTheme();
+  const t = getHomeTokens(theme);
   const color = keywordColor(colorIndex ?? text.length);
   return (
     <Box
@@ -31,11 +34,11 @@ export const KeywordTag: React.FC<KeywordTagProps> = ({
         display: "inline-flex",
         alignItems: "center",
         backgroundColor: color,
-        color: homeTokens.colors.onHeader,
-        borderRadius: homeTokens.radii.full,
-        padding: `${homeTokens.spacing.space1}px ${homeTokens.spacing.space3}px`,
-        fontSize: homeTokens.fontSizes.caption,
-        fontWeight: homeTokens.fontWeights.semibold,
+        color: t.colors.onHeader,
+        borderRadius: t.radii.full,
+        padding: `${t.spacing.space1}px ${t.spacing.space3}px`,
+        fontSize: t.fontSizes.caption,
+        fontWeight: t.fontWeights.semibold,
         lineHeight: 1.4,
         border: "none",
         cursor: onClick ? "pointer" : "default",

@@ -2,6 +2,7 @@ import { defineEnv } from "@liexp/core/lib/frontend/defineEnv.js";
 import { defineViteConfig } from "@liexp/core/lib/frontend/vite/config.js";
 import { getGitInfo } from "@liexp/core/lib/git/info.js";
 import { generateChunkConfig } from "@liexp/core/lib/frontend/vite/chunk-config.js";
+import { Schema } from "effect";
 import * as path from "path";
 
 // Set version env vars if not already set
@@ -9,7 +10,7 @@ const gitInfo = getGitInfo();
 process.env.VITE_VERSION ||= gitInfo.version;
 process.env.VITE_COMMIT_HASH ||= gitInfo.commitHash;
 
-export const AppEnv = defineEnv((Schema) => ({
+const AppEnvFields = {
   VITE_NODE_ENV: Schema.String,
   VITE_PUBLIC_URL: Schema.String,
   VITE_API_URL: Schema.String,
@@ -18,7 +19,9 @@ export const AppEnv = defineEnv((Schema) => ({
   VITE_VERSION: Schema.String,
   VITE_COMMIT_HASH: Schema.String,
   VITE_SENTRY_DSN: Schema.optionalWith(Schema.String, { default: () => "" }),
-}));
+} satisfies Schema.Struct.Fields;
+
+export const AppEnv = defineEnv(() => AppEnvFields);
 
 export const port =
   process.env.VIRTUAL_PORT !== undefined

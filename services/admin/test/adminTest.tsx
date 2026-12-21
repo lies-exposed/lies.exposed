@@ -111,7 +111,7 @@ const TestLink = React.forwardRef<
   const href =
     typeof to === "string"
       ? to
-      : ((to as Record<string, unknown>)?.pathname ?? "#");
+      : (((to as { pathname?: string })?.pathname ?? "#") as string);
   return (
     <a ref={ref} href={href} {...props}>
       {children}
@@ -140,7 +140,8 @@ const makeTestRouterProvider = (routeId: string) => ({
   ),
   // Provide the record id that useEditController looks for. "*" is the splat
   // react-admin's TabbedFormTabs reads as the selected tab; "" is the first one.
-  useParams: (): { id: string; "*": string } => ({ id: routeId, "*": "" }),
+  useParams: <T extends Record<string, string | undefined>>() =>
+    ({ id: routeId, "*": "" } as unknown as T),
   // Minimal navigate stub — components that call navigate() won't crash
   useNavigate: () => () => undefined,
   // Minimal location stub

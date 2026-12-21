@@ -1,6 +1,7 @@
 import { type Group } from "@liexp/io/lib/http/index.js";
 import type * as React from "react";
-import { homeTokens } from "../../theme/home.js";
+import { getHomeTokens } from "../../theme/home.js";
+import { useTheme } from "../../theme/index.js";
 import { useNavigateTo } from "../../utils/history.utils.js";
 import QueriesRenderer from "../QueriesRenderer.js";
 import { Box } from "../mui/index.js";
@@ -37,6 +38,8 @@ const OrganizationLogoRow: React.FC<OrganizationLogoRowProps> = ({
   count = 20,
   onClick,
 }) => {
+  const theme = useTheme();
+  const t = getHomeTokens(theme);
   const { navigateTo } = useNavigateTo();
 
   const handleClick = (g: Group.Group): void => {
@@ -77,8 +80,8 @@ const OrganizationLogoRow: React.FC<OrganizationLogoRowProps> = ({
               flexWrap: "wrap",
               alignItems: "center",
               justifyContent: "center",
-              gap: `${homeTokens.spacing.space5}px ${homeTokens.spacing.space6}px`,
-              padding: `${homeTokens.spacing.space5}px 0`,
+              gap: `${t.spacing.space5}px ${t.spacing.space6}px`,
+              padding: `${t.spacing.space5}px 0`,
             }}
           >
             {items.map((g) => {
@@ -123,15 +126,15 @@ const OrganizationLogoRow: React.FC<OrganizationLogoRowProps> = ({
                       sx={{
                         height: 32,
                         minWidth: 32,
-                        px: `${homeTokens.spacing.space2}px`,
-                        borderRadius: homeTokens.radii.sm,
+                        px: `${t.spacing.space2}px`,
+                        borderRadius: t.radii.sm,
                         bgcolor: `#${g.color}`,
-                        color: homeTokens.colors.onHeader,
+                        color: t.colors.onHeader,
                         display: "flex",
                         alignItems: "center",
                         justifyContent: "center",
-                        fontSize: homeTokens.fontSizes.caption,
-                        fontWeight: homeTokens.fontWeights.bold,
+                        fontSize: t.fontSizes.caption,
+                        fontWeight: t.fontWeights.bold,
                         lineHeight: 1,
                       }}
                     >

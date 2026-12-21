@@ -87,8 +87,8 @@ const buildMonorepoAliases = (
 };
 
 // https://vitejs.dev/config/
-export const defineViteConfig = <A extends Schema.Struct.Fields>(
-  config: GetViteConfigParams<A>,
+export const defineViteConfig = (
+  config: GetViteConfigParams,
 ): ((env: ConfigEnv) => UserConfig) => {
   return ({ mode: _mode, isSsrBuild }) => {
     const dotEnvFilePath = path.resolve(
@@ -117,7 +117,7 @@ export const defineViteConfig = <A extends Schema.Struct.Fields>(
           [key]: v,
         };
       }),
-      (env) => {
+      (env): Record<string, unknown> => {
         if (validateEnv) {
           return pipe(env, Schema.decodeUnknownEither(config.env), (env) => {
             if (env._tag === "Left") {
@@ -128,11 +128,11 @@ export const defineViteConfig = <A extends Schema.Struct.Fields>(
 
             // eslint-disable-next-line
             console.log(mode, env.right);
-            return env.right;
+            return env.right as Record<string, unknown>;
           });
         }
 
-        return env as A;
+        return env;
       },
     );
 

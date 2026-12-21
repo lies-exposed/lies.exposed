@@ -10,6 +10,23 @@ import {
   useTheme,
 } from "@mui/material/styles";
 import { darken, lighten, alpha } from "@mui/system";
+import {
+  getHomeTokens,
+  homeCssVariables,
+  homeTokens,
+  type HomeTokens,
+} from "./home.js";
+
+declare module "@mui/material/styles" {
+  interface Theme {
+    /** lies.exposed home page design tokens (design-spec v3, HOM-1911). */
+    home: HomeTokens;
+  }
+  interface ThemeOptions {
+    /** lies.exposed home page design tokens (design-spec v3, HOM-1911). */
+    home?: HomeTokens;
+  }
+}
 
 const {
   yellow,
@@ -169,6 +186,7 @@ const lightPalette = createLightPalette();
 const darkPalette = createDarkPalette();
 
 const themeOptions: ThemeOptions = {
+  home: homeTokens,
   palette: lightPalette,
   typography: () => ({
     fontWeightRegular: 400,
@@ -395,6 +413,11 @@ export {
   darken,
   lighten,
   alpha,
+  // Home page design tokens (design-spec v3, HOM-1911 / HOM-1958)
+  homeTokens,
+  homeCssVariables,
+  getHomeTokens,
+  type HomeTokens,
 };
 
 // Note: styleUtils is intentionally NOT re-exported here to avoid circular dependencies
