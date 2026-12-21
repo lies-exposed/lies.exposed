@@ -21,10 +21,10 @@ export interface MonorepoHmrConfig {
   packagesDir?: string;
 }
 
-export interface GetViteConfigParams<A extends Schema.Struct.Fields> {
+export interface GetViteConfigParams {
   cwd: string;
   base: string;
-  env: Schema.Schema<A>;
+  env: Schema.Schema<unknown, unknown, never>;
   envFileDir: string;
   entry?: string;
   server?: Pick<ServerOptions, "port" | "host" | "hmr" | "allowedHosts"> & {
@@ -38,7 +38,7 @@ export interface GetViteConfigParams<A extends Schema.Struct.Fields> {
   html?: {
     templatePath: string;
   };
-  plugins: PluginOption[];
+  plugins?: PluginOption[];
   /**
    * Monorepo HMR support for @liexp/* packages
    *

@@ -1,6 +1,7 @@
 import { type Media } from "@liexp/io/lib/http/index.js";
 import type * as React from "react";
-import { homeTokens } from "../../theme/home.js";
+import { getHomeTokens, type HomeTokens } from "../../theme/home.js";
+import { useTheme } from "../../theme/index.js";
 import { useNavigateTo } from "../../utils/history.utils.js";
 import QueriesRenderer from "../QueriesRenderer.js";
 import { Box, Typography } from "../mui/index.js";
@@ -24,16 +25,16 @@ const mediaKind = (type: string): MediaKind => {
 };
 
 /** Kind label colour: Audio→keyword.2, Video→keyword.1, Image→keyword.3. */
-const kindColor = (kind: MediaKind): string => {
+const kindColor = (kind: MediaKind, t: HomeTokens): string => {
   switch (kind) {
     case "Audio":
-      return homeTokens.colors.keyword[1];
+      return t.colors.keyword[1];
     case "Video":
-      return homeTokens.colors.keyword[0];
+      return t.colors.keyword[0];
     case "Image":
-      return homeTokens.colors.keyword[2];
+      return t.colors.keyword[2];
     default:
-      return homeTokens.colors.keyword[3];
+      return t.colors.keyword[3];
   }
 };
 
@@ -47,6 +48,8 @@ const mediaThumbSrc = (m: Media.Media): string | undefined =>
  * surface cards. Click → `/media/:id`.
  */
 const MediaList: React.FC<MediaListProps> = ({ count = 9, onClick }) => {
+  const theme = useTheme();
+  const t = getHomeTokens(theme);
   const { navigateTo } = useNavigateTo();
 
   const handleClick = (m: Media.Media): void => {
@@ -61,10 +64,10 @@ const MediaList: React.FC<MediaListProps> = ({ count = 9, onClick }) => {
     <Box component="section" aria-label="Last Created Media">
       <Typography
         sx={{
-          fontSize: homeTokens.fontSizes.subheading,
-          fontWeight: homeTokens.fontWeights.bold,
-          color: homeTokens.colors.onBackground,
-          marginBottom: `${homeTokens.spacing.space4}px`,
+          fontSize: t.fontSizes.subheading,
+          fontWeight: t.fontWeights.bold,
+          color: t.colors.onBackground,
+          marginBottom: `${t.spacing.space4}px`,
         }}
       >
         Last Created Media
@@ -98,7 +101,7 @@ const MediaList: React.FC<MediaListProps> = ({ count = 9, onClick }) => {
                   sm: "repeat(2, 1fr)",
                   md: "repeat(3, 1fr)",
                 },
-                gap: `${homeTokens.spacing.space4}px`,
+                gap: `${t.spacing.space4}px`,
               }}
             >
               {items.map((m) => {
@@ -114,17 +117,17 @@ const MediaList: React.FC<MediaListProps> = ({ count = 9, onClick }) => {
                       display: "flex",
                       flexDirection: "column",
                       alignItems: "flex-start",
-                      gap: `${homeTokens.spacing.space3}px`,
+                      gap: `${t.spacing.space3}px`,
                       textAlign: "left",
                       border: "none",
-                      borderRadius: homeTokens.radii.lg,
-                      bgcolor: homeTokens.colors.surface,
-                      color: homeTokens.colors.onBackground,
-                      padding: `${homeTokens.spacing.space4}px`,
+                      borderRadius: t.radii.lg,
+                      bgcolor: t.colors.surface,
+                      color: t.colors.onBackground,
+                      padding: `${t.spacing.space4}px`,
                       cursor: "pointer",
                       transition: "box-shadow 120ms ease-in-out",
                       "&:hover": {
-                        boxShadow: `0 0 0 2px ${homeTokens.colors.header}`,
+                        boxShadow: `0 0 0 2px ${t.colors.header}`,
                       },
                     }}
                   >
@@ -137,7 +140,7 @@ const MediaList: React.FC<MediaListProps> = ({ count = 9, onClick }) => {
                           width: "100%",
                           height: { xs: 120, sm: 140, md: 160 },
                           objectFit: "cover",
-                          borderRadius: homeTokens.radii.md,
+                          borderRadius: t.radii.md,
                           display: "block",
                         }}
                       />
@@ -146,14 +149,14 @@ const MediaList: React.FC<MediaListProps> = ({ count = 9, onClick }) => {
                         sx={{
                           width: "100%",
                           height: { xs: 120, sm: 140, md: 160 },
-                          borderRadius: homeTokens.radii.md,
-                          bgcolor: homeTokens.colors.background,
+                          borderRadius: t.radii.md,
+                          bgcolor: t.colors.background,
                           display: "flex",
                           alignItems: "center",
                           justifyContent: "center",
-                          fontSize: homeTokens.fontSizes.display,
-                          fontWeight: homeTokens.fontWeights.bold,
-                          color: kindColor(kind),
+                          fontSize: t.fontSizes.display,
+                          fontWeight: t.fontWeights.bold,
+                          color: kindColor(kind, t),
                         }}
                       >
                         {kind.charAt(0)}
@@ -164,13 +167,13 @@ const MediaList: React.FC<MediaListProps> = ({ count = 9, onClick }) => {
                         display: "inline-flex",
                         alignItems: "center",
                         alignSelf: "flex-start",
-                        px: `${homeTokens.spacing.space2}px`,
+                        px: `${t.spacing.space2}px`,
                         py: "2px",
-                        borderRadius: homeTokens.radii.full,
-                        bgcolor: kindColor(kind),
-                        color: homeTokens.colors.onHeader,
-                        fontSize: homeTokens.fontSizes.caption,
-                        fontWeight: homeTokens.fontWeights.semibold,
+                        borderRadius: t.radii.full,
+                        bgcolor: kindColor(kind, t),
+                        color: t.colors.onHeader,
+                        fontSize: t.fontSizes.caption,
+                        fontWeight: t.fontWeights.semibold,
                         lineHeight: 1.4,
                       }}
                     >
@@ -178,8 +181,8 @@ const MediaList: React.FC<MediaListProps> = ({ count = 9, onClick }) => {
                     </Box>
                     <Typography
                       sx={{
-                        fontSize: homeTokens.fontSizes.body,
-                        fontWeight: homeTokens.fontWeights.semibold,
+                        fontSize: t.fontSizes.body,
+                        fontWeight: t.fontWeights.semibold,
                         lineHeight: 1.4,
                         display: "-webkit-box",
                         WebkitLineClamp: 2,

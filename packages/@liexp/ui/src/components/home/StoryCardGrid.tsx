@@ -4,7 +4,8 @@ import { isValidValue } from "@liexp/shared/lib/providers/blocknote/isValidValue
 import { formatDate } from "@liexp/shared/lib/utils/date.utils.js";
 import { parseISO } from "date-fns";
 import type * as React from "react";
-import { homeTokens } from "../../theme/home.js";
+import { getHomeTokens } from "../../theme/home.js";
+import { useTheme } from "../../theme/index.js";
 import { useNavigateTo } from "../../utils/history.utils.js";
 import QueriesRenderer from "../QueriesRenderer.js";
 import { Box, Typography } from "../mui/index.js";
@@ -28,6 +29,8 @@ const StoryCardGrid: React.FC<StoryCardGridProps> = ({
   count = 3,
   onClick,
 }) => {
+  const theme = useTheme();
+  const t = getHomeTokens(theme);
   const { navigateTo } = useNavigateTo();
 
   const handleClick = (s: Story): void => {
@@ -69,7 +72,7 @@ const StoryCardGrid: React.FC<StoryCardGridProps> = ({
                 xs: "1fr",
                 md: "repeat(3, 1fr)",
               },
-              gap: `${homeTokens.spacing.space5}px`,
+              gap: `${t.spacing.space5}px`,
             }}
           >
             {items.map((s) => (
@@ -82,24 +85,24 @@ const StoryCardGrid: React.FC<StoryCardGridProps> = ({
                   display: "flex",
                   flexDirection: "column",
                   alignItems: "flex-start",
-                  gap: `${homeTokens.spacing.space3}px`,
+                  gap: `${t.spacing.space3}px`,
                   textAlign: "left",
                   border: "none",
-                  borderRadius: homeTokens.radii.lg,
-                  bgcolor: homeTokens.colors.surface,
-                  color: homeTokens.colors.onBackground,
-                  padding: `${homeTokens.spacing.space5}px`,
+                  borderRadius: t.radii.lg,
+                  bgcolor: t.colors.surface,
+                  color: t.colors.onBackground,
+                  padding: `${t.spacing.space5}px`,
                   cursor: "pointer",
                   transition: "box-shadow 120ms ease-in-out",
                   "&:hover": {
-                    boxShadow: `0 0 0 2px ${homeTokens.colors.header}`,
+                    boxShadow: `0 0 0 2px ${t.colors.header}`,
                   },
                 }}
               >
                 <Typography
                   sx={{
-                    fontSize: homeTokens.fontSizes.heading,
-                    fontWeight: homeTokens.fontWeights.bold,
+                    fontSize: t.fontSizes.heading,
+                    fontWeight: t.fontWeights.bold,
                     lineHeight: 1.3,
                     display: "-webkit-box",
                     WebkitLineClamp: 2,
@@ -111,8 +114,8 @@ const StoryCardGrid: React.FC<StoryCardGridProps> = ({
                 </Typography>
                 <Typography
                   sx={{
-                    fontSize: homeTokens.fontSizes.body,
-                    color: homeTokens.colors.onMuted,
+                    fontSize: t.fontSizes.body,
+                    color: t.colors.onMuted,
                     lineHeight: 1.5,
                     display: "-webkit-box",
                     WebkitLineClamp: 3,
@@ -126,9 +129,9 @@ const StoryCardGrid: React.FC<StoryCardGridProps> = ({
                 </Typography>
                 <Typography
                   sx={{
-                    fontSize: homeTokens.fontSizes.caption,
-                    color: homeTokens.colors.onMuted,
-                    fontWeight: homeTokens.fontWeights.semibold,
+                    fontSize: t.fontSizes.caption,
+                    color: t.colors.onMuted,
+                    fontWeight: t.fontWeights.semibold,
                   }}
                 >
                   {formatDate(storyDate(s))}

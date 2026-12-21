@@ -1,6 +1,7 @@
 import { type Actor } from "@liexp/io/lib/http/index.js";
 import type * as React from "react";
-import { homeTokens } from "../../theme/home.js";
+import { getHomeTokens } from "../../theme/home.js";
+import { useTheme } from "../../theme/index.js";
 import { useNavigateTo } from "../../utils/history.utils.js";
 import QueriesRenderer from "../QueriesRenderer.js";
 import { Avatar, Box, Typography, useMuiMediaQuery } from "../mui/index.js";
@@ -33,6 +34,8 @@ const ActorAvatarGrid: React.FC<ActorAvatarGridProps> = ({
   count = 20,
   onClick,
 }) => {
+  const theme = useTheme();
+  const t = getHomeTokens(theme);
   const isDesktop = useMuiMediaQuery("(min-width: 1024px)");
   const avatarSize = isDesktop ? 64 : 48;
   const { navigateTo } = useNavigateTo();
@@ -74,8 +77,8 @@ const ActorAvatarGrid: React.FC<ActorAvatarGridProps> = ({
               display: "flex",
               flexWrap: "wrap",
               justifyContent: "center",
-              gap: `${homeTokens.spacing.space5}px`,
-              padding: `${homeTokens.spacing.space5}px 0`,
+              gap: `${t.spacing.space5}px`,
+              padding: `${t.spacing.space5}px 0`,
             }}
           >
             {items.map((a) => (
@@ -88,7 +91,7 @@ const ActorAvatarGrid: React.FC<ActorAvatarGridProps> = ({
                   display: "flex",
                   flexDirection: "column",
                   alignItems: "center",
-                  gap: `${homeTokens.spacing.space2}px`,
+                  gap: `${t.spacing.space2}px`,
                   border: "none",
                   background: "none",
                   padding: 0,
@@ -101,14 +104,14 @@ const ActorAvatarGrid: React.FC<ActorAvatarGridProps> = ({
                   sx={{
                     width: avatarSize,
                     height: avatarSize,
-                    borderRadius: homeTokens.radii.full,
-                    bgcolor: homeTokens.colors.surface,
-                    color: homeTokens.colors.onBackground,
-                    fontSize: homeTokens.fontSizes.body,
-                    fontWeight: homeTokens.fontWeights.semibold,
+                    borderRadius: t.radii.full,
+                    bgcolor: t.colors.surface,
+                    color: t.colors.onBackground,
+                    fontSize: t.fontSizes.body,
+                    fontWeight: t.fontWeights.semibold,
                     transition: "box-shadow 120ms ease-in-out",
                     "&:hover": {
-                      boxShadow: `0 0 0 2px ${homeTokens.colors.header}`,
+                      boxShadow: `0 0 0 2px ${t.colors.header}`,
                     },
                   }}
                 >
@@ -116,8 +119,8 @@ const ActorAvatarGrid: React.FC<ActorAvatarGridProps> = ({
                 </Avatar>
                 <Typography
                   sx={{
-                    fontSize: homeTokens.fontSizes.caption,
-                    color: homeTokens.colors.onMuted,
+                    fontSize: t.fontSizes.caption,
+                    color: t.colors.onMuted,
                     textAlign: "center",
                     lineHeight: 1.3,
                     overflow: "hidden",

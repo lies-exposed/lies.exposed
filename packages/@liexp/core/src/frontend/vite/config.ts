@@ -87,8 +87,8 @@ const buildMonorepoAliases = (
 };
 
 // https://vitejs.dev/config/
-export const defineViteConfig = <A extends Schema.Struct.Fields>(
-  config: GetViteConfigParams<A>,
+export const defineViteConfig = (
+  config: GetViteConfigParams,
 ): ((env: ConfigEnv) => UserConfig) => {
   return ({ mode: _mode, isSsrBuild }) => {
     const dotEnvFilePath = path.resolve(
@@ -132,7 +132,7 @@ export const defineViteConfig = <A extends Schema.Struct.Fields>(
           });
         }
 
-        return env as A;
+        return env as Record<string, unknown>;
       },
     );
 

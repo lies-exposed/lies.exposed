@@ -1,6 +1,7 @@
 import { type Keyword } from "@liexp/io/lib/http/index.js";
 import type * as React from "react";
-import { homeTokens, keywordColor } from "../../theme/home.js";
+import { getHomeTokens, keywordColor } from "../../theme/home.js";
+import { useTheme } from "../../theme/index.js";
 import { useNavigateTo } from "../../utils/history.utils.js";
 import QueriesRenderer from "../QueriesRenderer.js";
 import { Box, Link } from "../mui/index.js";
@@ -22,6 +23,8 @@ const KeywordCloudHero: React.FC<KeywordCloudHeroProps> = ({
   count = 40,
   onClick,
 }) => {
+  const theme = useTheme();
+  const t = getHomeTokens(theme);
   const { navigateTo } = useNavigateTo();
 
   const handleClick = (k: Keyword.Keyword): void => {
@@ -52,9 +55,9 @@ const KeywordCloudHero: React.FC<KeywordCloudHeroProps> = ({
         // Size tiers: top third display, middle third heading, rest subheading.
         const sizeFor = (index: number): number => {
           const tier = index / words.length;
-          if (tier < 1 / 3) return homeTokens.fontSizes.display;
-          if (tier < 2 / 3) return homeTokens.fontSizes.heading;
-          return homeTokens.fontSizes.subheading;
+          if (tier < 1 / 3) return t.fontSizes.display;
+          if (tier < 2 / 3) return t.fontSizes.heading;
+          return t.fontSizes.subheading;
         };
 
         return (
@@ -66,8 +69,8 @@ const KeywordCloudHero: React.FC<KeywordCloudHeroProps> = ({
               flexWrap: "wrap",
               alignItems: "baseline",
               justifyContent: "center",
-              gap: `${homeTokens.spacing.space3}px ${homeTokens.spacing.space4}px`,
-              padding: `${homeTokens.spacing.space6}px 0`,
+              gap: `${t.spacing.space3}px ${t.spacing.space4}px`,
+              padding: `${t.spacing.space6}px 0`,
             }}
           >
             {words.map((w, i) => (
@@ -82,7 +85,7 @@ const KeywordCloudHero: React.FC<KeywordCloudHeroProps> = ({
                 }}
                 sx={{
                   fontSize: `${sizeFor(i)}px`,
-                  fontWeight: homeTokens.fontWeights.semibold,
+                  fontWeight: t.fontWeights.semibold,
                   color: keywordColor(i),
                   lineHeight: 1.2,
                   transition: "filter 120ms ease-in-out",
