@@ -5,9 +5,9 @@ import { type RouteProps as RouteComponentProps } from "react-router";
 import { useNavigateToResource } from "../utils/location.utils.js";
 
 /**
- * Home page (HOM-1957): composes the design-spec v3 sections via HomePage.
- * SiteHeader/Footer are the existing global components (App.tsx wraps all
- * routes with them), so only the content sections are composed here.
+ * Home page (HOM-1957/HOM-1959): composes the design-spec v3 content sections
+ * via HomePage. The home shell (SiteHeader + HomeFooter) is swapped in by
+ * App.tsx for the home route; the global Header/Footer wrap all other routes.
  */
 const IndexPage: React.FC<RouteComponentProps> = () => {
   const navigateTo = useNavigateToResource();
