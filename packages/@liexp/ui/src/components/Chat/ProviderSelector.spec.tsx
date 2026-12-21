@@ -3,7 +3,7 @@ import { ThemeProvider, createTheme } from "@mui/material/styles";
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import type React from "react";
-import { describe, expect, it, beforeEach, vi } from "vitest";
+import { describe, expect, it, beforeEach, vi, type Mock } from "vitest";
 import { CssBaseline } from "../mui/index.js";
 import { ProviderSelector, type ProviderInfo } from "./ProviderSelector.js";
 
@@ -47,14 +47,14 @@ const Wrapper: React.FC<React.PropsWithChildren> = ({ children }) => (
 );
 
 describe("ProviderSelector", () => {
-  let onProviderChange: ReturnType<typeof vi.fn>;
-  let onModelChange: ReturnType<typeof vi.fn>;
+  let onProviderChange: Mock<(provider: string) => void>;
+  let onModelChange: Mock<(model: string) => void>;
 
   beforeEach(() => {
-    onProviderChange = vi.fn();
-    onModelChange = vi.fn();
+    onProviderChange = vi.fn<(provider: string) => void>();
+    onModelChange = vi.fn<(model: string) => void>();
     // Mock fetch
-    global.fetch = vi.fn(() =>
+    globalThis.fetch = vi.fn(() =>
       Promise.resolve({
         ok: true,
         json: () => Promise.resolve({ providers: mockProviders }),
@@ -112,7 +112,7 @@ describe("ProviderSelector", () => {
       );
 
       await waitFor(() => {
-        expect(global.fetch).toHaveBeenCalledWith(
+        expect(globalThis.fetch).toHaveBeenCalledWith(
           "/api/proxy/agent/providers",
           expect.objectContaining({ headers: expect.any(Object) }),
         );
@@ -133,7 +133,7 @@ describe("ProviderSelector", () => {
       );
 
       await waitFor(() => {
-        expect(global.fetch).toHaveBeenCalledWith(
+        expect(globalThis.fetch).toHaveBeenCalledWith(
           "/custom/providers/url",
           expect.objectContaining({ headers: expect.any(Object) }),
         );
@@ -173,7 +173,7 @@ describe("ProviderSelector", () => {
       );
 
       await waitFor(() => {
-        expect(global.fetch).toHaveBeenCalled();
+        expect(globalThis.fetch).toHaveBeenCalled();
       });
 
       // Should not call onProviderChange since one is already selected
@@ -309,7 +309,9 @@ describe("ProviderSelector", () => {
 
   describe("Error handling", () => {
     it("should display error message when fetch fails", async () => {
-      global.fetch = vi.fn(() => Promise.reject(new Error("Network error")));
+      globalThis.fetch = vi.fn(() =>
+        Promise.reject(new Error("Network error")),
+      );
 
       render(
         <Wrapper>
@@ -328,7 +330,7 @@ describe("ProviderSelector", () => {
     });
 
     it("should render nothing when no providers are available", async () => {
-      global.fetch = vi.fn(() =>
+      globalThis.fetch = vi.fn(() =>
         Promise.resolve({
           ok: true,
           json: () => Promise.resolve({ providers: [] }),
@@ -355,7 +357,7 @@ describe("ProviderSelector", () => {
     });
 
     it("should display warning alert for non-OK response status", async () => {
-      global.fetch = vi.fn(() =>
+      globalThis.fetch = vi.fn(() =>
         Promise.resolve({
           ok: false,
           status: 500,
@@ -398,11 +400,11 @@ describe("ProviderSelector", () => {
           </Wrapper>,
         );
         await waitFor(() => {
-          expect(global.fetch).toHaveBeenCalledTimes(1);
+          expect(globalThis.fetch).toHaveBeenCalledTimes(1);
         });
         await vi.advanceTimersByTimeAsync(1000);
         await waitFor(() => {
-          expect(global.fetch).toHaveBeenCalledTimes(2);
+          expect(globalThis.fetch).toHaveBeenCalledTimes(2);
         });
       } finally {
         vi.useRealTimers();
@@ -423,10 +425,10 @@ describe("ProviderSelector", () => {
         </Wrapper>,
       );
       const chip = await screen.findByTitle("Change model");
-      expect(global.fetch).toHaveBeenCalledTimes(1);
+      expect(globalThis.fetch).toHaveBeenCalledTimes(1);
       await user.click(chip);
       await waitFor(() => {
-        expect(global.fetch).toHaveBeenCalledTimes(2);
+        expect(globalThis.fetch).toHaveBeenCalledTimes(2);
       });
     });
 

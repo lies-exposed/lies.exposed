@@ -3,7 +3,8 @@ import { SearchEventHelper } from "@liexp/shared/lib/helpers/event/searchEvent.h
 import { formatDate } from "@liexp/shared/lib/utils/date.utils.js";
 import { parseISO } from "date-fns";
 import type * as React from "react";
-import { homeTokens } from "../../theme/home.js";
+import { getHomeTokens } from "../../theme/home.js";
+import { useTheme } from "../../theme/index.js";
 import { useNavigateTo } from "../../utils/history.utils.js";
 import QueriesRenderer from "../QueriesRenderer.js";
 import { Box, Typography } from "../mui/index.js";
@@ -28,6 +29,8 @@ const EventsTimelineList: React.FC<EventsTimelineListProps> = ({
   count = 10,
   onClick,
 }) => {
+  const theme = useTheme();
+  const t = getHomeTokens(theme);
   const { navigateTo } = useNavigateTo();
 
   const handleClick = (e: SearchEvent.SearchEvent): void => {
@@ -61,7 +64,7 @@ const EventsTimelineList: React.FC<EventsTimelineListProps> = ({
             sx={{
               display: "flex",
               flexDirection: "column",
-              gap: `${homeTokens.spacing.space4}px`,
+              gap: `${t.spacing.space4}px`,
             }}
           >
             {items.map((e) => (
@@ -73,27 +76,27 @@ const EventsTimelineList: React.FC<EventsTimelineListProps> = ({
                 sx={{
                   display: "flex",
                   alignItems: "flex-start",
-                  gap: `${homeTokens.spacing.space4}px`,
+                  gap: `${t.spacing.space4}px`,
                   textAlign: "left",
                   border: "none",
-                  borderLeft: `2px solid ${homeTokens.colors.header}`,
+                  borderLeft: `2px solid ${t.colors.header}`,
                   borderRadius: 0,
                   bgcolor: "transparent",
-                  color: homeTokens.colors.onBackground,
-                  padding: `${homeTokens.spacing.space3}px ${homeTokens.spacing.space4}px`,
+                  color: t.colors.onBackground,
+                  padding: `${t.spacing.space3}px ${t.spacing.space4}px`,
                   cursor: "pointer",
                   transition: "background-color 120ms ease-in-out",
                   "&:hover": {
-                    bgcolor: homeTokens.colors.surface,
+                    bgcolor: t.colors.surface,
                   },
                 }}
               >
                 <Typography
                   sx={{
                     minWidth: 96,
-                    fontSize: homeTokens.fontSizes.caption,
-                    fontWeight: homeTokens.fontWeights.semibold,
-                    color: homeTokens.colors.onMuted,
+                    fontSize: t.fontSizes.caption,
+                    fontWeight: t.fontWeights.semibold,
+                    color: t.colors.onMuted,
                     whiteSpace: "nowrap",
                   }}
                 >
@@ -102,8 +105,8 @@ const EventsTimelineList: React.FC<EventsTimelineListProps> = ({
                 <Box sx={{ flex: 1, minWidth: 0 }}>
                   <Typography
                     sx={{
-                      fontSize: homeTokens.fontSizes.body,
-                      fontWeight: homeTokens.fontWeights.semibold,
+                      fontSize: t.fontSizes.body,
+                      fontWeight: t.fontWeights.semibold,
                       lineHeight: 1.4,
                       display: "-webkit-box",
                       WebkitLineClamp: 2,
@@ -118,8 +121,8 @@ const EventsTimelineList: React.FC<EventsTimelineListProps> = ({
                       sx={{
                         display: "flex",
                         flexWrap: "wrap",
-                        gap: `${homeTokens.spacing.space2}px`,
-                        marginTop: `${homeTokens.spacing.space2}px`,
+                        gap: `${t.spacing.space2}px`,
+                        marginTop: `${t.spacing.space2}px`,
                       }}
                     >
                       {e.keywords.map((k, ki) => (

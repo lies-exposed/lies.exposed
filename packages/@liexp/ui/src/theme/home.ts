@@ -75,6 +75,14 @@ export const homeTokens = {
 
 export type HomeTokens = typeof homeTokens;
 
+/**
+ * Resolve the home design tokens from a MUI theme. Themes created through
+ * `themeOptions` / `createECOTheme` carry the tokens under `theme.home`;
+ * bare `createTheme()` themes fall back to the token defaults.
+ */
+export const getHomeTokens = (theme: { home?: HomeTokens }): HomeTokens =>
+  theme.home ?? homeTokens;
+
 /** Cycle through the keyword.1..6 palette by index. */
 export const keywordColor = (index: number): string =>
   homeTokens.colors.keyword[index % homeTokens.colors.keyword.length];

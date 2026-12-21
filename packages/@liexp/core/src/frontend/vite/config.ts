@@ -119,7 +119,7 @@ export const defineViteConfig = <
           [key]: v,
         };
       }),
-      (env) => {
+      (env): Record<string, unknown> => {
         if (validateEnv) {
           return pipe(
             env,
@@ -141,7 +141,7 @@ export const defineViteConfig = <
           );
         }
 
-        return env as A;
+        return env;
       },
     );
 
