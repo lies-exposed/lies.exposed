@@ -87,7 +87,9 @@ const buildMonorepoAliases = (
 };
 
 // https://vitejs.dev/config/
-export const defineViteConfig = <A extends Schema.Struct.Fields>(
+export const defineViteConfig = <
+  A extends Record<string, unknown> = Record<string, unknown>,
+>(
   config: GetViteConfigParams<A>,
 ): ((env: ConfigEnv) => UserConfig) => {
   return ({ mode: _mode, isSsrBuild }) => {
@@ -119,17 +121,24 @@ export const defineViteConfig = <A extends Schema.Struct.Fields>(
       }),
       (env) => {
         if (validateEnv) {
-          return pipe(env, Schema.decodeUnknownEither(config.env), (env) => {
-            if (env._tag === "Left") {
-              // eslint-disable-next-line no-console
-              console.error(`process.env decode failed: \n`, env.left);
-              throw new Error("process.env decode failed");
-            }
+          return pipe(
+            env,
+            Schema.decodeUnknownEither(
+              // eslint-disable-next-line @typescript-eslint/no-explicit-any
+              config.env as Schema.Schema<A, any, never>,
+            ),
+            (env) => {
+              if (env._tag === "Left") {
+                // eslint-disable-next-line no-console
+                console.error(`process.env decode failed: \n`, env.left);
+                throw new Error("process.env decode failed");
+              }
 
-            // eslint-disable-next-line
+              // eslint-disable-next-line
             console.log(mode, env.right);
-            return env.right;
-          });
+              return env.right;
+            },
+          );
         }
 
         return env as A;
