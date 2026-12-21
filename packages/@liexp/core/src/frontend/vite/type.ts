@@ -21,10 +21,13 @@ export interface MonorepoHmrConfig {
   packagesDir?: string;
 }
 
-export interface GetViteConfigParams {
+export interface GetViteConfigParams<
+  A extends Record<string, unknown> = Record<string, unknown>,
+> {
   cwd: string;
   base: string;
-  env: Schema.Schema<unknown, unknown, never>;
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  env: Schema.Schema<A, any, any>;
   envFileDir: string;
   entry?: string;
   server?: Pick<ServerOptions, "port" | "host" | "hmr" | "allowedHosts"> & {

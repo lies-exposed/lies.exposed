@@ -33,9 +33,9 @@ export interface SiteHeaderProps {
 const DEFAULT_NAV_ITEMS: SiteHeaderNavItem[] = [
   { label: "Search", action: "search" },
   { label: "Add", action: "suggest-link" },
-  { label: "Project", view: "/project" },
+  { label: "Project", view: "/events" },
   { label: "Stories", view: "/stories" },
-  { label: "Data", view: "/events" },
+  { label: "Data", view: "/keywords" },
   { label: "Login", view: "/profile/login" },
 ];
 

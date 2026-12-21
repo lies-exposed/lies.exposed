@@ -22,8 +22,8 @@ export interface HomeFooterProps {
 }
 
 const DEFAULT_LINKS: HomeFooterLink[] = [
-  { label: "Developers", href: "/project" },
-  { label: "Storybook", href: "/storybook" },
+  { label: "Developers", href: "/events" },
+  { label: "Storybook", href: "/stories" },
   { label: "Community", href: "https://t.me/lies_exposed", external: true },
   { label: "Telegram", href: "https://t.me/lies_exposed", external: true },
   {
@@ -36,7 +36,7 @@ const DEFAULT_LINKS: HomeFooterLink[] = [
     href: "https://github.com/lies-exposed/lies.exposed",
     external: true,
   },
-  { label: "Docs", href: "/docs" },
+  { label: "Docs", href: "/links" },
 ];
 
 const DEFAULT_DONATE_HREF =

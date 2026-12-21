@@ -862,37 +862,98 @@ export const routes: ServerRoute[] = [
       (Q, conf) => async () =>
         Promise.resolve([
           ...commonQueries.map((c) => c(Q, conf)),
+          // CMS page content (HomePage PageContentBox, path "index").
           {
             queryKey: Q.Page.Custom.GetPageContentByPath.getKey("index"),
             queryFn: ({ queryKey }: { queryKey: string[] }) =>
               Q.Page.Custom.GetPageContentByPath.fetch(queryKey[1]),
           },
+          // KeywordCloudHero: Q.Keyword.Custom.Distribution
+          // useQuery(undefined, { _start: "0", _end: "40" }).
           {
             queryKey: Q.Keyword.Custom.Distribution.getKey(undefined, {
-              _start: "1",
-              _end: "50",
+              _start: "0",
+              _end: "40",
             }),
             queryFn: Q.Keyword.Custom.Distribution.fetch,
           },
+          // EventsTimelineList: Q.Event.Custom.SearchEvents
+          // useQuery(undefined, { _sort: "updatedAt", _order: "DESC",
+          // _start: "0", _end: "10" }) — "last updated" ordering.
           {
-            queryKey: getSearchEventsQueryKey({
-              hash: `${"Last updated events".trim()}`,
+            queryKey: Q.Event.Custom.SearchEvents.getKey(undefined, {
               _sort: "updatedAt",
               _order: "DESC",
-              _start: 0,
-              _end: 6,
+              _start: "0",
+              _end: "10",
             }),
             queryFn: Q.Event.Custom.SearchEvents.fetch,
           },
+          // StoryCardGrid: Q.Story.list useQuery(undefined,
+          // { _sort: "updatedAt", _order: "DESC", _start: "0", _end: "3" },
+          // true, "home-story-card-grid").
+          {
+            queryKey: Q.Story.list.getKey(
+              undefined,
+              {
+                _sort: "updatedAt",
+                _order: "DESC",
+                _start: "0",
+                _end: "3",
+              },
+              true,
+              "home-story-card-grid",
+            ),
+            queryFn: Q.Story.list.fetch,
+          },
+          // ActorAvatarGrid: Q.Actor.list useQuery(undefined,
+          // { _sort: "updatedAt", _order: "DESC", _start: "0", _end: "20" },
+          // true, "home-actor-avatar-grid").
+          {
+            queryKey: Q.Actor.list.getKey(
+              undefined,
+              {
+                _sort: "updatedAt",
+                _order: "DESC",
+                _start: "0",
+                _end: "20",
+              },
+              true,
+              "home-actor-avatar-grid",
+            ),
+            queryFn: Q.Actor.list.fetch,
+          },
+          // OrganizationLogoRow: Q.Group.list useQuery(undefined,
+          // { _sort: "updatedAt", _order: "DESC", _start: "0", _end: "20" },
+          // true, "home-organization-logo-row").
+          {
+            queryKey: Q.Group.list.getKey(
+              undefined,
+              {
+                _sort: "updatedAt",
+                _order: "DESC",
+                _start: "0",
+                _end: "20",
+              },
+              true,
+              "home-organization-logo-row",
+            ),
+            queryFn: Q.Group.list.fetch,
+          },
+          // MediaList: Q.Media.list useQuery(undefined, { _sort: "createdAt",
+          // _order: "DESC", _start: "0", _end: "9" }, true,
+          // "home-media-list").
           {
             queryKey: Q.Media.list.getKey(
               undefined,
               {
-                _end: "20",
                 _sort: "createdAt",
                 _order: "DESC",
+                _start: "0",
+                _end: "9",
               },
-              // false,
+              true,
+              "home-media-list",
             ),
             queryFn: Q.Media.list.fetch,
           },
