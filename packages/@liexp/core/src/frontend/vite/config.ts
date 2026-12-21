@@ -117,7 +117,7 @@ export const defineViteConfig = (
           [key]: v,
         };
       }),
-      (env) => {
+      (env): Record<string, unknown> => {
         if (validateEnv) {
           return pipe(env, Schema.decodeUnknownEither(config.env), (env) => {
             if (env._tag === "Left") {
@@ -128,11 +128,11 @@ export const defineViteConfig = (
 
             // eslint-disable-next-line
             console.log(mode, env.right);
-            return env.right;
+            return env.right as Record<string, unknown>;
           });
         }
 
-        return env as Record<string, unknown>;
+        return env;
       },
     );
 
