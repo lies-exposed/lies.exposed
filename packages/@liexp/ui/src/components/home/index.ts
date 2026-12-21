@@ -1,8 +1,10 @@
 export { ActorAvatarGrid } from "./ActorAvatarGrid.js";
 export { EventsTimelineList } from "./EventsTimelineList.js";
+export { HomeFooter } from "./Footer.js";
 export { HomePage } from "./HomePage.js";
 export { KeywordCloudHero } from "./KeywordCloudHero.js";
 export { KeywordTag } from "./KeywordTag.js";
 export { MediaList } from "./MediaList.js";
 export { OrganizationLogoRow } from "./OrganizationLogoRow.js";
+export { SiteHeader } from "./SiteHeader.js";
 export { StoryCardGrid } from "./StoryCardGrid.js";

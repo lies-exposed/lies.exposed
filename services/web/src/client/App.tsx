@@ -2,6 +2,7 @@ import { ErrorBox } from "@liexp/ui/lib/components/Common/ErrorBox.js";
 import { FullSizeLoader } from "@liexp/ui/lib/components/Common/FullSizeLoader.js";
 import { Footer } from "@liexp/ui/lib/components/Footer.js";
 import SEO from "@liexp/ui/lib/components/SEO.js";
+import { HomeFooter, SiteHeader } from "@liexp/ui/lib/components/home/index.js";
 import { Grid, useMuiMediaQuery } from "@liexp/ui/lib/components/mui/index.js";
 import { useTheme } from "@liexp/ui/lib/theme/index.js";
 import * as Sentry from "@sentry/react";
@@ -22,6 +23,9 @@ import "@liexp/ui/assets/blocknote.css";
 export const App: React.FC<{ pathname: string }> = ({ pathname }) => {
   const theme = useTheme();
   const isDownSM = useMuiMediaQuery("min-width: 899px");
+  // Home route ("/") gets the design-spec home shell (SiteHeader + HomeFooter);
+  // every other route keeps the global AppHeader/Footer.
+  const isHome = pathname === "/" || pathname === "";
 
   webLogger.debug.log(`App rendered ${pathname}`);
 
@@ -45,7 +49,7 @@ export const App: React.FC<{ pathname: string }> = ({ pathname }) => {
         }}
       >
         <SEO title="lies exposed" urlPath={pathname} />
-        <AppHeader />
+        {isHome ? <SiteHeader /> : <AppHeader />}
         <Routes>
           {routes.map((r) => (
             <Route
@@ -67,17 +71,23 @@ export const App: React.FC<{ pathname: string }> = ({ pathname }) => {
                     >
                       <r.route />
                     </Grid>
-                    <Grid size={{ xs: 12 }}>
-                      <Footer
-                        logoSrc={logo192}
-                        style={{
-                          paddingLeft: isDownSM ? 0 : 16,
-                          paddingRight: isDownSM ? 0 : 16,
-                          paddingTop: theme.spacing(2),
-                          paddingBottom: theme.spacing(2),
-                        }}
-                      />
-                    </Grid>
+                    {isHome ? (
+                      <Grid size={{ xs: 12 }}>
+                        <HomeFooter />
+                      </Grid>
+                    ) : (
+                      <Grid size={{ xs: 12 }}>
+                        <Footer
+                          logoSrc={logo192}
+                          style={{
+                            paddingLeft: isDownSM ? 0 : 16,
+                            paddingRight: isDownSM ? 0 : 16,
+                            paddingTop: theme.spacing(2),
+                            paddingBottom: theme.spacing(2),
+                          }}
+                        />
+                      </Grid>
+                    )}
                   </Grid>
                 </React.Suspense>
               }

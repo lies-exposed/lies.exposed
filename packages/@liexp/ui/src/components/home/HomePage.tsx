@@ -44,8 +44,8 @@ export interface HomePageProps {
  * Section order: KeywordCloudHero → ActorAvatarGrid → OrganizationLogoRow →
  * StoryCardGrid → EventsTimelineList → MediaList. The root Box applies the
  * home design tokens as CSS variables, `color.background` and the Source
- * Sans Pro font stack. SiteHeader/Footer are the existing global Header/
- * Footer (App.tsx wraps all routes), so they are not re-composed here.
+ * Sans Pro font stack. The home shell (SiteHeader + HomeFooter) is rendered
+ * by App.tsx around this content composition root for the home route.
  */
 const HomePage: React.FC<HomePageProps> = ({
   keywordCount = 40,
