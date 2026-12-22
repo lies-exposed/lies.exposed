@@ -10,7 +10,11 @@ import { type ServerContext } from "#context/context.type.js";
 export const MakeStoriesRoutes = (router: Router, ctx: ServerContext): void => {
   router.use(
     "/stories",
-    makeCacheMiddleware(ctx.redis, { ttl: 1800, keyPrefix: "cache:stories" }),
+    // v2: entries cached under the previous prefix may contain drafts
+    makeCacheMiddleware(ctx.redis, {
+      ttl: 1800,
+      keyPrefix: "cache:stories:v2",
+    }),
   );
   MakeListStoryRoute(router, ctx);
   MakeGetStoryRoute(router, ctx);
