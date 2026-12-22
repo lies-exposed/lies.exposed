@@ -31,10 +31,10 @@
     "@liexp/shared": "workspace:*",
     "@liexp/test": "workspace:*",
     "@liexp/ui": "workspace:*",
-    "@storybook/addon-docs": "^11.0.5",
-    "@storybook/addon-links": "^11.0.5",
-    "@storybook/builder-vite": "^11.0.5",
-    "@storybook/react-vite": "^11.0.5",
+    "@storybook/addon-docs": "^11.0.7",
+    "@storybook/addon-links": "^11.0.7",
+    "@storybook/builder-vite": "^11.0.7",
+    "@storybook/react-vite": "^11.0.7",
     "@tanstack/react-query": "^5.108.7",
     "@ts-endpoint/react-admin": "file:../../patches/ts-endpoint-react-admin-0.1.0.tgz",
     "@visx/gradient": "^3.12.0",
@@ -48,7 +48,7 @@
     "ol": "^10.11.0",
     "react": "^19.2.0",
     "react-dom": "^19.2.0",
-    "storybook": "^11.0.5",
+    "storybook": "^11.0.7",
     "vite": "^8.4.2"
   },
   "devDependencies": {
@@ -57,7 +57,7 @@
     "@types/react": "^19.2.0",
     "@typescript/native": "npm:typescript@^7.0.2",
     "eslint": "^10.17.0",
-    "eslint-plugin-storybook": "^11.0.5",
+    "eslint-plugin-storybook": "^11.0.7",
     "prettier": "^3.10.2",
     "typescript": "npm:@typescript/typescript6@^6.0.2"
   }
