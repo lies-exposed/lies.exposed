@@ -26,7 +26,7 @@ const HeaderMenuDiv = styled("div")(({ theme }) => ({
     display: "flex",
     justifyContent: "flex-end",
     alignItems: "center",
-    [`${theme.breakpoints.down("sm")}`]: {
+    [`${theme.breakpoints.down("md")}`]: {
       flexGrow: 1,
     },
   },
@@ -40,7 +40,7 @@ export const HeaderMenu: React.FC<HeaderMenuProps> = ({
 }) => {
   const theme = useTheme();
 
-  const isDownSM = useMuiMediaQuery(theme.breakpoints.down("sm"));
+  const isDownSM = useMuiMediaQuery(theme.breakpoints.down("md"));
 
   const responsiveMenu = React.useMemo(() => {
     // return mobile menu with button icon

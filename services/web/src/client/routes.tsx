@@ -19,6 +19,7 @@ import { type EndpointsQueryProvider } from "@ts-endpoint/tanstack-query";
 import { Schema } from "effect";
 import * as React from "react";
 import { useNavigate, useParams } from "react-router";
+import { pageByPathQuery } from "./utils/page.utils.js";
 
 // lazy route components
 const NotFoundPage = React.lazy(() => import("./pages/404.js"));
@@ -51,7 +52,7 @@ const KeywordTemplate = React.lazy(
 );
 const MediaTemplate = React.lazy(() => import("./templates/MediaTemplate.js"));
 const LinkTemplate = React.lazy(() => import("./templates/LinkTemplate.js"));
-// const PageTemplate = React.lazy(() => import("./templates/PageTemplate.js"));
+const PageTemplate = React.lazy(() => import("./templates/PageTemplate.js"));
 const EditStoryPage = React.lazy(
   () => import("./pages/stories/EditStoryPage.js"),
 );
@@ -844,15 +845,28 @@ export const routes: ServerRoute[] = [
   {
     path: "/:customPath",
     route: () => {
-      // const params = useParams<{ customPath: string }>();
+      const params = useParams<{ customPath: string }>();
 
-      // if (params.customPath) {
-      //   return <PageTemplate customPath={params.customPath} />;
-      // }
+      if (params.customPath) {
+        return <PageTemplate customPath={params.customPath} />;
+      }
 
       return <NotFoundPage />;
     },
-    queries: () => async () => Promise.resolve([]),
+    queries: toRouteQueries(
+      (Q, conf) =>
+        async ({ customPath }: { customPath: string }) =>
+          Promise.resolve([
+            ...commonQueries.flatMap((c) => c(Q, conf)),
+            {
+              queryKey: Q.Page.list.getKey(
+                undefined,
+                pageByPathQuery(customPath),
+              ),
+              queryFn: Q.Page.list.fetch,
+            },
+          ]),
+    ),
   },
   // Root route (must be last as fallback)
   {
