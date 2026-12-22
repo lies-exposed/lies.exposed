@@ -8,19 +8,24 @@ import * as O from "fp-ts/lib/Option.js";
 import * as TE from "fp-ts/lib/TaskEither.js";
 import { In, Not } from "typeorm";
 import { type Route } from "../route.types.js";
+import { getStoryViewer, whereVisibleStories } from "./storyVisibility.js";
 import { AddEndpoint } from "#routes/endpoint.subscriber.js";
 
-export const MakeListStoryRoute: Route = (r, { env, db, logger: _logger }) => {
+export const MakeListStoryRoute: Route = (r, { env, db, logger, jwt }) => {
   AddEndpoint(r)(
     Endpoints.Story.List,
-    ({
-      query: {
-        draft: _draft,
-        exclude: _exclude,
-        withDeleted: _withDeleted,
-        ...query
+    (
+      {
+        query: {
+          draft: _draft,
+          exclude: _exclude,
+          withDeleted: _withDeleted,
+          ...query
+        },
       },
-    }) => {
+      req,
+    ) => {
+      const viewer = getStoryViewer(req)({ logger, jwt });
       const findOptions = getORMOptions({ ...query }, env.DEFAULT_PAGE_SIZE);
       const draft = pipe(
         _draft,
@@ -35,21 +40,26 @@ export const MakeListStoryRoute: Route = (r, { env, db, logger: _logger }) => {
         })),
         O.getOrElse(() => ({})),
       );
-      const withDeleted = pipe(
-        _withDeleted,
-        O.filter((deleted) => !!deleted),
-        O.getOrElse(() => false),
+      const withDeleted =
+        viewer.type !== "anonymous" &&
+        pipe(
+          _withDeleted,
+          O.getOrElse(() => false),
+        );
+      const where = whereVisibleStories(
+        viewer,
+        { ...findOptions.where, ...draft, ...exclude },
+        {
+          draft: O.toUndefined(_draft),
+          creator: O.toUndefined(query.creator),
+        },
       );
       return pipe(
         sequenceS(TE.ApplicativePar)({
           data: pipe(
             db.find(StoryEntity, {
               ...findOptions,
-              where: {
-                ...findOptions.where,
-                ...draft,
-                ...exclude,
-              },
+              where,
               withDeleted,
               relations: { featuredImage: true },
               loadRelationIds: {
@@ -66,7 +76,7 @@ export const MakeListStoryRoute: Route = (r, { env, db, logger: _logger }) => {
             }),
             TE.chainEitherK(StoryIO.decodeMany),
           ),
-          total: db.count(StoryEntity, { withDeleted }),
+          total: db.count(StoryEntity, { where, withDeleted }),
         }),
         TE.map(({ data, total }) => ({
           body: {

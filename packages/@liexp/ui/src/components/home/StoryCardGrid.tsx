@@ -51,6 +51,7 @@ const StoryCardGrid: React.FC<StoryCardGridProps> = ({
             _order: "DESC",
             _start: "0",
             _end: `${count}`,
+            draft: "false",
           },
           true,
           "home-story-card-grid",
