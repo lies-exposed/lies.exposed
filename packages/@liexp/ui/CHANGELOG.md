@@ -1,5 +1,43 @@
 # Changelog
 
+## [0.11.0](https://github.com/lies-exposed/lies.exposed/compare/lies.exposed@0.10.0...@liexp/ui@0.11.0) (2026-12-22)
+
+
+### Features
+
+* **admin,ui:** use the shared ChatUI for the AG-UI chat ([#4323](https://github.com/lies-exposed/lies.exposed/issues/4323)) ([77cec66](https://github.com/lies-exposed/lies.exposed/commit/77cec664f8da198a09ba2779ca6104a8c3edd061))
+* **chat:** admin chat management UI — panel geometry, floating button, a11y ([#4331](https://github.com/lies-exposed/lies.exposed/issues/4331)) ([36615b3](https://github.com/lies-exposed/lies.exposed/commit/36615b39b7d01d7faa514c553f65ef20194ee500))
+* **home:** design tokens → MUI theme + CSS variables (HOM-1958) ([#4343](https://github.com/lies-exposed/lies.exposed/issues/4343)) ([3bd6383](https://github.com/lies-exposed/lies.exposed/commit/3bd6383057a672854ee7eafea173bfebc67d9402))
+* **home:** home shell components — SiteHeader + HomeFooter (HOM-1959) ([#4344](https://github.com/lies-exposed/lies.exposed/issues/4344)) ([8f3b520](https://github.com/lies-exposed/lies.exposed/commit/8f3b520c9db37d8d4ba5577750bc6b9935476100))
+* **home:** implement lies.exposed home page design (HOM-1957) ([#4342](https://github.com/lies-exposed/lies.exposed/issues/4342)) ([169f1f7](https://github.com/lies-exposed/lies.exposed/commit/169f1f7590548ddeff403de22d9950f7268812e2))
+* **home:** wire homepage content sections to live data and fix dead links ([#4345](https://github.com/lies-exposed/lies.exposed/issues/4345)) ([313dc74](https://github.com/lies-exposed/lies.exposed/commit/313dc74504037dc5d64f0996c640a9c5fc0419f2))
+* **ui:** responsive admin chat conversation UI (HOM-1929) ([#4329](https://github.com/lies-exposed/lies.exposed/issues/4329)) ([0bc5343](https://github.com/lies-exposed/lies.exposed/commit/0bc534373ceb874756d7267c5ffc06965e61c908))
+
+
+### Bug Fixes
+
+* **api:** hide draft stories from public reads ([#4359](https://github.com/lies-exposed/lies.exposed/issues/4359)) ([d1eb938](https://github.com/lies-exposed/lies.exposed/commit/d1eb9383477341dea78868669e9d4bbf8c6d62b2))
+* **ui:** send status from the link create form (HOM-1934) ([#4333](https://github.com/lies-exposed/lies.exposed/issues/4333)) ([374754d](https://github.com/lies-exposed/lies.exposed/commit/374754de3ba4c079434f59251fc74a805751706f))
+* **ui:** show excerpt/body editors on the actor create form (HOM-1932) ([#4332](https://github.com/lies-exposed/lies.exposed/issues/4332)) ([56bdd18](https://github.com/lies-exposed/lies.exposed/commit/56bdd185cac4fe560534c8edc179babf873da742))
+* **web:** restore header on home, fix tablet header cut-off and /project page ([#4360](https://github.com/lies-exposed/lies.exposed/issues/4360)) ([201f0c8](https://github.com/lies-exposed/lies.exposed/commit/201f0c8747b633255772ba60dd9b914100f40823))
+
+
+### Miscellaneous
+
+* **deps:** bump eslint deps to latest patches ([#4292](https://github.com/lies-exposed/lies.exposed/issues/4292)) ([5dc39cc](https://github.com/lies-exposed/lies.exposed/commit/5dc39cc60240a207cc356aa29a0395ca492dbbd7))
+* **deps:** bump vitest deps to latest patches ([#4291](https://github.com/lies-exposed/lies.exposed/issues/4291)) ([8836888](https://github.com/lies-exposed/lies.exposed/commit/8836888e6b10ff078a535b7c83275d2d6f27ab86))
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * dependencies
+    * @liexp/core bumped to 0.11.0
+    * @liexp/io bumped to 0.11.0
+    * @liexp/shared bumped to 0.11.0
+  * devDependencies
+    * @liexp/eslint-config bumped to 0.11.0
+
 ## [0.10.0](https://github.com/lies-exposed/lies.exposed/compare/lies.exposed@0.9.0...@liexp/ui@0.10.0) (2026-12-11)
 
 

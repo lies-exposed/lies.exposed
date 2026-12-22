@@ -1,5 +1,39 @@
 # Changelog
 
+## [0.11.0](https://github.com/lies-exposed/lies.exposed/compare/lies.exposed@0.10.0...@liexp/backend@0.11.0) (2026-12-22)
+
+
+### Features
+
+* **agent:** optional CF Access headers for MCP_URL (HOM-1811) ([#4298](https://github.com/lies-exposed/lies.exposed/issues/4298)) ([c85257c](https://github.com/lies-exposed/lies.exposed/commit/c85257c44f4f0560b643193b0a6ceabfcf0c5dc0))
+* **api:** delete_media MCP tool for retiring duplicate media ([#4297](https://github.com/lies-exposed/lies.exposed/issues/4297)) ([ddc9b94](https://github.com/lies-exposed/lies.exposed/commit/ddc9b9414115cc9abc846002b2ba7ca54f20f55a))
+* **worker:** add IG_ENABLED flag to make the Instagram integration disable-able ([#4339](https://github.com/lies-exposed/lies.exposed/issues/4339)) ([7273969](https://github.com/lies-exposed/lies.exposed/commit/7273969aae1cb216bf19ee50bc4aeb91f19319ee))
+
+
+### Bug Fixes
+
+* **agent,admin:** close the remaining chat recovery gaps ([#4295](https://github.com/lies-exposed/lies.exposed/issues/4295)) ([576a5f7](https://github.com/lies-exposed/lies.exposed/commit/576a5f7c507b4ee2b41044df80313e74b243f88d))
+* **agent,admin:** make stopped chats continuable and surface stream failures ([#4294](https://github.com/lies-exposed/lies.exposed/issues/4294)) ([9358d2f](https://github.com/lies-exposed/lies.exposed/commit/9358d2fa7ba0b934ad66915ea17dfd510336fc46))
+* **api:** persist links created via MCP create_link and surface real edit_event errors (HOM-1915) ([#4325](https://github.com/lies-exposed/lies.exposed/issues/4325)) ([f7d7275](https://github.com/lies-exposed/lies.exposed/commit/f7d7275ede429a31826812b55664ed02c268e3e3))
+
+
+### Miscellaneous
+
+* **deps:** bump eslint deps to latest patches ([#4292](https://github.com/lies-exposed/lies.exposed/issues/4292)) ([5dc39cc](https://github.com/lies-exposed/lies.exposed/commit/5dc39cc60240a207cc356aa29a0395ca492dbbd7))
+* **deps:** bump vitest deps to latest patches ([#4291](https://github.com/lies-exposed/lies.exposed/issues/4291)) ([8836888](https://github.com/lies-exposed/lies.exposed/commit/8836888e6b10ff078a535b7c83275d2d6f27ab86))
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * dependencies
+    * @liexp/core bumped to 0.11.0
+    * @liexp/io bumped to 0.11.0
+    * @liexp/shared bumped to 0.11.0
+  * devDependencies
+    * @liexp/eslint-config bumped to 0.11.0
+    * @liexp/test bumped to 0.11.0
+
 ## [0.10.0](https://github.com/lies-exposed/lies.exposed/compare/lies.exposed@0.9.0...@liexp/backend@0.10.0) (2026-12-11)
 
 

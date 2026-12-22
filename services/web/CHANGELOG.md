@@ -1,5 +1,40 @@
 # Changelog
 
+## [0.11.0](https://github.com/lies-exposed/lies.exposed/compare/lies.exposed@0.10.0...web@0.11.0) (2026-12-22)
+
+
+### Features
+
+* **home:** design tokens → MUI theme + CSS variables (HOM-1958) ([#4343](https://github.com/lies-exposed/lies.exposed/issues/4343)) ([3bd6383](https://github.com/lies-exposed/lies.exposed/commit/3bd6383057a672854ee7eafea173bfebc67d9402))
+* **home:** home shell components — SiteHeader + HomeFooter (HOM-1959) ([#4344](https://github.com/lies-exposed/lies.exposed/issues/4344)) ([8f3b520](https://github.com/lies-exposed/lies.exposed/commit/8f3b520c9db37d8d4ba5577750bc6b9935476100))
+* **home:** implement lies.exposed home page design (HOM-1957) ([#4342](https://github.com/lies-exposed/lies.exposed/issues/4342)) ([169f1f7](https://github.com/lies-exposed/lies.exposed/commit/169f1f7590548ddeff403de22d9950f7268812e2))
+* **home:** wire homepage content sections to live data and fix dead links ([#4345](https://github.com/lies-exposed/lies.exposed/issues/4345)) ([313dc74](https://github.com/lies-exposed/lies.exposed/commit/313dc74504037dc5d64f0996c640a9c5fc0419f2))
+
+
+### Bug Fixes
+
+* **web:** restore header on home, fix tablet header cut-off and /project page ([#4360](https://github.com/lies-exposed/lies.exposed/issues/4360)) ([201f0c8](https://github.com/lies-exposed/lies.exposed/commit/201f0c8747b633255772ba60dd9b914100f40823))
+
+
+### Miscellaneous
+
+* **deps:** bump eslint deps to latest patches ([#4292](https://github.com/lies-exposed/lies.exposed/issues/4292)) ([5dc39cc](https://github.com/lies-exposed/lies.exposed/commit/5dc39cc60240a207cc356aa29a0395ca492dbbd7))
+* **deps:** bump vitest deps to latest patches ([#4291](https://github.com/lies-exposed/lies.exposed/issues/4291)) ([8836888](https://github.com/lies-exposed/lies.exposed/commit/8836888e6b10ff078a535b7c83275d2d6f27ab86))
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * dependencies
+    * @liexp/backend bumped to 0.11.0
+    * @liexp/core bumped to 0.11.0
+    * @liexp/io bumped to 0.11.0
+    * @liexp/shared bumped to 0.11.0
+    * @liexp/ui bumped to 0.11.0
+  * devDependencies
+    * @liexp/eslint-config bumped to 0.11.0
+    * @liexp/test bumped to 0.11.0
+
 ## [0.10.0](https://github.com/lies-exposed/lies.exposed/compare/lies.exposed@0.9.0...web@0.10.0) (2026-12-11)
 
 
