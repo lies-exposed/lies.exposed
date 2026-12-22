@@ -7,14 +7,20 @@ import SEO from "@liexp/ui/lib/components/SEO.js";
 import { Box, Container } from "@liexp/ui/lib/components/mui/index.js";
 import type * as React from "react";
 import NotFoundPage from "../pages/404.js";
+import { pageByPathQuery } from "../utils/page.utils.js";
 
 const PageTemplate: React.FC<{ customPath: string }> = ({ customPath }) => {
   return (
     <QueriesRenderer
       queries={(Q) => ({
-        page: Q.Page.Custom.GetPageContentByPath.useQuery(customPath),
+        pages: Q.Page.list.useQuery(undefined, pageByPathQuery(customPath)),
       })}
-      render={({ page: m }) => {
+      render={({ pages }) => {
+        const m = pages.data[0];
+        if (!m) {
+          return <NotFoundPage />;
+        }
+
         return (
           <Box>
             <SEO title={m.title} image={""} urlPath={m.path} />

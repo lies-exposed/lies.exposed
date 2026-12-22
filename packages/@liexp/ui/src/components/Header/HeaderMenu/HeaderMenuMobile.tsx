@@ -81,8 +81,9 @@ export const HeaderMenuMobile: React.FC<HeaderMenuProps> = ({
               width: "min(82vw, 300px)",
               display: "flex",
               flexDirection: "column",
-              top: 48,
-              height: "calc(100vh - 48px)",
+              // Sit below the AppBar: 48px under "sm", 64px from "sm" up.
+              top: { xs: 48, sm: 64 },
+              height: { xs: "calc(100vh - 48px)", sm: "calc(100vh - 64px)" },
             },
           },
         }}
