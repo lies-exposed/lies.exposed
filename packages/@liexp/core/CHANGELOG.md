@@ -1,5 +1,26 @@
 # Changelog
 
+## [0.11.0](https://github.com/lies-exposed/lies.exposed/compare/lies.exposed@0.10.0...@liexp/core@0.11.0) (2026-12-22)
+
+
+### Features
+
+* **home:** design tokens → MUI theme + CSS variables (HOM-1958) ([#4343](https://github.com/lies-exposed/lies.exposed/issues/4343)) ([3bd6383](https://github.com/lies-exposed/lies.exposed/commit/3bd6383057a672854ee7eafea173bfebc67d9402))
+* **home:** wire homepage content sections to live data and fix dead links ([#4345](https://github.com/lies-exposed/lies.exposed/issues/4345)) ([313dc74](https://github.com/lies-exposed/lies.exposed/commit/313dc74504037dc5d64f0996c640a9c5fc0419f2))
+
+
+### Miscellaneous
+
+* **deps:** bump eslint deps to latest patches ([#4292](https://github.com/lies-exposed/lies.exposed/issues/4292)) ([5dc39cc](https://github.com/lies-exposed/lies.exposed/commit/5dc39cc60240a207cc356aa29a0395ca492dbbd7))
+* **deps:** bump vitest deps to latest patches ([#4291](https://github.com/lies-exposed/lies.exposed/issues/4291)) ([8836888](https://github.com/lies-exposed/lies.exposed/commit/8836888e6b10ff078a535b7c83275d2d6f27ab86))
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * devDependencies
+    * @liexp/eslint-config bumped to 0.11.0
+
 ## [0.10.0](https://github.com/lies-exposed/lies.exposed/compare/lies.exposed@0.9.0...@liexp/core@0.10.0) (2026-12-11)
 
 

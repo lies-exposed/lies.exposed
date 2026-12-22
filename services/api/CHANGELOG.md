@@ -1,5 +1,42 @@
 # Changelog
 
+## [0.11.0](https://github.com/lies-exposed/lies.exposed/compare/lies.exposed@0.10.0...api@0.11.0) (2026-12-22)
+
+
+### Features
+
+* **api:** delete_media MCP tool for retiring duplicate media ([#4297](https://github.com/lies-exposed/lies.exposed/issues/4297)) ([ddc9b94](https://github.com/lies-exposed/lies.exposed/commit/ddc9b9414115cc9abc846002b2ba7ca54f20f55a))
+
+
+### Bug Fixes
+
+* **api:** decode areas MCP tool input via flow schemas (HOM-1890) ([#4314](https://github.com/lies-exposed/lies.exposed/issues/4314)) ([f7bfcd5](https://github.com/lies-exposed/lies.exposed/commit/f7bfcd5f3fa5d7b4abe26dc4a869a234209a5c18))
+* **api:** hide draft stories from public reads ([#4359](https://github.com/lies-exposed/lies.exposed/issues/4359)) ([d1eb938](https://github.com/lies-exposed/lies.exposed/commit/d1eb9383477341dea78868669e9d4bbf8c6d62b2))
+* **api:** keep a picked thumbnail when a media edit asks for regeneration ([#4328](https://github.com/lies-exposed/lies.exposed/issues/4328)) ([7e8120a](https://github.com/lies-exposed/lies.exposed/commit/7e8120adb99a6894242f75aa2bbe5c161cc64406))
+* **api:** persist links created via MCP create_link and surface real edit_event errors (HOM-1915) ([#4325](https://github.com/lies-exposed/lies.exposed/issues/4325)) ([f7d7275](https://github.com/lies-exposed/lies.exposed/commit/f7d7275ede429a31826812b55664ed02c268e3e3))
+* **mcp:** pass decoded area query options ([#4340](https://github.com/lies-exposed/lies.exposed/issues/4340)) ([89d395e](https://github.com/lies-exposed/lies.exposed/commit/89d395ebf1dbecccc0e4dd42aef98dad7eda0819))
+* **mcp:** persist actor on minimal create_actor input (HOM-1913) ([#4335](https://github.com/lies-exposed/lies.exposed/issues/4335)) ([2512da8](https://github.com/lies-exposed/lies.exposed/commit/2512da863579e9679b897d47da3dd226d72af069))
+* **ui:** show excerpt/body editors on the actor create form (HOM-1932) ([#4332](https://github.com/lies-exposed/lies.exposed/issues/4332)) ([56bdd18](https://github.com/lies-exposed/lies.exposed/commit/56bdd185cac4fe560534c8edc179babf873da742))
+
+
+### Miscellaneous
+
+* **deps:** bump eslint deps to latest patches ([#4292](https://github.com/lies-exposed/lies.exposed/issues/4292)) ([5dc39cc](https://github.com/lies-exposed/lies.exposed/commit/5dc39cc60240a207cc356aa29a0395ca492dbbd7))
+* **deps:** bump vitest deps to latest patches ([#4291](https://github.com/lies-exposed/lies.exposed/issues/4291)) ([8836888](https://github.com/lies-exposed/lies.exposed/commit/8836888e6b10ff078a535b7c83275d2d6f27ab86))
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * dependencies
+    * @liexp/backend bumped to 0.11.0
+    * @liexp/core bumped to 0.11.0
+    * @liexp/io bumped to 0.11.0
+    * @liexp/shared bumped to 0.11.0
+  * devDependencies
+    * @liexp/eslint-config bumped to 0.11.0
+    * @liexp/test bumped to 0.11.0
+
 ## [0.10.0](https://github.com/lies-exposed/lies.exposed/compare/lies.exposed@0.9.0...api@0.10.0) (2026-12-11)
 
 

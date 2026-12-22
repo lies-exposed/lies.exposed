@@ -1,5 +1,30 @@
 # Changelog
 
+## [0.11.0](https://github.com/lies-exposed/lies.exposed/compare/lies.exposed@0.10.0...worker@0.11.0) (2026-12-22)
+
+
+### Features
+
+* **worker:** add IG_ENABLED flag to make the Instagram integration disable-able ([#4339](https://github.com/lies-exposed/lies.exposed/issues/4339)) ([7273969](https://github.com/lies-exposed/lies.exposed/commit/7273969aae1cb216bf19ee50bc4aeb91f19319ee))
+
+
+### Miscellaneous
+
+* **deps:** bump vitest deps to latest patches ([#4291](https://github.com/lies-exposed/lies.exposed/issues/4291)) ([8836888](https://github.com/lies-exposed/lies.exposed/commit/8836888e6b10ff078a535b7c83275d2d6f27ab86))
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * dependencies
+    * @liexp/backend bumped to 0.11.0
+    * @liexp/core bumped to 0.11.0
+    * @liexp/io bumped to 0.11.0
+    * @liexp/shared bumped to 0.11.0
+  * devDependencies
+    * @liexp/eslint-config bumped to 0.11.0
+    * @liexp/test bumped to 0.11.0
+
 ## [0.10.0](https://github.com/lies-exposed/lies.exposed/compare/lies.exposed@0.9.0...worker@0.10.0) (2026-12-11)
 
 
