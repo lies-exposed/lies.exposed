@@ -47,15 +47,19 @@ const RECURSION_LIMIT_MESSAGE =
   'Its progress so far is kept — reply "continue" to resume, or narrow the request.';
 
 /**
- * The gateway's loop guard (localai-gateway `loopGuardService`, HOM-1780) stops
- * a turn when the model keeps calling the same tool with near-identical
- * arguments. It reports the stop as a provider error coded `AGENT_TOOL_LOOP`
- * (older builds: `TOOL_LOOP`), which arrives here as the error code.
+ * The gateway's loop guard (localai-gateway `loopGuardService`,
+ * PROXY_LOOP_GUARD_ENABLED / PROXY_LOOP_MODE) stops a turn when the model
+ * keeps calling the same tool with near-identical arguments. It reports the
+ * stop as a provider error coded `AGENT_TOOL_LOOP` (older builds:
+ * `TOOL_LOOP`), which arrives here as the error code; a bare provider error
+ * carrying only the message is possible too — match the code first, then the
+ * message (HOM-2030 / HOM-2031).
  */
 const TOOL_LOOP_CODES = new Set(["AGENT_TOOL_LOOP", "TOOL_LOOP"]);
 
 const isToolLoopError = (error: unknown): boolean =>
-  TOOL_LOOP_CODES.has(getErrorCode(error));
+  TOOL_LOOP_CODES.has(getErrorCode(error)) ||
+  (error instanceof Error && /tool.?loop|loop.?guard/i.test(error.message));
 
 const TOOL_LOOP_MESSAGE =
   "The agent's tool-loop guard stopped the turn early: it kept calling the same " +
@@ -79,7 +83,11 @@ export const toChatErrorEvent = (
         : error instanceof Error
           ? error.message
           : fallbackMessage,
-    error_code: recursion ? "GRAPH_RECURSION_LIMIT" : getErrorCode(error),
+    error_code: recursion
+      ? "GRAPH_RECURSION_LIMIT"
+      : toolLoop
+        ? "AGENT_TOOL_LOOP"
+        : getErrorCode(error),
     error_name: getErrorName(error),
   };
 };

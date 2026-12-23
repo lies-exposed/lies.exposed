@@ -51,6 +51,35 @@ describe("chat.errors", () => {
     expect((e as { error: string }).error).toMatch(/step limit/);
   });
 
+  test("toChatErrorEvent turns an AGENT_TOOL_LOOP guard error into a readable resumable message", () => {
+    // The gateway's loopGuardService aborts the model call when the agent keeps
+    // making the same tool call (HOM-2031). The typed code may ride on either
+    // error_code or lc_error_code.
+    for (const field of ["error_code", "lc_error_code"] as const) {
+      const err = Object.assign(new Error("Tool loop detected"), {
+        [field]: "AGENT_TOOL_LOOP",
+      });
+      const e = toChatErrorEvent(err, "fallback");
+      expect(e).toMatchObject({
+        type: "error",
+        error_code: "AGENT_TOOL_LOOP",
+        error_name: "Error",
+      });
+      expect((e as { error: string }).error).toMatch(/continue/);
+    }
+  });
+
+  test("toChatErrorEvent recognises a tool-loop guard error from the message alone", () => {
+    // A bare provider error with no typed code still fingerprints as the loop
+    // guard instead of collapsing into UNKNOWN (HOM-2031).
+    const e = toChatErrorEvent(
+      new Error("Tool loop guard tripped after repeated calls"),
+      "fallback",
+    );
+    expect(e.error_code).toBe("AGENT_TOOL_LOOP");
+    expect((e as { error: string }).error).toMatch(/loop guard/);
+  });
+
   test("getErrorCode prefers the typed error_code (MCP failures) over UNKNOWN", () => {
     // AgentMCPError.toTypedError() from @liexp/backend (HOM-1599): a distinct
     // code so Bugsink fingerprints MCP outages apart from generic agent errors.
