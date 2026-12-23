@@ -31,6 +31,8 @@ import {
   reportChatStreamError,
 } from "../../hooks/chat/reportChatError.js";
 import {
+  AUTO_RESUME_BACKOFF_MS,
+  MAX_AUTO_RESUME_ATTEMPTS,
   STREAM_LOST_MESSAGE,
   STREAM_TIMEOUT_MESSAGE,
   STREAM_TIMEOUT_MS,
@@ -125,6 +127,25 @@ const StallGuard: React.FC<{ onStall: () => void }> = ({ onStall }) => {
     };
   }, [isRunning, activity, aui, onStall]);
 
+  return null;
+};
+
+/**
+ * Lets the parent resume a dropped run: hands Chat a sender that types
+ * "continue" into the composer and sends it on the same thread. The
+ * agent-side checkpointer keeps the partial turn, so the resumed run
+ * continues the conversation instead of starting over.
+ */
+const AutoResumer: React.FC<{ onReady: (send: () => void) => void }> = ({
+  onReady,
+}) => {
+  const aui = useAui();
+  React.useEffect(() => {
+    onReady(() => {
+      aui.composer().setText("continue");
+      aui.composer().send();
+    });
+  }, [aui, onReady]);
   return null;
 };
 
@@ -369,6 +390,16 @@ const Chat: React.FC<ChatProps> = ({
   const [meta, setMeta] = React.useState<ChatMeta>({});
   const [isContextEnabled, setIsContextEnabled] = React.useState(false);
   const [isCompacting, setIsCompacting] = React.useState(false);
+  // consecutive dropped runs (closed without RUN_FINISHED) and the pending
+  // auto-resume timer; reset when a run ends normally
+  const autoResume = React.useRef<{
+    attempts: number;
+    timer: ReturnType<typeof setTimeout> | undefined;
+  }>({ attempts: 0, timer: undefined });
+  const resumeSend = React.useRef<() => void>(() => {});
+  const registerResume = React.useCallback((send: () => void) => {
+    resumeSend.current = send;
+  }, []);
   const { agent, history } = React.useMemo(() => {
     const token = getAuthFromLocalStorage();
     const headers: Record<string, string> = token
@@ -433,6 +464,7 @@ const Chat: React.FC<ChatProps> = ({
       },
       onRunFinishedEvent: () => {
         ended = true;
+        autoResume.current.attempts = 0;
       },
       onRunFailed: ({ error }) => {
         if (ended || error.name === "AbortError") return;
@@ -442,6 +474,23 @@ const Chat: React.FC<ChatProps> = ({
       onRunFinalized: () => {
         if (ended || agent.abortController.signal.aborted) return;
         ended = true;
+        const { attempts } = autoResume.current;
+        if (attempts < MAX_AUTO_RESUME_ATTEMPTS) {
+          // The connection dropped mid-reply (e.g. a rolling deploy): resume
+          // the same thread instead of waiting for the user to type
+          // "continue". The agent keeps the partial turn in its checkpointer.
+          autoResume.current.attempts = attempts + 1;
+          const delay =
+            AUTO_RESUME_BACKOFF_MS[
+              Math.min(attempts, AUTO_RESUME_BACKOFF_MS.length - 1)
+            ];
+          autoResume.current.timer = setTimeout(
+            () => resumeSend.current(),
+            delay,
+          );
+          return;
+        }
+        autoResume.current.attempts = 0;
         setError(STREAM_LOST_MESSAGE);
         reportChatClientError(
           new Error(STREAM_LOST_MESSAGE),
@@ -476,6 +525,7 @@ const Chat: React.FC<ChatProps> = ({
       },
     });
     return () => {
+      clearTimeout(autoResume.current.timer);
       subscription.unsubscribe();
     };
   }, [agent, settings.autoCompact, compact]);
@@ -493,6 +543,7 @@ const Chat: React.FC<ChatProps> = ({
   return (
     <AssistantRuntimeProvider runtime={runtime}>
       <StallGuard onStall={onStall} />
+      <AutoResumer onReady={registerResume} />
       <View
         header={header}
         mode={mode}
