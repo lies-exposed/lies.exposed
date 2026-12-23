@@ -217,6 +217,27 @@ describe("AssistantChat", () => {
     await screen.findByText(/remote failed/);
   });
 
+  it("shows the tool-loop guardrail message and resumes on continue", async () => {
+    // The gateway's loop guard stops a repetitive tool turn with this
+    // message (HOM-2023); the user must see it and "continue" must
+    // resume the same thread instead of starting over.
+    const guardrail =
+      'Stopped early: the agent called the "api_find_actors" tool 3 times ' +
+      "with (near-)identical arguments without making progress. Its progress " +
+      'so far is kept — reply "continue" to resume, or narrow the request.';
+    const requests = serve([
+      { events: [{ type: "RUN_ERROR", message: guardrail }], open: false },
+      { events: text("resumed", "m2") },
+    ]);
+    renderChat();
+    await send("hi");
+
+    await screen.findByText(/api_find_actors/);
+    await send("continue");
+    await screen.findByText("resumed");
+    expect(requests[1].body.threadId).toBe(requests[0].body.threadId);
+  });
+
   it("says when the connection is lost before the reply ends", async () => {
     vi.useFakeTimers({ shouldAdvanceTime: true });
     serve([

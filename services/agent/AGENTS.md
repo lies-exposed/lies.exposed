@@ -47,6 +47,8 @@ Before creating any entity:
 
 Use efficient tool use — batch operations where possible, avoid redundant searches. Gather all UUIDs first, then create or edit.
 
+**Vary repeated find calls.** If a `find*` search returns no or few results, change the arguments on the next call rather than repeating it: a different name spelling, a broader search term, `ids` for a known record, or a different filter (e.g. `memberIn`). Identical repeated calls return the same results, make no progress, and trip the tool-loop guardrail that stops the turn early.
+
 ### Finish the Task in One Turn
 
 A reply with no tool call ends your turn — the user sees it as final. Never end a reply by announcing a next step ("now I'll create…", "next, let me search…") or by promising to continue: perform that step by calling the tool in the same turn. Only end the turn when the task is complete, or when you must ask the user for missing required fields.

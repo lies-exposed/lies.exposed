@@ -71,20 +71,28 @@ const actorToOutput = (actor: ActorEntity | Actor) => ({
 
 export const registerActorsTools = (server: McpServer, ctx: ServerContext) => {
   // --- find_actors ---
+  // Field descriptions steer the model toward varied, productive calls
+  // (HOM-2023): each argument changes the result set, so repeated calls
+  // should combine them differently instead of sending identical args.
   const findActorsTool = defineMcpTool(
     Schema.Struct({
       fullName: Schema.UndefinedOr(Schema.String).annotations({
-        description: "Full name to search for (partial match supported)",
+        description:
+          "Actor name or part of it to search for (partial match). " +
+          "Try different variations across calls — full name, surname only, " +
+          "or a distinctive spelling — until a match is found.",
       }),
       ids: Schema.optional(Schema.Array(Schema.String)).annotations({
         description:
-          "Fetch specific actors by UUID (use this to get a record by id)",
+          "Fetch specific actors by UUID — pass one or more ids to retrieve " +
+          "those records directly (there is no separate get tool).",
       }),
       memberIn: Schema.optional(Schema.Array(Schema.String)).annotations({
-        description: "Array of group UUIDs the actor is a member of",
+        description: "Filter to actors who are members of these group UUIDs.",
       }),
       withDeleted: Schema.UndefinedOr(Schema.Boolean).annotations({
-        description: "Include deleted actors in the search results",
+        description:
+          "Set true to include soft-deleted actors in the search results.",
       }),
       sort: Schema.optional(
         Schema.Union(
@@ -103,10 +111,13 @@ export const registerActorsTools = (server: McpServer, ctx: ServerContext) => {
         description: 'Sort order: "ASC" for ascending or "DESC" for descending',
       }),
       start: Schema.optional(Schema.Number).annotations({
-        description: "Pagination start index",
+        description:
+          "Pagination offset — index of the first result to return (default 0).",
       }),
       end: Schema.optional(Schema.Number).annotations({
-        description: "Pagination end index",
+        description:
+          "Page size — maximum number of results to return (default 20). " +
+          "Increase it or page with start to see more matches.",
       }),
     }),
     async (input) => {
@@ -171,7 +182,11 @@ export const registerActorsTools = (server: McpServer, ctx: ServerContext) => {
     FIND_ACTORS,
     {
       description:
-        "Search and list actors in the database with filtering, sorting, and pagination.",
+        "Search and list actors in the database with filtering, sorting, and " +
+        "pagination. Vary the arguments between calls to make progress — " +
+        "e.g. search by fullName (trying spelling variations), fetch known " +
+        "records by ids, or filter by memberIn — because an identical " +
+        "repeated call returns the same results without advancing the task.",
       annotations: { readOnlyHint: true },
       inputSchema: findActorsTool.inputSchema,
     },
