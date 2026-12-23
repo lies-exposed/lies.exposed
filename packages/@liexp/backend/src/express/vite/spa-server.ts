@@ -3,6 +3,7 @@ import * as path from "path";
 import { type Logger } from "@liexp/core/lib/logger/index.js";
 import express from "express";
 import sirv from "sirv";
+import type { Options as SirvOptions } from "sirv";
 import type { ViteDevServer } from "vite";
 import {
   setupAfterViteMiddleware,
@@ -30,49 +31,35 @@ export const setupSpaStaticServing = (
   );
   logger.info.log("Build path exists: %s", fs.existsSync(buildPath));
 
-  const sirvOptions = {
+  const sirvOptions: SirvOptions = {
     extensions,
     single: true, // This handles SPA fallback automatically
     dev: false, // Production mode
     etag: true, // Enable ETag headers
     maxAge: 31536000, // Cache for 1 year in production
     immutable: true, // Mark assets as immutable in production
+    // HOM-2028: HTML documents must never get the long-lived immutable cache
+    // header. Hashed assets (JS/CSS chunks) are safe to cache forever, but
+    // index.html references those hashes: caching it long-term means browsers
+    // keep a stale index.html after a deployment and fail on old chunk URLs
+    // ("error loading dynamically imported module" TypeError). The HOM-1102
+    // fix only covered the exact "/" and "/index.html" paths; sirv's SPA
+    // fallback (single: true) serves index.html for every client-side route
+    // (e.g. "/users", "/links") with the immutable header instead. setHeaders
+    // runs per request, so HTML documents get no-cache headers regardless of
+    // the route or base path.
+    setHeaders: (res, pathname) => {
+      if (pathname === "/" || pathname.endsWith(".html")) {
+        res.setHeader("Cache-Control", "no-cache, no-store, must-revalidate");
+        res.setHeader("Pragma", "no-cache");
+        res.setHeader("Expires", "0");
+      }
+    },
   };
 
   logger.info.log("sirv options: %O", sirvOptions);
 
   const sirvMiddleware = sirv(buildPath, sirvOptions);
-
-  // Serve index.html with no-cache headers BEFORE sirv.
-  // Without this, browsers cache index.html forever (immutable: true + 1yr
-  // maxAge on sirv), so after a deployment the browser keeps the old
-  // index.html that references stale chunk hashes — causing
-  // "error loading dynamically imported module" TypeError.
-  // Assets (JS/CSS chunks) have content hashes and are cached forever by
-  // sirv; only index.html needs no-cache.
-  if (base === "/" || base === "") {
-    app.use((req, res, next) => {
-      if (req.path === "/" || req.path === "/index.html") {
-        res.set({
-          "Cache-Control": "no-cache, no-store, must-revalidate",
-          Pragma: "no-cache",
-          Expires: "0",
-        });
-      }
-      next();
-    });
-  } else {
-    app.use((req, res, next) => {
-      if (req.path === base || `${req.path}/index.html` === base) {
-        res.set({
-          "Cache-Control": "no-cache, no-store, must-revalidate",
-          Pragma: "no-cache",
-          Expires: "0",
-        });
-      }
-      next();
-    });
-  }
 
   // For root base path, use sirv directly without path prefix
   if (base === "/" || base === "") {

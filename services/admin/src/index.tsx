@@ -10,6 +10,7 @@ import { APIRESTClient } from "@ts-endpoint/react-admin";
 import debug from "debug";
 import * as React from "react";
 import * as ReactDOM from "react-dom/client";
+import { lazyWithChunkRetry } from "./components/lazyWithChunkRetry.js";
 import { configuration } from "./configuration/index.js";
 import reportWebVitals from "./reportWebVitals.js";
 // import { ReactQueryDevtools } from "@tanstack/react-query-devtools";
@@ -40,7 +41,7 @@ import "@liexp/ui/lib/components/Common/Icons/library.js";
 // import main css
 import "./index.css";
 
-const AdminPage = React.lazy(() => import("./AdminPage.js"));
+const AdminPage = lazyWithChunkRetry(() => import("./AdminPage.js"));
 
 const container =
   document.getElementById("root") ?? document.createElement("div");
