@@ -120,27 +120,38 @@ describe("chat.errors", () => {
     const e = toChatErrorEvent(new Error("AGENT_TOOL_LOOP"), "fallback");
     expect(e.error_code).toBe("AGENT_TOOL_LOOP");
     expect((e as { error: string }).error).toMatch(/continue/);
+
+    // Tolerant matching: "tool loop" phrasing without the exact code too,
+    // while unrelated errors keep their own code (HOM-2029).
+    const plain = toChatErrorEvent(
+      new Error("tool loop detected by the gateway guard"),
+      "fallback",
+    );
+    expect(plain.error_code).toBe("AGENT_TOOL_LOOP");
+    expect(toChatErrorEvent(new Error("boom"), "fallback").error_code).toBe(
+      "UNKNOWN",
+    );
   });
 
   test("getErrorCode prefers the typed error_code (MCP failures) over UNKNOWN", () => {
-  // AgentMCPError.toTypedError() from @liexp/backend (HOM-1599): a distinct
-  // code so Bugsink fingerprints MCP outages apart from generic agent errors.
-  const mcpErr = Object.assign(
-    new Error("Failed to load tools from server"),
-    {
-      name: "AgentMCPError",
-      error_code: "MCP_TOOLS_UNAVAILABLE",
-      mcp_failure: true,
-    },
-  );
-  expect(getErrorCode(mcpErr)).toBe("MCP_TOOLS_UNAVAILABLE");
-  expect(toChatErrorEvent(mcpErr, "fallback").error_code).toBe(
-    "MCP_TOOLS_UNAVAILABLE",
-  );
-  expect(toChatErrorEvent(mcpErr, "fallback").error_name).toBe(
-    "AgentMCPError",
-  );
-});
+    // AgentMCPError.toTypedError() from @liexp/backend (HOM-1599): a distinct
+    // code so Bugsink fingerprints MCP outages apart from generic agent errors.
+    const mcpErr = Object.assign(
+      new Error("Failed to load tools from server"),
+      {
+        name: "AgentMCPError",
+        error_code: "MCP_TOOLS_UNAVAILABLE",
+        mcp_failure: true,
+      },
+    );
+    expect(getErrorCode(mcpErr)).toBe("MCP_TOOLS_UNAVAILABLE");
+    expect(toChatErrorEvent(mcpErr, "fallback").error_code).toBe(
+      "MCP_TOOLS_UNAVAILABLE",
+    );
+    expect(toChatErrorEvent(mcpErr, "fallback").error_name).toBe(
+      "AgentMCPError",
+    );
+  });
 
   test("getErrorCode falls back to lc_error_code when no typed code", () => {
     const e = Object.assign(new Error("x"), {
