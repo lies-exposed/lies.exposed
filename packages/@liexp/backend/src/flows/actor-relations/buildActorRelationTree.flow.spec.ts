@@ -322,4 +322,63 @@ describe(buildActorRelationTree.name, () => {
     // childId was not visited (depth exceeded)
     expect(result[childId]).toBeUndefined();
   });
+
+  it("should render fallback nodes when relations reference missing actors", async () => {
+    const actorId = uuid();
+    const missingId = uuid();
+
+    const actor = new ActorEntity();
+    actor.id = actorId;
+    actor.username = "widowed";
+    actor.fullName = "Widowed Actor";
+    actor.avatar = null;
+    actor.bornOn = null;
+    actor.diedOn = null;
+
+    // SPOUSE relation whose relatedActor has been deleted: the flow must
+    // not drop the reference silently (HOM-2027).
+    const relation = new ActorRelationEntity();
+    relation.type = "SPOUSE";
+    relation.actor = actor;
+    relation.relatedActor = { id: missingId } as ActorEntity;
+
+    const warnSpy = vi.spyOn(ctx.logger.warn, "log");
+
+    mockTERightOnce(mockDb.findOneOrFail, () => actor);
+    // Batch 1: actors for level 0 = [actor]
+    mockTERightOnce(mockDb.find, () => [actor]);
+    // Batch 2: relations touching actorId = [SPOUSE]
+    mockTERightOnce(mockDb.find, () => [relation]);
+    // No Batch 3 (actor has no parents → allParentIds empty)
+
+    // Level 1: the missing spouse is queued for the next level
+    // Batch 1: actors for level 1 = [] (the related actor is gone)
+    mockTERightOnce(mockDb.find, () => []);
+    // Batch 2: relations touching missingId = []
+    mockTERightOnce(mockDb.find, () => []);
+
+    const result = await pipe(buildActorRelationTree(actorId, 1)(ctx), throwTE);
+
+    // The surviving actor keeps its relation to the missing node.
+    expect(result[actorId]).toBeDefined();
+    expect(result[actorId].spouses).toContain(missingId);
+
+    // The missing node is rendered as a fallback instead of crashing
+    // entitree-flex with a dangling reference.
+    expect(result[missingId]).toBeDefined();
+    expect(result[missingId].name).toBe("Unknown");
+    expect(result[missingId].fullName).toBe("Unknown (deleted actor)");
+    expect(result[missingId].children).toEqual([]);
+    expect(result[missingId].parents).toEqual([]);
+
+    // The missing-node path is logged with context (view, root, depth).
+    expect(warnSpy).toHaveBeenCalledWith(
+      "[admin:graph/node-view] node not found: %s (root actor: %s, depth: %d)",
+      missingId,
+      actorId,
+      1,
+    );
+
+    warnSpy.mockRestore();
+  });
 });

@@ -157,9 +157,49 @@ export const buildActorRelationTree = <
 
               for (const id of unvisited) {
                 const actor = actorMap.get(id);
-                if (!actor) continue;
-
                 const nr = nodeRelations.get(id)!;
+
+                // HOM-2027: a relation can reference an actor that has since
+                // been deleted. Dropping the node silently leaves dangling
+                // references in the tree map (which crash entitree-flex when
+                // it resolves them), so render a fallback node instead and
+                // log the context (view, root actor, depth).
+                if (!actor) {
+                  ctx.logger.warn.log(
+                    "[admin:graph/node-view] node not found: %s (root actor: %s, depth: %d)",
+                    id,
+                    actorId,
+                    depth,
+                  );
+
+                  // Keep the tree connected: queue the missing node's
+                  // relatives so they are still rendered at the next level.
+                  for (const relId of [
+                    ...nr.children,
+                    ...nr.parents,
+                    ...nr.spouses,
+                    ...nr.partners,
+                  ]) {
+                    if (!visited.has(relId)) {
+                      nextLevelIds.push(relId);
+                    }
+                  }
+
+                  treeMap[id] = {
+                    id,
+                    name: "Unknown",
+                    fullName: "Unknown (deleted actor)",
+                    avatar: null,
+                    bornOn: null,
+                    diedOn: null,
+                    children: [],
+                    parents: [],
+                    spouses: [],
+                    partners: [],
+                    siblings: [],
+                  };
+                  continue;
+                }
 
                 // Siblings = other children of this actor's parents.
                 // We intentionally do NOT filter siblings for visited IDs here
