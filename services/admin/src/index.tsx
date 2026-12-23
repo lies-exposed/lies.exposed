@@ -10,7 +10,11 @@ import { APIRESTClient } from "@ts-endpoint/react-admin";
 import debug from "debug";
 import * as React from "react";
 import * as ReactDOM from "react-dom/client";
-import { lazyWithChunkRetry } from "./components/lazyWithChunkRetry.js";
+import {
+  isChunkLoadErrorMessage,
+  lazyWithChunkRetry,
+  reloadForStaleChunks,
+} from "./components/lazyWithChunkRetry.js";
 import { configuration } from "./configuration/index.js";
 import reportWebVitals from "./reportWebVitals.js";
 // import { ReactQueryDevtools } from "@tanstack/react-query-devtools";
@@ -42,6 +46,25 @@ import "@liexp/ui/lib/components/Common/Icons/library.js";
 import "./index.css";
 
 const AdminPage = lazyWithChunkRetry(() => import("./AdminPage.js"));
+
+// Safety net for dynamically imported modules we don't wrap (e.g. chunks
+// loaded inside third-party libraries such as the BlockNote editor). A stale
+// chunk request reloads the page once so the tab picks up the new build.
+window.addEventListener("error", (event: ErrorEvent) => {
+  if (isChunkLoadErrorMessage(event.message)) {
+    reloadForStaleChunks();
+  }
+});
+window.addEventListener(
+  "unhandledrejection",
+  (event: PromiseRejectionEvent) => {
+    const reason = event.reason;
+    const message = reason instanceof Error ? reason.message : String(reason);
+    if (isChunkLoadErrorMessage(message)) {
+      reloadForStaleChunks();
+    }
+  },
+);
 
 const container =
   document.getElementById("root") ?? document.createElement("div");
