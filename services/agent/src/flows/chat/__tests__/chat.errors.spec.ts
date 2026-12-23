@@ -105,25 +105,42 @@ describe("chat.errors", () => {
     expect((e as { error: string }).error).toMatch(/loop guard/);
   });
 
-  test("getErrorCode prefers the typed error_code (MCP failures) over UNKNOWN", () => {
-    // AgentMCPError.toTypedError() from @liexp/backend (HOM-1599): a distinct
-    // code so Bugsink fingerprints MCP outages apart from generic agent errors.
-    const mcpErr = Object.assign(
-      new Error("Failed to load tools from server"),
-      {
-        name: "AgentMCPError",
-        error_code: "MCP_TOOLS_UNAVAILABLE",
-        mcp_failure: true,
-      },
+  test("toChatErrorEvent maps a typed AGENT_TOOL_LOOP guard error to a resumable message", () => {
+    const err = Object.assign(
+      new Error("AGENT_TOOL_LOOP: near-identical tool calls"),
+      { error_code: "AGENT_TOOL_LOOP" },
     );
-    expect(getErrorCode(mcpErr)).toBe("MCP_TOOLS_UNAVAILABLE");
-    expect(toChatErrorEvent(mcpErr, "fallback").error_code).toBe(
-      "MCP_TOOLS_UNAVAILABLE",
-    );
-    expect(toChatErrorEvent(mcpErr, "fallback").error_name).toBe(
-      "AgentMCPError",
-    );
+    const e = toChatErrorEvent(err, "fallback");
+    expect(e).toMatchObject({ type: "error", error_code: "AGENT_TOOL_LOOP" });
+    expect((e as { error: string }).error).toMatch(/continue/);
   });
+
+  test("toChatErrorEvent recognises a loop-guard code carried only in the message", () => {
+    // The gateway's OpenAI-compatible error may not carry a typed code field.
+    const e = toChatErrorEvent(new Error("AGENT_TOOL_LOOP"), "fallback");
+    expect(e.error_code).toBe("AGENT_TOOL_LOOP");
+    expect((e as { error: string }).error).toMatch(/continue/);
+  });
+
+  test("getErrorCode prefers the typed error_code (MCP failures) over UNKNOWN", () => {
+  // AgentMCPError.toTypedError() from @liexp/backend (HOM-1599): a distinct
+  // code so Bugsink fingerprints MCP outages apart from generic agent errors.
+  const mcpErr = Object.assign(
+    new Error("Failed to load tools from server"),
+    {
+      name: "AgentMCPError",
+      error_code: "MCP_TOOLS_UNAVAILABLE",
+      mcp_failure: true,
+    },
+  );
+  expect(getErrorCode(mcpErr)).toBe("MCP_TOOLS_UNAVAILABLE");
+  expect(toChatErrorEvent(mcpErr, "fallback").error_code).toBe(
+    "MCP_TOOLS_UNAVAILABLE",
+  );
+  expect(toChatErrorEvent(mcpErr, "fallback").error_name).toBe(
+    "AgentMCPError",
+  );
+});
 
   test("getErrorCode falls back to lc_error_code when no typed code", () => {
     const e = Object.assign(new Error("x"), {

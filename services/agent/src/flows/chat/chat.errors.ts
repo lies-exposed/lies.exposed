@@ -56,19 +56,24 @@ const RECURSION_LIMIT_MESSAGE =
  * stop as a provider error coded `AGENT_TOOL_LOOP` (older builds:
  * `TOOL_LOOP`), which arrives here as the error code; a bare provider error
  * carrying only the message is possible too — match the code first, then the
- * message (HOM-2030 / HOM-2031).
+ * message (HOM-2029 / HOM-2030 / HOM-2031). The message match is
+ * case/separator tolerant ("AGENT_TOOL_LOOP", "tool loop", "loop guard", …)
+ * and works on any error carrying a message string, not just Error instances.
  */
 const TOOL_LOOP_CODES = new Set(["AGENT_TOOL_LOOP", "TOOL_LOOP"]);
 
-const isToolLoopError = (error: unknown): boolean =>
-  TOOL_LOOP_CODES.has(getErrorCode(error)) ||
-  (error instanceof Error && /tool.?loop|loop.?guard/i.test(error.message));
+const isToolLoopError = (error: unknown): boolean => {
+  if (TOOL_LOOP_CODES.has(getErrorCode(error))) return true;
+  const message = (error as { message?: unknown } | null)?.message;
+  return (
+    typeof message === "string" && /tool[-_ ]?loop|loop.?guard/i.test(message)
+  );
+};
 
 const TOOL_LOOP_MESSAGE =
   "The agent's tool-loop guard stopped the turn early: it kept calling the same " +
   "tool with near-identical arguments without making progress. " +
   'Its progress so far is kept — reply "continue" to resume, or narrow the request.';
-
 /** Build an SSE `error` event carrying structured error fields. */
 export const toChatErrorEvent = (
   error: unknown,
