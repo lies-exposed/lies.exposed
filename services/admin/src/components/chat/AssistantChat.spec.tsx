@@ -218,11 +218,35 @@ describe("AssistantChat", () => {
   });
 
   it("says when the connection is lost before the reply ends", async () => {
-    serve([{ events: text("half"), cut: true }]);
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    serve([
+      { events: text("half"), cut: true },
+      { events: text("half again"), cut: true },
+      { events: text("third try"), cut: true },
+    ]);
     renderChat();
     await send("hi");
 
+    // two automatic resumes (1s, then 3s backoff), then the message
+    await vi.advanceTimersByTimeAsync(10_000);
     await screen.findByText(/connection to the agent was lost/);
+    vi.useRealTimers();
+  });
+
+  it("resumes a dropped run on the same thread without user action", async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    const requests = serve([
+      { events: text("half"), cut: true },
+      { events: text("the rest", "m2") },
+    ]);
+    renderChat();
+    await send("hi");
+
+    await vi.advanceTimersByTimeAsync(1_000);
+    await screen.findByText("the rest");
+    expect(requests[1].body.threadId).toBe(requests[0].body.threadId);
+    expect(screen.queryByText(/connection to the agent was lost/)).toBeNull();
+    vi.useRealTimers();
   });
 
   it("gives up on a silent run", async () => {
