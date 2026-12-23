@@ -74,5 +74,13 @@ export const observeWrapUp = (
  */
 export const isAbortLikeError = (error: unknown): boolean => {
   const e = error as { name?: unknown; message?: unknown } | null;
-  return e?.name === "AbortError" || e?.message === "Abort";
+  return (
+    e?.name === "AbortError" ||
+    e?.message === "Abort" ||
+    // DOMException aborts keep the message even when the name is lost in
+    // wrapping (fetch aborts say "The operation was aborted.",
+    // throwIfAborted says "This operation was aborted.") — ADMIN-9.
+    e?.message === "The operation was aborted." ||
+    e?.message === "This operation was aborted."
+  );
 };

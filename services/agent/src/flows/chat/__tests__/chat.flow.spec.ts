@@ -1246,6 +1246,42 @@ describe("chat.flow", () => {
       expect(stored?.messages.at(-2)?.id).toBe("client-1");
     });
 
+    test("an unexpected abort stops the turn cleanly instead of surfacing a raw error", async () => {
+      // ADMIN-9: the provider cancels the model call mid-stream and the abort
+      // surfaces as an error (not as the stopped payload signal) — a plain
+      // Error carrying the DOMException abort message. The turn must end
+      // gracefully with the content produced so far, not as an error event.
+      const streamEvents = vi.fn().mockImplementation(function* () {
+        yield chatModelEvent("partial ");
+        throw new Error("The operation was aborted.");
+      });
+      ctx = createMockContext({
+        agentFactory: vi
+          .fn()
+          .mockReturnValue(TE.right({ invoke: vi.fn(), streamEvents })),
+      });
+      const id = "11111111-1111-4111-8111-777777777777";
+
+      const events = [];
+      for await (const e of sendChatMessageStream({
+        userId: "u1",
+        message: "hello",
+        conversation_id: id,
+      })(ctx)) {
+        events.push(e);
+      }
+      await flushPersistence();
+
+      expect(events.map((e) => e.type)).not.toContain("error");
+      const get = await getChatConversation("u1", id)(ctx)();
+      const stored =
+        get._tag === "Right" && O.isSome(get.right) ? get.right.value : null;
+      expect(stored?.messages.at(-1)?.content).toContain("partial");
+      expect(stored?.messages.at(-1)?.content).toContain(
+        "the reply was interrupted before it finished",
+      );
+    });
+
     test("yields error event when streamEvents throws", async () => {
       ctx = createMockContext({
         agentFactory: vi.fn().mockReturnValue(
