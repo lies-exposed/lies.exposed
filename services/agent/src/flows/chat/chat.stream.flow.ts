@@ -320,8 +320,21 @@ export const sendChatMessageStream = (
         },
       } satisfies ChatStreamEvent;
     } catch (error) {
-      // A stop is not a failure: nothing to report, and nobody is listening
+      // A user-initiated stop is not a failure: nothing to report, and
+      // nobody is listening. The stopped turn is saved in `finally`.
       if (payload.signal?.aborted) return;
+      // An unexpected abort (e.g. the provider cancelled the model call,
+      // ADMIN-9) gets the same graceful stop: keep what was produced so the
+      // thread can continue, instead of surfacing the raw abort error.
+      if (isAbortLikeError(error)) {
+        ctx.logger.warn.log(
+          "chat %s: stream aborted unexpectedly, stopping the turn cleanly",
+          conversationId,
+        );
+        captureChatError(ctx, error, errorMeta);
+        failure = "the reply was interrupted before it finished";
+        return;
+      }
       ctx.logger.error.log("stream error: %O", error);
       captureChatError(ctx, error, errorMeta);
       const errorEvent = toChatErrorEvent(error, "Unknown streaming error");

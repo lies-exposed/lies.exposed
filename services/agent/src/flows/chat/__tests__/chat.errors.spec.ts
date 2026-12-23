@@ -26,6 +26,31 @@ describe("chat.errors", () => {
     expect(getErrorCode(null)).toBe("UNKNOWN");
   });
 
+  test("getErrorCode gives abort-like errors a typed ABORTED code", () => {
+    // ADMIN-9: DOMException aborts keep the message even when the name is
+    // lost in wrapping — classify by name or the known abort messages.
+    expect(
+      getErrorCode(
+        new DOMException("The operation was aborted.", "AbortError"),
+      ),
+    ).toBe("ABORTED");
+    expect(getErrorCode(new Error("The operation was aborted."))).toBe(
+      "ABORTED",
+    );
+    expect(getErrorCode(new Error("This operation was aborted."))).toBe(
+      "ABORTED",
+    );
+    expect(getErrorCode(new Error("Abort"))).toBe("ABORTED");
+    // a typed code always wins over the abort classification
+    expect(
+      getErrorCode(
+        Object.assign(new Error("The operation was aborted."), {
+          error_code: "MCP_TOOLS_UNAVAILABLE",
+        }),
+      ),
+    ).toBe("MCP_TOOLS_UNAVAILABLE");
+  });
+
   test("toChatErrorEvent keeps error string and adds structured fields", () => {
     const e = toChatErrorEvent(new TypeError("bad"), "fallback");
     expect(e).toMatchObject({
