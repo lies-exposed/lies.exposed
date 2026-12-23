@@ -2,6 +2,7 @@ import { pipe } from "@liexp/core/lib/fp/index.js";
 import { GetLogger } from "@liexp/core/lib/logger/Logger.js";
 import * as O from "fp-ts/lib/Option.js";
 import * as TE from "fp-ts/lib/TaskEither.js";
+import { AIMessage } from "langchain";
 import { beforeEach, describe, expect, test, vi } from "vitest";
 import { createFakeDb } from "../../../../test/fakeDb.js";
 import { type AgentContext } from "../../../context/context.type.js";
@@ -1540,6 +1541,126 @@ describe("chat.flow", () => {
 
       expect(events.find((e) => e.type === "error")).toBeUndefined();
       expect(events.filter((e) => e.type === "message_end")).toHaveLength(1);
+    });
+
+    test("loop-guard errors end the turn cleanly and close the thread resumable", async () => {
+      // The gateway's loop guard aborts the model call with AGENT_TOOL_LOOP
+      // (HOM-2029): the client gets a structured, actionable error, the
+      // pending tool call is answered and the thread ends on a complete
+      // assistant message so the next turn can continue it.
+      const updateState = vi.fn().mockResolvedValue(undefined);
+      const getState = vi.fn().mockResolvedValue({
+        values: {
+          messages: [
+            new AIMessage({
+              content: "",
+              tool_calls: [
+                { id: "c1", name: "findActors", args: { query: "birds" } },
+              ],
+            }),
+          ],
+        },
+      });
+      const streamEvents = vi.fn().mockImplementation(function* () {
+        yield chatModelEvent("Researching the actors…");
+        throw Object.assign(new Error("AGENT_TOOL_LOOP: repeated calls"), {
+          error_code: "AGENT_TOOL_LOOP",
+        });
+      });
+      ctx = createMockContext({
+        agentFactory: vi.fn().mockReturnValue(
+          TE.right({
+            invoke: vi.fn(),
+            streamEvents,
+            graph: { getState, updateState },
+          }),
+        ),
+      });
+
+      const events = await collectTyped(
+        ctx,
+        "test",
+        "11111111-1111-4111-8111-555555555555",
+      );
+
+      const err = events.find((e) => e.type === "error");
+      expect(err?.error_code).toBe("AGENT_TOOL_LOOP");
+      expect(err?.error).toMatch(/continue/);
+
+      // the thread was closed: pending tool call answered, turn completed
+      expect(updateState).toHaveBeenCalledTimes(1);
+      const [cfg, patch, asNode] = updateState.mock.calls[0] as [
+        { configurable: { thread_id: string } },
+        {
+          messages: {
+            type?: string;
+            tool_call_id?: string;
+            content?: string;
+          }[];
+        },
+        string,
+      ];
+      expect(cfg.configurable.thread_id).toBe(
+        "11111111-1111-4111-8111-555555555555",
+      );
+      expect(asNode).toBe("model_request");
+      expect(patch.messages).toHaveLength(2);
+      expect(patch.messages[0]).toMatchObject({ tool_call_id: "c1" });
+      expect(patch.messages[1]).toMatchObject({ type: "ai" });
+
+      // the failed turn is kept in history (skipMemory)
+      await flushPersistence();
+      const get = await getChatConversation(
+        "u1",
+        "11111111-1111-4111-8111-555555555555",
+      )(ctx)();
+      const stored =
+        get._tag === "Right" && O.isSome(get.right) ? get.right.value : null;
+      expect(stored?.messages.map((m) => m.role)).toEqual([
+        "user",
+        "assistant",
+      ]);
+    });
+
+    test('"continue" after a loop-guard error resumes the same thread', async () => {
+      const streamEvents = vi
+        .fn()
+        .mockImplementationOnce(function* () {
+          yield chatModelEvent("Researching the actors…");
+          throw Object.assign(new Error("AGENT_TOOL_LOOP: repeated calls"), {
+            error_code: "AGENT_TOOL_LOOP",
+          });
+        })
+        .mockImplementation(function* () {
+          yield chatModelEvent("Continued: final answer.");
+        });
+      ctx = createMockContext({
+        agentFactory: vi
+          .fn()
+          .mockReturnValue(TE.right({ invoke: vi.fn(), streamEvents })),
+      });
+
+      const convId = "11111111-1111-4111-8111-666666666666";
+      const first = await collectTyped(ctx, "test", convId);
+      expect(first.find((e) => e.type === "error")?.error_code).toBe(
+        "AGENT_TOOL_LOOP",
+      );
+
+      // the user replies "continue" on the same conversation
+      const second = await collectTyped(ctx, "continue", convId);
+      expect(second.find((e) => e.type === "error")).toBeUndefined();
+      expect(second.find((e) => e.type === "message_end")?.content).toContain(
+        "Continued: final answer.",
+      );
+
+      expect(streamEvents).toHaveBeenCalledTimes(2);
+      // the resumed turn feeds only the new message: the checkpointer thread
+      // holds the earlier progress, so history is not re-sent
+      const secondInput = streamEvents.mock.calls[1][0] as {
+        messages: unknown[];
+      };
+      expect(secondInput.messages).toHaveLength(1);
+      expect(secondInput.messages[0]).toContain("continue");
     });
 
     test("passes the default recursion limit to streamEvents", async () => {

@@ -47,7 +47,7 @@ Before creating any entity:
 
 Use efficient tool use — batch operations where possible, avoid redundant searches. Gather all UUIDs first, then create or edit.
 
-**Vary repeated find calls.** If a `find*` search returns no or few results, change the arguments on the next call rather than repeating it: a different name spelling, a broader search term, `ids` for a known record, or a different filter (e.g. `memberIn`). Identical repeated calls return the same results, make no progress, and trip the tool-loop guardrail that stops the turn early.
+**Vary repeated find calls.** If a `find*` search returns no or few results, change the arguments on the next call rather than repeating it: a different name spelling, a broader search term, `ids` for a known record, or a different filter (e.g. `memberIn`). Identical repeated calls return the same results, make no progress, and trip the tool-loop guardrail that stops the turn early. **Converge:** after three varied attempts without a good match, stop searching and answer with what you have, stating what you could not find — the user can narrow the request or reply "continue".
 
 ### Finish the Task in One Turn
 

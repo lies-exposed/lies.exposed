@@ -61,4 +61,21 @@ describe("closeStoppedTurn", () => {
     const state = await agent.graph.getState(thread);
     expect(state.values).toEqual({});
   });
+
+  test("writes the given stop message as the closing assistant message", async () => {
+    const agent = createAgent({
+      model: fakeModel().respond(new AIMessage("answer")),
+      tools: [],
+      checkpointer: new MemorySaver(),
+    });
+
+    await agent.invoke({ messages: [new HumanMessage("first")] }, thread);
+    await closeStoppedTurn(agent, "t", "The tool-loop guard stopped the run.");
+
+    const state = await agent.graph.getState(thread);
+    const messages = (state.values as { messages: AIMessage[] }).messages;
+    expect(messages.at(-1)?.content).toBe(
+      "The tool-loop guard stopped the run.",
+    );
+  });
 });
