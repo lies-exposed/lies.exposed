@@ -65,6 +65,85 @@ describe("KeywordIO", () => {
         expect(result.right.tag).toBe(keyword.tag);
       }
     });
+
+    // Regression tests for HOM-2020: a malformed keyword row (9aa97416-...)
+    // failed to decode on GET /v1/keywords because its tag/color violated the
+    // Keyword schema constraints. The decoder now normalises malformed shapes.
+    describe("malformed shapes (HOM-2020 regression)", () => {
+      const baseEntity = (overrides: Record<string, unknown>) => ({
+        id: uuid(),
+        tag: "testkeyword" as Tag,
+        color: "ff0000" as Color,
+        socialPosts: [],
+        events: [],
+        links: [],
+        stories: [],
+        media: [],
+        eventCount: 0,
+        linkCount: 0,
+        createdAt: new Date(),
+        updatedAt: new Date(),
+        deletedAt: null,
+        ...overrides,
+      });
+
+      it("should decode a tag with spaces and punctuation", () => {
+        const result = KeywordIO.decodeSingle(baseEntity({ tag: "AI & ML" }));
+        expect(E.isRight(result)).toBe(true);
+        if (E.isRight(result)) {
+          expect(result.right.tag).toBe("AI_ML");
+        }
+      });
+
+      it("should decode a tag with leading punctuation or emoji", () => {
+        const cases: [string, string][] = [
+          ["-leading-hyphen!", "leading-hyphen"],
+          ["🔥 trends", "trends"],
+          ["  spaced  out  ", "spaced_out"],
+        ];
+        for (const [tag, expected] of cases) {
+          const result = KeywordIO.decodeSingle(baseEntity({ tag: tag }));
+          expect(E.isRight(result)).toBe(true);
+          if (E.isRight(result)) {
+            expect(result.right.tag).toBe(expected);
+          }
+        }
+      });
+
+      it("should decode colors that are not 6 hex chars without #", () => {
+        const cases: [string, string][] = [
+          ["#ff0000", "ff0000"],
+          ["f00", "f00000"],
+          ["abcdef0", "abcdef"],
+        ];
+        for (const [color, expected] of cases) {
+          const result = KeywordIO.decodeSingle(baseEntity({ color }));
+          expect(E.isRight(result)).toBe(true);
+          if (E.isRight(result)) {
+            expect(result.right.color).toBe(expected);
+          }
+        }
+      });
+
+      it("should decode a fully malformed row", () => {
+        const result = KeywordIO.decodeSingle(
+          baseEntity({ tag: "c++ & friends!", color: null }),
+        );
+        expect(E.isRight(result)).toBe(true);
+        if (E.isRight(result)) {
+          expect(result.right.tag).toBe("c_friends");
+          expect(result.right.color).toBe("000000");
+        }
+      });
+
+      it("should decode a row with null tag", () => {
+        const result = KeywordIO.decodeSingle(baseEntity({ tag: null }));
+        expect(E.isRight(result)).toBe(true);
+        if (E.isRight(result)) {
+          expect(result.right.tag).toBe("keyword");
+        }
+      });
+    });
   });
 
   describe("encodeSingle", () => {
