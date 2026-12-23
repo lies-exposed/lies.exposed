@@ -1265,6 +1265,57 @@ describe("chat.flow", () => {
       expect(errorEvent.error).toContain("Stream error");
     });
 
+    test("an AGENT_TOOL_LOOP guard error ends the turn cleanly and the thread stays resumable", async () => {
+      // HOM-2031: the gateway's loop guard aborts the model call mid-turn. The
+      // error event carries the loop-guard code and resume guidance, and the
+      // stopped turn is kept in history so a follow-up "continue" resumes it.
+      const id = "11111111-1111-4111-8111-777777777777";
+      const streamEvents = vi
+        .fn()
+        .mockImplementationOnce(function* () {
+          yield toolStartEvent("find_actors", { query: "patent" });
+          yield toolEndEvent("find_actors", "found a patent");
+          throw Object.assign(
+            new Error("Tool loop detected: repeated identical tool calls"),
+            {
+              lc_error_code: "AGENT_TOOL_LOOP",
+            },
+          );
+        })
+        .mockImplementationOnce(function* () {
+          yield chatModelEvent(
+            "Resumed after the loop guard stopped the turn.",
+          );
+        });
+      ctx = createMockContext({
+        agentFactory: vi
+          .fn()
+          .mockReturnValue(TE.right({ invoke: vi.fn(), streamEvents })),
+      });
+
+      const first = await collectTyped(ctx, "test", id);
+      const errorEvent = first.find((e) => e.type === "error");
+      expect(errorEvent?.error_code).toBe("AGENT_TOOL_LOOP");
+      expect(errorEvent?.error).toMatch(/continue/);
+      expect(first.find((e) => e.type === "message_end")).toBeUndefined();
+
+      await flushPersistence();
+      const get = await getChatConversation("u1", id)(ctx)();
+      const stored =
+        get._tag === "Right" && O.isSome(get.right) ? get.right.value : null;
+      expect(stored?.messages.map((m) => m.role)).toEqual([
+        "user",
+        "assistant",
+      ]);
+
+      // the follow-up turn resumes the same conversation and completes
+      const second = await collectTyped(ctx, "continue", id);
+      expect(second.find((e) => e.type === "error")).toBeUndefined();
+      const end = second.find((e) => e.type === "message_end");
+      expect(end?.content).toContain("Resumed after the loop guard");
+      expect(streamEvents).toHaveBeenCalledTimes(2);
+    });
+
     test("uses provided conversation_id and stores messages", async () => {
       const events = await collect(
         ctx,

@@ -1,6 +1,7 @@
 import http from "http";
 import { uuid } from "@liexp/io/lib/http/Common/UUID.js";
 import { type UserEncoded } from "@liexp/io/lib/http/User.js";
+import * as TE from "fp-ts/lib/TaskEither.js";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import {
   GetAgentTest,
@@ -315,6 +316,73 @@ describe("Chat Controller E2E", () => {
           "message_end",
           "error",
         ]).toContain(event.type);
+      }
+    });
+
+    it("maps a gateway tool-loop guard error to a resumable SSE error event", async () => {
+      // HOM-2031: the gateway loop guard (localai-gateway loopGuardService)
+      // aborts the model call when the agent keeps repeating the same tool
+      // call. The route must surface it as a clean error event with the
+      // loop-guard code, and keep the stopped turn so "continue" resumes it.
+      const conversationId = uuid();
+      const originalFactory = Test.ctx.agentFactory;
+      Test.ctx.agentFactory = (() =>
+        TE.right({
+          invoke: vi.fn(),
+          streamEvents: vi.fn().mockImplementation(function* () {
+            yield {
+              event: "on_chat_model_stream",
+              run_id: "loop-run-1",
+              name: "ChatOpenAI",
+              data: { chunk: { content: "partial work before the loop" } },
+              metadata: { langgraph_node: "platform" },
+            };
+            throw Object.assign(new Error("Tool loop detected"), {
+              error_code: "AGENT_TOOL_LOOP",
+            });
+          }),
+        })) as unknown as typeof originalFactory;
+
+      try {
+        const response = await Test.req
+          .post("/v1/chat/message/stream")
+          .set("authorization", `Bearer ${authToken}`)
+          .set("Accept", "text/event-stream")
+          .send({
+            message: "loop guard test",
+            conversation_id: conversationId,
+          });
+
+        expect(response.status).toBe(200);
+        expect(response.headers["content-type"]).toContain("text/event-stream");
+
+        const dataLines = response.text
+          .split("\n")
+          .filter(
+            (line: string) =>
+              line.startsWith("data:") && !line.includes("[DONE]"),
+          );
+        const events = dataLines.map((line: string) =>
+          JSON.parse(line.replace("data: ", "")),
+        );
+        const errorEvent = events.find(
+          (e: { type?: string }) => e.type === "error",
+        ) as { error?: string; error_code?: string } | undefined;
+
+        expect(errorEvent).toBeDefined();
+        expect(errorEvent?.error_code).toBe("AGENT_TOOL_LOOP");
+        expect(errorEvent?.error).toContain("continue");
+        // the stream still terminates cleanly
+        expect(response.text).toContain("data: [DONE]");
+
+        // the stopped turn is kept in history so a follow-up resumes it
+        await flush();
+        const getResponse = await Test.req
+          .get(`/v1/chat/conversations/${conversationId}`)
+          .set("authorization", `Bearer ${authToken}`);
+        expect(getResponse.body.data.messages).toHaveLength(2);
+      } finally {
+        Test.ctx.agentFactory = originalFactory;
       }
     });
 
