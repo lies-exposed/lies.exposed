@@ -1,29 +1,31 @@
 import { Schema } from "effect";
-import * as E from "fp-ts/lib/Either.js";
-import * as IOE from "fp-ts/lib/IOEither.js";
-import { pipe } from "fp-ts/lib/function.js";
 
 export interface URLBrand {
   readonly URL: unique symbol;
 }
 
-const urlPattern =
-  /https?:\/\/(www\.)?[-a-zA-Z0-9@:%._\\+~#=]{1,256}\.[a-zA-Z0-9()]{1,6}\b([-a-zA-Z0-9()@:%_\\+.~#?&//=]*)/;
-
+/**
+ * Accepts any plain-string URL value — including malformed ones such as
+ * `https:///publilc/actors/...jpg` — and normalises it by trimming
+ * surrounding whitespace.
+ *
+ * The previous strict regex refinement rejected perfectly usable
+ * plain-string URLs (e.g. triple-slash URLs or URLs without a TLD),
+ * surfacing as unhandled Effect ParseErrors on list endpoints.
+ */
 export const URL = Schema.String.pipe(
-  Schema.filter((url) =>
-    pipe(
-      IOE.tryCatch(() => urlPattern.test(url), E.toError),
-      IOE.mapLeft(() => false),
-      IOE.fold(
-        (e) => () => e,
-        (r) => () => r,
-      ),
-    )(),
-  ),
-).pipe(Schema.brand("URL"));
+  Schema.transform(Schema.String, {
+    decode: (url: string) => url.trim(),
+    encode: (url: string) => url,
+  }),
+  Schema.filter((url) => url.length > 0, {
+    description: "URL must be a non-empty string",
+  }),
+  Schema.brand("URL"),
+);
 
 export type URL = typeof URL.Type;
+
 export const MaybeURL = Schema.Union(URL, Schema.String).annotations({
   title: "MaybeURL",
 });
