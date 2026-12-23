@@ -35,7 +35,7 @@ export const isChunkLoadErrorMessage = (message: string): boolean =>
   CHUNK_LOAD_ERROR_PATTERNS.some((pattern) => pattern.test(message));
 
 /** True when an error value is a browser chunk-load failure. */
-export const isChunkLoadError = (error: unknown): boolean => {
+const isChunkLoadError = (error: unknown): boolean => {
   if (!error) return false;
   const message = error instanceof Error ? error.message : String(error);
   return (
