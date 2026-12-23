@@ -1,15 +1,189 @@
 {
   "$schema": "https://opencode.ai/config.json",
   "watcher": {
-    "ignore": [
-      "node_modules/**",
-      "lib/**",
-      "build/**",
-      ".git/**"
-    ]
+    "ignore": ["node_modules/**", "lib/**", "build/**", ".git/**"]
   },
   "model": "localai/rhino-coder",
-  "instructions": [
-    "./AGENTS.md"
-  ]
+  "instructions": ["./AGENTS.md"],
+  "agents": {
+    "agent-delegate": {
+      "permissions": [
+        {
+          "action": "*_*",
+          "resource": "*",
+          "effect": "deny"
+        },
+        {
+          "action": "execute",
+          "resource": "*",
+          "effect": "deny"
+        },
+        {
+          "action": "subagent",
+          "resource": "*",
+          "effect": "deny"
+        },
+        {
+          "action": "external_directory",
+          "resource": "*",
+          "effect": "allow"
+        },
+        {
+          "action": "opencode_list_mcp_resources",
+          "resource": "*",
+          "effect": "allow"
+        },
+        {
+          "action": "opencode_read_mcp_resource",
+          "resource": "*",
+          "effect": "allow"
+        },
+        {
+          "action": "codegraph_codegraph_explore",
+          "resource": "*",
+          "effect": "allow"
+        },
+        {
+          "action": "context7_resolve-library-id",
+          "resource": "*",
+          "effect": "allow"
+        },
+        {
+          "action": "context7_query-docs",
+          "resource": "*",
+          "effect": "allow"
+        },
+        {
+          "action": "hub-coding_context7-resolve-library-id",
+          "resource": "*",
+          "effect": "allow"
+        },
+        {
+          "action": "hub-coding_context7-query-docs",
+          "resource": "*",
+          "effect": "allow"
+        },
+        {
+          "action": "hub-coding_cloudflare-docs",
+          "resource": "*",
+          "effect": "allow"
+        },
+        {
+          "action": "hub-coding_cloudflare-search",
+          "resource": "*",
+          "effect": "allow"
+        },
+        {
+          "action": "hub-coding_cloudflare-whoami",
+          "resource": "*",
+          "effect": "allow"
+        },
+        {
+          "action": "hub-coding_mem0-memory_search",
+          "resource": "*",
+          "effect": "allow"
+        },
+        {
+          "action": "hub-coding_mem0-memory_add",
+          "resource": "*",
+          "effect": "allow"
+        },
+        {
+          "action": "hub-coding_mcphub_list_skills",
+          "resource": "*",
+          "effect": "allow"
+        },
+        {
+          "action": "hub-coding_mcphub_get_skill",
+          "resource": "*",
+          "effect": "allow"
+        },
+        {
+          "action": "hub-coding_mcphub_get_skill_file",
+          "resource": "*",
+          "effect": "allow"
+        },
+        {
+          "action": "hub-lies-exposed_mem0-memory_search",
+          "resource": "*",
+          "effect": "allow"
+        },
+        {
+          "action": "hub-lies-exposed_mem0-memory_add",
+          "resource": "*",
+          "effect": "allow"
+        },
+        {
+          "action": "hub-lies-exposed_mcphub_list_skills",
+          "resource": "*",
+          "effect": "allow"
+        },
+        {
+          "action": "hub-lies-exposed_mcphub_get_skill",
+          "resource": "*",
+          "effect": "allow"
+        },
+        {
+          "action": "hub-lies-exposed_mcphub_get_skill_file",
+          "resource": "*",
+          "effect": "allow"
+        },
+        {
+          "action": "hub-coding_paperclip-paperclip_connection",
+          "resource": "*",
+          "effect": "allow"
+        },
+        {
+          "action": "hub-coding_paperclip-paperclip_search_tasks",
+          "resource": "*",
+          "effect": "allow"
+        },
+        {
+          "action": "hub-coding_paperclip-paperclip_get_*",
+          "resource": "*",
+          "effect": "allow"
+        },
+        {
+          "action": "hub-coding_paperclip-paperclip_list_*",
+          "resource": "*",
+          "effect": "allow"
+        },
+        {
+          "action": "hub-coding_paperclip-paperclip_read_*",
+          "resource": "*",
+          "effect": "allow"
+        },
+        {
+          "action": "hub-lies-exposed_paperclip-paperclip_search_tasks",
+          "resource": "*",
+          "effect": "allow"
+        },
+        {
+          "action": "hub-lies-exposed_lies_exposed-find_*",
+          "resource": "*",
+          "effect": "allow"
+        },
+        {
+          "action": "hub-lies-exposed_lies_exposed-block_note_to_text",
+          "resource": "*",
+          "effect": "allow"
+        },
+        {
+          "action": "lies-exposed-local_find_*",
+          "resource": "*",
+          "effect": "allow"
+        },
+        {
+          "action": "lies-exposed-local_block_note_to_text",
+          "resource": "*",
+          "effect": "allow"
+        },
+        {
+          "action": "lies-exposed-local_get_temporal_network",
+          "resource": "*",
+          "effect": "allow"
+        }
+      ]
+    }
+  }
 }
