@@ -41,15 +41,16 @@ const RECURSION_LIMIT_MESSAGE =
   'Its progress so far is kept — reply "continue" to resume, or narrow the request.';
 
 /**
- * The LocalAI gateway's loop guard (loopGuardService) aborts the model call
- * when the agent repeats near-identical tool calls. The code may arrive as a
- * typed `error_code` or embedded in the message text of an OpenAI-compatible
- * error (HOM-2029), so match on either.
+ * The LocalAI gateway's loop guard (loopGuardService, PROXY_LOOP_GUARD_ENABLED)
+ * aborts the model call when the agent repeats near-identical tool calls. The
+ * code may arrive as a typed `error_code` or embedded in the message text of
+ * an OpenAI-compatible error (HOM-2029), so match on either — the message
+ * match is case/separator tolerant ("AGENT_TOOL_LOOP", "tool loop", …).
  */
 const isToolLoopError = (error: unknown): boolean => {
   if (getErrorCode(error) === "AGENT_TOOL_LOOP") return true;
   const message = (error as { message?: unknown } | null)?.message;
-  return typeof message === "string" && message.includes("AGENT_TOOL_LOOP");
+  return typeof message === "string" && /tool[-_ ]?loop/i.test(message);
 };
 
 const TOOL_LOOP_MESSAGE =

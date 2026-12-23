@@ -66,6 +66,17 @@ describe("chat.errors", () => {
     const e = toChatErrorEvent(new Error("AGENT_TOOL_LOOP"), "fallback");
     expect(e.error_code).toBe("AGENT_TOOL_LOOP");
     expect((e as { error: string }).error).toMatch(/continue/);
+
+    // Tolerant matching: "tool loop" phrasing without the exact code too,
+    // while unrelated errors keep their own code (HOM-2029).
+    const plain = toChatErrorEvent(
+      new Error("tool loop detected by the gateway guard"),
+      "fallback",
+    );
+    expect(plain.error_code).toBe("AGENT_TOOL_LOOP");
+    expect(toChatErrorEvent(new Error("boom"), "fallback").error_code).toBe(
+      "UNKNOWN",
+    );
   });
 
   test("getErrorCode prefers the typed error_code (MCP failures) over UNKNOWN", () => {
