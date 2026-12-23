@@ -326,6 +326,18 @@ export const sendChatMessageStream = (
       captureChatError(ctx, error, errorMeta);
       const errorEvent = toChatErrorEvent(error, "Unknown streaming error");
       failure = errorEvent.error ?? failure;
+      // Close the thread so a failed run (e.g. the gateway's loop guard
+      // aborting the model call) leaves resumable state: any pending tool
+      // call gets a result and the thread ends on a complete assistant
+      // message, so the next message ("continue") picks the turn up
+      // instead of resuming an unanswered question (HOM-2029).
+      if (startedAgent) {
+        await closeStoppedTurn(startedAgent, conversationId, failure).catch(
+          (closeError: unknown) => {
+            ctx.logger.warn.log("Could not close failed turn: %O", closeError);
+          },
+        );
+      }
       yield {
         ...errorEvent,
         conversation_id: conversationId,

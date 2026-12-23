@@ -10,11 +10,13 @@ const STOPPED = "Stopped by the user before the reply finished.";
 /**
  * A cancelled run leaves the thread on an unanswered question, possibly with
  * tool calls that have no result. Close it, or the next turn answers the
- * stopped request too.
+ * stopped request too. `stopMessage` becomes the closing assistant message
+ * (and the answer to any pending tool call) — default for user stops.
  */
 export const closeStoppedTurn = async (
   agent: Pick<ReturnType<typeof createAgent>, "graph">,
   threadId: string,
+  stopMessage: string = STOPPED,
 ): Promise<void> => {
   const config = { configurable: { thread_id: threadId } };
   const state = await agent.graph.getState(config);
@@ -36,9 +38,9 @@ export const closeStoppedTurn = async (
     {
       messages: [
         ...pending.map(
-          (id) => new ToolMessage({ content: STOPPED, tool_call_id: id }),
+          (id) => new ToolMessage({ content: stopMessage, tool_call_id: id }),
         ),
-        new AIMessage(STOPPED),
+        new AIMessage(stopMessage),
       ],
     },
     // written as the model's own reply, so the graph has nothing left to run

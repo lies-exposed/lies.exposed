@@ -40,21 +40,45 @@ const RECURSION_LIMIT_MESSAGE =
   "The agent reached its step limit before producing an answer (it kept calling tools). " +
   'Its progress so far is kept — reply "continue" to resume, or narrow the request.';
 
+/**
+ * The LocalAI gateway's loop guard (loopGuardService, PROXY_LOOP_GUARD_ENABLED)
+ * aborts the model call when the agent repeats near-identical tool calls. The
+ * code may arrive as a typed `error_code` or embedded in the message text of
+ * an OpenAI-compatible error (HOM-2029), so match on either — the message
+ * match is case/separator tolerant ("AGENT_TOOL_LOOP", "tool loop", …).
+ */
+const isToolLoopError = (error: unknown): boolean => {
+  if (getErrorCode(error) === "AGENT_TOOL_LOOP") return true;
+  const message = (error as { message?: unknown } | null)?.message;
+  return typeof message === "string" && /tool[-_ ]?loop/i.test(message);
+};
+
+const TOOL_LOOP_MESSAGE =
+  "The tool-loop guard stopped the run after the agent repeated near-identical tool calls. " +
+  'Its progress so far is kept — reply "continue" to resume, or narrow the request.';
+
 /** Build an SSE `error` event carrying structured error fields. */
 export const toChatErrorEvent = (
   error: unknown,
   fallbackMessage: string,
 ): ChatStreamEvent => {
   const recursion = isRecursionLimitError(error);
+  const loop = !recursion && isToolLoopError(error);
   return {
     type: "error",
     timestamp: new Date().toISOString(),
     error: recursion
       ? RECURSION_LIMIT_MESSAGE
-      : error instanceof Error
-        ? error.message
-        : fallbackMessage,
-    error_code: recursion ? "GRAPH_RECURSION_LIMIT" : getErrorCode(error),
+      : loop
+        ? TOOL_LOOP_MESSAGE
+        : error instanceof Error
+          ? error.message
+          : fallbackMessage,
+    error_code: recursion
+      ? "GRAPH_RECURSION_LIMIT"
+      : loop
+        ? "AGENT_TOOL_LOOP"
+        : getErrorCode(error),
     error_name: getErrorName(error),
   };
 };
