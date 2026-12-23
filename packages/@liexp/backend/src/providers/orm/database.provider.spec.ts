@@ -1,5 +1,12 @@
-import { describe, expect, it } from "vitest";
-import { DBError, toDBError } from "./database.provider.js";
+import { GetLogger } from "@liexp/core/lib/logger/index.js";
+import * as TE from "fp-ts/lib/TaskEither.js";
+import { describe, expect, it, vi } from "vitest";
+import {
+  DBError,
+  isRetryableDBError,
+  toDBError,
+  withDBRetry,
+} from "./database.provider.js";
 
 describe("database.provider", () => {
   describe("DBError", () => {
@@ -107,6 +114,108 @@ describe("database.provider", () => {
       const result = toDBError({ status: 404 })(error);
 
       expect(result.status).toBe(404);
+    });
+  });
+
+  describe("withDBRetry", () => {
+    const logger = GetLogger("test");
+
+    it("should retry retryable errors and eventually succeed", async () => {
+      const op = vi
+        .fn<() => Promise<string>>()
+        .mockRejectedValueOnce(
+          new Error('password authentication failed for user "doadmin"'),
+        )
+        .mockRejectedValueOnce(new Error("Connection terminated unexpectedly"))
+        .mockResolvedValueOnce("ok");
+
+      const result = await withDBRetry(
+        logger,
+        "test",
+        TE.tryCatch(op, toDBError()),
+      )();
+
+      expect(result).toEqual({ _tag: "Right", right: "ok" });
+      expect(op).toHaveBeenCalledTimes(3);
+    });
+
+    it("should not retry non-retryable errors", async () => {
+      const op = vi
+        .fn<() => Promise<string>>()
+        .mockRejectedValue(
+          new Error("duplicate key value violates unique constraint"),
+        );
+
+      const result = await withDBRetry(
+        logger,
+        "test",
+        TE.tryCatch(op, toDBError()),
+      )();
+
+      expect(result).toEqual({
+        _tag: "Left",
+        left: expect.objectContaining({ name: "DBError" }),
+      });
+      expect(op).toHaveBeenCalledTimes(1);
+    });
+
+    it("should give up after the configured attempts", async () => {
+      const op = vi
+        .fn<() => Promise<string>>()
+        .mockRejectedValue(
+          new Error('password authentication failed for user "doadmin"'),
+        );
+
+      const result = await withDBRetry(
+        logger,
+        "test",
+        TE.tryCatch(op, toDBError()),
+      )();
+
+      expect(result).toEqual({
+        _tag: "Left",
+        left: expect.objectContaining({ name: "DBError" }),
+      });
+      // DB_RETRY_ATTEMPTS = 4
+      expect(op).toHaveBeenCalledTimes(4);
+    }, 15000);
+  });
+
+  describe("isRetryableDBError", () => {
+    it("should mark auth failures as retryable", () => {
+      expect(
+        isRetryableDBError(
+          toDBError()(
+            new Error('password authentication failed for user "doadmin"'),
+          ),
+        ),
+      ).toBe(true);
+    });
+
+    it("should mark connection drops as retryable", () => {
+      expect(
+        isRetryableDBError(
+          toDBError()(new Error("Connection terminated unexpectedly")),
+        ),
+      ).toBe(true);
+      expect(
+        isRetryableDBError(
+          toDBError()(new Error("server closed the connection unexpectedly")),
+        ),
+      ).toBe(true);
+      expect(isRetryableDBError(toDBError()(new Error("ECONNRESET")))).toBe(
+        true,
+      );
+    });
+
+    it("should mark query errors as non-retryable", () => {
+      expect(
+        isRetryableDBError(
+          toDBError()(
+            new Error("duplicate key value violates unique constraint"),
+          ),
+        ),
+      ).toBe(false);
     });
   });
 });

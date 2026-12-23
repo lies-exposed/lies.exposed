@@ -28,6 +28,59 @@ export class DBError extends IOError {
   name = "DBError";
 }
 
+const DB_RETRY_ATTEMPTS = 4;
+const DB_RETRY_BASE_DELAY_MS = 250;
+
+/**
+ * Transient database failures worth retrying: authentication hiccups
+ * (e.g. credential rotation, managed-DB failover) and dropped connections.
+ */
+export const isRetryableDBError = (e: DBError): boolean =>
+  /password authentication failed/i.test(e.message) ||
+  /connection terminated unexpectedly/i.test(e.message) ||
+  /server closed the connection unexpectedly/i.test(e.message) ||
+  /the database system is currently in recovery/i.test(e.message) ||
+  /timeout expired/i.test(e.message) ||
+  /ECONNRESET|ECONNREFUSED|ETIMEDOUT/i.test(e.message);
+
+const delay = (ms: number): Promise<void> =>
+  new Promise((resolve) => setTimeout(resolve, ms));
+
+/**
+ * Retry a DB task on transient failures with exponential backoff and jitter.
+ * Non-retryable failures are returned as-is after the first attempt.
+ */
+export const withDBRetry = <A>(
+  logger: logger.Logger,
+  operation: string,
+  task: TE.TaskEither<DBError, A>,
+): TE.TaskEither<DBError, A> => {
+  const attempt = (n: number): TE.TaskEither<DBError, A> =>
+    pipe(
+      task,
+      fp.TE.orElse((e) => {
+        if (isRetryableDBError(e) && n < DB_RETRY_ATTEMPTS) {
+          const backoff = DB_RETRY_BASE_DELAY_MS * 2 ** (n - 1);
+          const jitter = Math.floor(Math.random() * DB_RETRY_BASE_DELAY_MS);
+          logger.warn.log(
+            "Database operation %s failed (%s), retry %d/%d in %dms",
+            operation,
+            e.message,
+            n,
+            DB_RETRY_ATTEMPTS - 1,
+            backoff + jitter,
+          );
+          return pipe(
+            fp.TE.fromTask<void, DBError>(() => delay(backoff + jitter)),
+            fp.TE.chain(() => attempt(n + 1)),
+          );
+        }
+        return fp.TE.left(e);
+      }),
+    );
+  return attempt(1);
+};
+
 export type Criteria = UUID[] | ObjectLiteral;
 // | string
 // | string[]
@@ -162,7 +215,11 @@ const GetDatabaseClient: GetDatabaseClient = (ctx) => {
   const execQuery = <T>(
     lazyQ: (db: EntityManager) => Promise<T>,
   ): TE.TaskEither<DBError, T> =>
-    fp.TE.tryCatch(() => lazyQ(ctx.connection.manager), handleError());
+    withDBRetry(
+      ctx.logger,
+      "execQuery",
+      fp.TE.tryCatch(() => lazyQ(ctx.connection.manager), handleError()),
+    );
 
   return {
     get manager() {
@@ -182,9 +239,13 @@ const GetDatabaseClient: GetDatabaseClient = (ctx) => {
         opts,
       );
       return pipe(
-        fp.TE.tryCatch(
-          () => ctx.connection.manager.findOne(entity, opts),
-          handleError(),
+        withDBRetry(
+          ctx.logger,
+          "findOne",
+          fp.TE.tryCatch(
+            () => ctx.connection.manager.findOne(entity, opts),
+            handleError(),
+          ),
         ),
         fp.TE.map(fp.O.fromNullable),
       );
@@ -196,9 +257,13 @@ const GetDatabaseClient: GetDatabaseClient = (ctx) => {
         getEntityName(entity),
         opts,
       );
-      return fp.TE.tryCatch(
-        () => ctx.connection.manager.findOneOrFail(entity, opts),
-        handleError({ status: 404 }),
+      return withDBRetry(
+        ctx.logger,
+        "findOneOrFail",
+        fp.TE.tryCatch(
+          () => ctx.connection.manager.findOneOrFail(entity, opts),
+          handleError({ status: 404 }),
+        ),
       );
     },
     find: (entity, options) => {
@@ -208,9 +273,13 @@ const GetDatabaseClient: GetDatabaseClient = (ctx) => {
         getEntityName(entity),
         opts,
       );
-      return fp.TE.tryCatch(
-        () => ctx.connection.manager.find(entity, opts),
-        handleError(),
+      return withDBRetry(
+        ctx.logger,
+        "find",
+        fp.TE.tryCatch(
+          () => ctx.connection.manager.find(entity, opts),
+          handleError(),
+        ),
       );
     },
     findAndCount: (entity, options) => {
@@ -220,9 +289,13 @@ const GetDatabaseClient: GetDatabaseClient = (ctx) => {
         getEntityName(entity),
         opts,
       );
-      return fp.TE.tryCatch(
-        () => ctx.connection.manager.findAndCount(entity, opts),
-        handleError(),
+      return withDBRetry(
+        ctx.logger,
+        "findAndCount",
+        fp.TE.tryCatch(
+          () => ctx.connection.manager.findAndCount(entity, opts),
+          handleError(),
+        ),
       );
     },
     count: (entity, options) => {
@@ -232,9 +305,13 @@ const GetDatabaseClient: GetDatabaseClient = (ctx) => {
         getEntityName(entity),
         opts,
       );
-      return fp.TE.tryCatch(
-        () => ctx.connection.manager.count(entity, opts),
-        handleError(),
+      return withDBRetry(
+        ctx.logger,
+        "count",
+        fp.TE.tryCatch(
+          () => ctx.connection.manager.count(entity, opts),
+          handleError(),
+        ),
       );
     },
     save: <E, T extends DeepPartial<E>>(
@@ -248,10 +325,14 @@ const GetDatabaseClient: GetDatabaseClient = (ctx) => {
       //   data,
       //   options
       // );
-      return fp.TE.tryCatch(
-        () =>
-          ctx.connection.manager.save(entity, data, options) as Promise<E[]>,
-        handleError(),
+      return withDBRetry(
+        ctx.logger,
+        "save",
+        fp.TE.tryCatch(
+          () =>
+            ctx.connection.manager.save(entity, data, options) as Promise<E[]>,
+          handleError(),
+        ),
       );
     },
     update: (entity, criteria, data) => {
@@ -261,9 +342,13 @@ const GetDatabaseClient: GetDatabaseClient = (ctx) => {
         criteria,
         data,
       );
-      return fp.TE.tryCatch(
-        () => ctx.connection.manager.update(entity, criteria, data),
-        handleError(),
+      return withDBRetry(
+        ctx.logger,
+        "update",
+        fp.TE.tryCatch(
+          () => ctx.connection.manager.update(entity, criteria, data),
+          handleError(),
+        ),
       );
     },
     delete: (entity, criteria) => {
@@ -272,9 +357,13 @@ const GetDatabaseClient: GetDatabaseClient = (ctx) => {
         getEntityName(entity),
         criteria,
       );
-      return fp.TE.tryCatch(
-        () => ctx.connection.manager.delete(entity, criteria),
-        handleError(),
+      return withDBRetry(
+        ctx.logger,
+        "delete",
+        fp.TE.tryCatch(
+          () => ctx.connection.manager.delete(entity, criteria),
+          handleError(),
+        ),
       );
     },
     softDelete: (entity, criteria) => {
@@ -283,30 +372,43 @@ const GetDatabaseClient: GetDatabaseClient = (ctx) => {
         getEntityName(entity),
         criteria,
       );
-      return fp.TE.tryCatch(
-        () => ctx.connection.manager.softDelete(entity, criteria),
-        handleError(),
+      return withDBRetry(
+        ctx.logger,
+        "softDelete",
+        fp.TE.tryCatch(
+          () => ctx.connection.manager.softDelete(entity, criteria),
+          handleError(),
+        ),
       );
     },
     transaction: <T>(
       task: (db: DatabaseClient) => TE.TaskEither<DBError, T>,
     ) => {
       return pipe(
-        fp.TE.tryCatch(
-          () =>
-            ctx.connection.manager.transaction((e) => {
-              const transactionClient = GetDatabaseClient({
-                connection: e.connection,
-                logger: ctx.logger,
-              });
-              return task(transactionClient)();
-            }),
-          handleError(),
+        withDBRetry(
+          ctx.logger,
+          "transaction",
+          fp.TE.tryCatch(
+            () =>
+              ctx.connection.manager.transaction((e) => {
+                const transactionClient = GetDatabaseClient({
+                  connection: e.connection,
+                  logger: ctx.logger,
+                });
+                return task(transactionClient)();
+              }),
+            handleError(),
+          ),
         ),
         fp.TE.chain(fp.TE.fromEither),
       );
     },
-    close: () => fp.TE.tryCatch(() => ctx.connection.destroy(), handleError()),
+    close: () =>
+      withDBRetry(
+        ctx.logger,
+        "close",
+        fp.TE.tryCatch(() => ctx.connection.destroy(), handleError()),
+      ),
   };
 };
 
@@ -340,9 +442,13 @@ const MakeDatabaseClient: MakeDatabaseClient =
 
       logger.debug.log("Connection %s not found, creating...", connectionName);
 
-      return fp.TE.tryCatch(
-        () => dataSource.initialize(),
-        toDBErrorReader(logger)(),
+      return withDBRetry(
+        logger,
+        "initialize",
+        fp.TE.tryCatch(
+          () => dataSource.initialize(),
+          toDBErrorReader(logger)(),
+        ),
       );
     };
 
