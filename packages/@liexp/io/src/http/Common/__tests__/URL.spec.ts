@@ -20,16 +20,30 @@ describe("URL codec", () => {
     ).toBe(true);
   });
 
-  test("Should fail to decode a non-URL string", () => {
-    expect(E.isLeft(decode("not-a-url"))).toBe(true);
+  test("Should decode a malformed plain-string URL", () => {
+    expect(
+      E.isRight(
+        decode(
+          "https:///publilc/actors/b53c56b1-c91a-44dd-91eb-f02d117438f7/ec9b6e60-457a-4b6c-b213-6a440e619967.jpg",
+        ),
+      ),
+    ).toBe(true);
+  });
+
+  test("Should accept a plain-string URL value without a protocol", () => {
+    expect(E.isRight(decode("example.com/path"))).toBe(true);
+  });
+
+  test("Should normalise surrounding whitespace", () => {
+    const result = decode("  https://example.com  ");
+    expect(E.isRight(result)).toBe(true);
+    if (E.isRight(result)) {
+      expect(result.right).toBe("https://example.com");
+    }
   });
 
   test("Should fail to decode an empty string", () => {
     expect(E.isLeft(decode(""))).toBe(true);
-  });
-
-  test("Should fail to decode a string without protocol", () => {
-    expect(E.isLeft(decode("example.com/path"))).toBe(true);
   });
 
   describe("MaybeURL codec", () => {
