@@ -15,13 +15,19 @@ export interface ChatErrorMeta {
  * carry `lc_error_code` (e.g. MESSAGE_COERCION_FAILURE). MCP transport/session
  * failures carry our own typed `error_code` (e.g. MCP_TOOLS_UNAVAILABLE, set by
  * AgentMCPError/toMcpFailure in @liexp/backend) so Bugsink fingerprints the
- * outage separately instead of lumping it under UNKNOWN (HOM-1599).
+ * outage separately instead of lumping it under UNKNOWN (HOM-1599). Provider
+ * SDK errors (e.g. the OpenAI SDK's APIError) carry the provider's own code as
+ * `code` — the gateway's loop guard reports AGENT_TOOL_LOOP there (HOM-2030).
  */
 export const getErrorCode = (error: unknown): string => {
   const tagged = (error as { error_code?: unknown } | null)?.error_code;
   if (typeof tagged === "string" && tagged.length > 0) return tagged;
   const code = (error as { lc_error_code?: unknown } | null)?.lc_error_code;
-  return typeof code === "string" && code.length > 0 ? code : "UNKNOWN";
+  if (typeof code === "string" && code.length > 0) return code;
+  const providerCode = (error as { code?: unknown } | null)?.code;
+  return typeof providerCode === "string" && providerCode.length > 0
+    ? providerCode
+    : "UNKNOWN";
 };
 
 const getErrorName = (error: unknown): string =>
@@ -40,20 +46,39 @@ const RECURSION_LIMIT_MESSAGE =
   "The agent reached its step limit before producing an answer (it kept calling tools). " +
   'Its progress so far is kept — reply "continue" to resume, or narrow the request.';
 
+/**
+ * The gateway's loop guard (localai-gateway `loopGuardService`, HOM-1780) stops
+ * a turn when the model keeps calling the same tool with near-identical
+ * arguments. It reports the stop as a provider error coded `AGENT_TOOL_LOOP`
+ * (older builds: `TOOL_LOOP`), which arrives here as the error code.
+ */
+const TOOL_LOOP_CODES = new Set(["AGENT_TOOL_LOOP", "TOOL_LOOP"]);
+
+const isToolLoopError = (error: unknown): boolean =>
+  TOOL_LOOP_CODES.has(getErrorCode(error));
+
+const TOOL_LOOP_MESSAGE =
+  "The agent's tool-loop guard stopped the turn early: it kept calling the same " +
+  "tool with near-identical arguments without making progress. " +
+  'Its progress so far is kept — reply "continue" to resume, or narrow the request.';
+
 /** Build an SSE `error` event carrying structured error fields. */
 export const toChatErrorEvent = (
   error: unknown,
   fallbackMessage: string,
 ): ChatStreamEvent => {
   const recursion = isRecursionLimitError(error);
+  const toolLoop = !recursion && isToolLoopError(error);
   return {
     type: "error",
     timestamp: new Date().toISOString(),
     error: recursion
       ? RECURSION_LIMIT_MESSAGE
-      : error instanceof Error
-        ? error.message
-        : fallbackMessage,
+      : toolLoop
+        ? TOOL_LOOP_MESSAGE
+        : error instanceof Error
+          ? error.message
+          : fallbackMessage,
     error_code: recursion ? "GRAPH_RECURSION_LIMIT" : getErrorCode(error),
     error_name: getErrorName(error),
   };

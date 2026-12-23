@@ -130,4 +130,53 @@ describe("chat.errors", () => {
     });
     expect(opts.extra).toEqual({ conversation_id: "c1", message_length: 12 });
   });
+
+  test("getErrorCode reads the provider SDK error code (HOM-2030)", () => {
+    // The OpenAI SDK's APIError carries the provider's code as `code`; the
+    // gateway's loop guard reports AGENT_TOOL_LOOP there.
+    const providerErr = Object.assign(new Error("400 Stopped early"), {
+      name: "BadRequestError",
+      code: "AGENT_TOOL_LOOP",
+    });
+    expect(getErrorCode(providerErr)).toBe("AGENT_TOOL_LOOP");
+    // Typed and LangChain codes still win over the provider code.
+    expect(
+      getErrorCode(
+        Object.assign(new Error("x"), {
+          error_code: "MCP_TOOLS_UNAVAILABLE",
+          code: "AGENT_TOOL_LOOP",
+        }),
+      ),
+    ).toBe("MCP_TOOLS_UNAVAILABLE");
+    expect(getErrorCode(Object.assign(new Error("x"), { code: 42 }))).toBe(
+      "UNKNOWN",
+    );
+  });
+
+  test("toChatErrorEvent turns a gateway tool-loop stop into a readable resumable message", () => {
+    const err = Object.assign(
+      new Error(
+        'Stopped early: the agent called the "api_find_actors" tool 3 times ' +
+          "with (near-)identical arguments without making progress.",
+      ),
+      { name: "BadRequestError", code: "AGENT_TOOL_LOOP" },
+    );
+    const e = toChatErrorEvent(err, "fallback");
+    expect(e).toMatchObject({
+      type: "error",
+      error_code: "AGENT_TOOL_LOOP",
+      error_name: "BadRequestError",
+    });
+    expect((e as { error: string }).error).toMatch(/tool-loop guard/);
+    // Resumable: the user is told progress is kept and how to continue.
+    expect((e as { error: string }).error).toMatch(/continue/);
+    // The older gateway code variant is classified the same way.
+    const legacy = Object.assign(new Error("loop"), {
+      name: "APIError",
+      lc_error_code: "TOOL_LOOP",
+    });
+    expect(toChatErrorEvent(legacy, "fallback").error).toMatch(
+      /tool-loop guard/,
+    );
+  });
 });
