@@ -5,6 +5,7 @@ import { useTheme } from "../../theme/index.js";
 import { useNavigateTo } from "../../utils/history.utils.js";
 import QueriesRenderer from "../QueriesRenderer.js";
 import { Box, Typography } from "../mui/index.js";
+import { HomeEmptyState } from "./HomeEmptyState.js";
 
 export interface MediaListProps {
   /** Max number of media items to render (default 9). */
@@ -89,7 +90,7 @@ const MediaList: React.FC<MediaListProps> = ({ count = 9, onClick }) => {
         render={({ media }) => {
           const items = media?.data ?? [];
           if (items.length === 0) {
-            return <></>;
+            return <HomeEmptyState label="Media" message="No media yet." />;
           }
 
           return (

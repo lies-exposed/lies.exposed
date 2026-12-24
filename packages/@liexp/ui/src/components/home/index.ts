@@ -1,5 +1,6 @@
 export { ActorAvatarGrid } from "./ActorAvatarGrid.js";
 export { EventsTimelineList } from "./EventsTimelineList.js";
+export { HomeEmptyState } from "./HomeEmptyState.js";
 export { HomeFooter } from "./Footer.js";
 export { HomePage } from "./HomePage.js";
 export { KeywordCloudHero } from "./KeywordCloudHero.js";

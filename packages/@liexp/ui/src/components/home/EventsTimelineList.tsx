@@ -8,6 +8,7 @@ import { useTheme } from "../../theme/index.js";
 import { useNavigateTo } from "../../utils/history.utils.js";
 import QueriesRenderer from "../QueriesRenderer.js";
 import { Box, Typography } from "../mui/index.js";
+import { HomeEmptyState } from "./HomeEmptyState.js";
 import { KeywordTag } from "./KeywordTag.js";
 
 export interface EventsTimelineListProps {
@@ -54,7 +55,7 @@ const EventsTimelineList: React.FC<EventsTimelineListProps> = ({
       render={({ events }) => {
         const items = events?.data?.events ?? [];
         if (items.length === 0) {
-          return <></>;
+          return <HomeEmptyState label="Events" message="No events yet." />;
         }
 
         return (
