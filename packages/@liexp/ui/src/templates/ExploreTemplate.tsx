@@ -15,6 +15,13 @@ import * as React from "react";
 import EventSliderModal from "../components/Modal/EventSliderModal.js";
 import QueriesRenderer from "../components/QueriesRenderer.js";
 import SEO from "../components/SEO.js";
+import {
+  EventExplorerCard,
+  EventsFiltersBar,
+  EventsTabs,
+  type EventsViewMode,
+} from "../components/events/index.js";
+import { HomeEmptyState } from "../components/home/HomeEmptyState.js";
 import EventsTimeline from "../components/lists/EventList/EventsTimeline.js";
 import {
   Box,
@@ -23,13 +30,15 @@ import {
   Grid,
   Stack,
   Switch,
+  Typography,
 } from "../components/mui/index.js";
 import EventsAppBarBox from "../containers/EventsAppBarBox.js";
 import { EventsNetworkGraphBox } from "../containers/graphs/EventsNetworkGraphBox/EventsNetworkGraphBox.js";
 import { useEndpointQueries } from "../hooks/useEndpointQueriesProvider.js";
 import { type SearchEventsQueryInputNoPagination } from "../state/queries/SearchEventsQuery.js";
 import { SplitPageTemplate } from "../templates/SplitPageTemplate.js";
-import { styled } from "../theme/index.js";
+import { getHomeTokens } from "../theme/home.js";
+import { styled, useTheme } from "../theme/index.js";
 
 const PREFIX = "EventsPage";
 
@@ -154,6 +163,9 @@ const ExploreTemplate: React.FC<ExploreTemplateProps> = ({
   onQueryClear,
   onEventClick,
 }) => {
+  const theme = useTheme();
+  const t = getHomeTokens(theme);
+
   const [relations, setRelations] = React.useState([
     KEYWORDS.literals[0],
     GROUPS.literals[0],
@@ -161,6 +173,10 @@ const ExploreTemplate: React.FC<ExploreTemplateProps> = ({
   ]);
 
   const [condensedList, setCondensedList] = React.useState(false);
+  /** Phase 2 explorer view mode: timeline (default) or grid. */
+  const [view, setView] = React.useState<EventsViewMode>("timeline");
+  /** Grid view page size; "Show more" grows it by one page. */
+  const [gridLimit, setGridLimit] = React.useState(12);
 
   const Queries = useEndpointQueries();
 
@@ -207,12 +223,24 @@ const ExploreTemplate: React.FC<ExploreTemplateProps> = ({
             },
             true,
           ),
+          searchEvents: Queries.Event.Custom.SearchEvents.useQuery(
+            undefined,
+            {
+              ...params,
+              _start: "0",
+              // Grid view renders the first `gridLimit` events; timeline view
+              // only needs the total count (0 events fetched).
+              _end: String(view === "grid" ? gridLimit : 0),
+            },
+            true,
+          ),
         }}
         render={({
           filterActors,
           filterGroups,
           filterGroupsMembers,
           filterKeywords,
+          searchEvents,
         }) => {
           const selectedKeywordIds = pipe(
             filterKeywords.data.map((d) => d.id),
@@ -230,15 +258,87 @@ const ExploreTemplate: React.FC<ExploreTemplateProps> = ({
             fp.O.toUndefined,
           ) as NonEmptyArray<UUID> | undefined;
 
+          const events = searchEvents.data?.events ?? [];
+          const total = searchEvents.data?.total;
+
           return (
             <Box
               className={classes.root}
               style={{
                 display: "flex",
+                flexDirection: "column",
                 width: "100%",
                 height: "100%",
               }}
             >
+              <Box
+                component="header"
+                sx={{
+                  display: "flex",
+                  flexDirection: "column",
+                  gap: `${t.spacing.space1}px`,
+                  paddingBottom: `${t.spacing.space4}px`,
+                }}
+              >
+                <Typography
+                  component="h1"
+                  sx={{
+                    fontFamily: t.fontFamily,
+                    fontSize: { xs: 28, md: t.fontSizes.display },
+                    fontWeight: t.fontWeights.semibold,
+                    color: t.colors.onBackground,
+                    lineHeight: 1.2,
+                    margin: 0,
+                  }}
+                >
+                  Events
+                </Typography>
+                <Typography
+                  component="p"
+                  sx={{
+                    fontFamily: t.fontFamily,
+                    fontSize: t.fontSizes.caption,
+                    color: t.colors.onMuted,
+                    margin: 0,
+                  }}
+                >
+                  Filter by type, search and date range, then browse the
+                  timeline or switch to grid view.
+                </Typography>
+              </Box>
+
+              <Box sx={{ paddingBottom: `${t.spacing.space4}px` }}>
+                <EventsFiltersBar
+                  value={{
+                    q: params.q ?? undefined,
+                    eventTypes: (params.eventType ?? undefined) as
+                      EventType[] | undefined,
+                    startDate: params.startDate ?? undefined,
+                    endDate: params.endDate ?? undefined,
+                    view,
+                  }}
+                  onChange={(v) => {
+                    setView(v.view ?? "timeline");
+                    onQueryChange(
+                      {
+                        ...params,
+                        q: v.q,
+                        eventType:
+                          v.eventTypes as SearchEventsQueryInputNoPagination["eventType"],
+                        startDate: v.startDate,
+                        endDate: v.endDate,
+                      },
+                      tab,
+                    );
+                  }}
+                  onClear={() => {
+                    setView("timeline");
+                    onQueryClear();
+                  }}
+                  resultCount={total}
+                />
+              </Box>
+
               <SplitPageTemplate
                 aside={
                   <Stack padding={2} spacing={2}>
@@ -337,48 +437,151 @@ const ExploreTemplate: React.FC<ExploreTemplateProps> = ({
                     label: "Network",
                   },
                 ]}
+                renderTabs={({ tabs: tabLabels, value, onChange }) => (
+                  <EventsTabs
+                    tabs={tabLabels}
+                    value={value}
+                    onChange={onChange}
+                    ariaLabel="Events explorer views"
+                  />
+                )}
                 resource={{ name: "events", item: {} }}
               >
-                <EventsTimeline
-                  hash={hash}
-                  queryParams={{ ...params, slide }}
-                  onClick={onEventClick}
-                  condensed={condensedList}
-                  onActorClick={(actor) => {
-                    onQueryChange(
-                      {
-                        ...params,
-                        hash,
-                        slide,
-                        actors: (params.actors ?? []).concat([actor.id]),
-                      },
-                      tab,
-                    );
-                  }}
-                  onGroupClick={(group) => {
-                    onQueryChange(
-                      {
-                        ...params,
-                        hash,
-                        slide,
-                        groups: (params.groups ?? []).concat([group.id]),
-                      },
-                      tab,
-                    );
-                  }}
-                  onGroupMemberClick={() => {}}
-                  onKeywordClick={(keyword) => {
-                    onQueryChange(
-                      {
-                        ...params,
-                        hash,
-                        slide,
-                        keywords: (params.keywords ?? []).concat([keyword.id]),
-                      },
-                      tab,
-                    );
-                  }}
-                />
+                {view === "grid" ? (
+                  <Box
+                    sx={{
+                      display: "flex",
+                      flexDirection: "column",
+                      gap: `${t.spacing.space4}px`,
+                    }}
+                  >
+                    {events.length === 0 ? (
+                      <HomeEmptyState
+                        label="Events"
+                        message="No events match the current filters. Try clearing the filters or widening the date range."
+                      />
+                    ) : (
+                      <Box
+                        sx={{
+                          display: "grid",
+                          gridTemplateColumns: {
+                            xs: "1fr",
+                            md: "repeat(2, 1fr)",
+                            lg: "repeat(3, 1fr)",
+                          },
+                          gap: `${t.spacing.space4}px`,
+                        }}
+                      >
+                        {events.map((event) => (
+                          <EventExplorerCard
+                            key={event.id}
+                            event={event}
+                            variant="grid"
+                            onEventClick={onEventClick}
+                            onKeywordClick={(id) => {
+                              onQueryChange(
+                                {
+                                  ...params,
+                                  hash,
+                                  slide,
+                                  keywords: (params.keywords ?? []).concat([
+                                    id,
+                                  ]),
+                                },
+                                tab,
+                              );
+                            }}
+                          />
+                        ))}
+                      </Box>
+                    )}
+                    {events.length > 0 &&
+                    total !== undefined &&
+                    events.length < total ? (
+                      <Box
+                        sx={{
+                          display: "flex",
+                          justifyContent: "center",
+                          paddingTop: `${t.spacing.space2}px`,
+                        }}
+                      >
+                        <Box
+                          component="button"
+                          type="button"
+                          onClick={() => {
+                            setGridLimit((limit) => limit + 12);
+                          }}
+                          sx={{
+                            fontFamily: t.fontFamily,
+                            fontSize: t.fontSizes.body,
+                            fontWeight: t.fontWeights.semibold,
+                            color: t.colors.onBackground,
+                            backgroundColor: t.colors.surface,
+                            border: `1px solid ${t.colors.divider}`,
+                            borderRadius: t.radii.full,
+                            padding: `${t.spacing.space2}px ${t.spacing.space6}px`,
+                            cursor: "pointer",
+                            transition:
+                              "border-color 120ms ease-in-out, background-color 120ms ease-in-out",
+                            "&:hover": {
+                              borderColor: t.colors.accentHover,
+                              backgroundColor: t.colors.background,
+                            },
+                            "&:focus-visible": {
+                              outline: `2px solid ${t.colors.onBackground}`,
+                              outlineOffset: "2px",
+                            },
+                          }}
+                        >
+                          Show more
+                        </Box>
+                      </Box>
+                    ) : null}
+                  </Box>
+                ) : (
+                  <EventsTimeline
+                    hash={hash}
+                    queryParams={{ ...params, slide }}
+                    onClick={onEventClick}
+                    condensed={condensedList}
+                    onActorClick={(actor) => {
+                      onQueryChange(
+                        {
+                          ...params,
+                          hash,
+                          slide,
+                          actors: (params.actors ?? []).concat([actor.id]),
+                        },
+                        tab,
+                      );
+                    }}
+                    onGroupClick={(group) => {
+                      onQueryChange(
+                        {
+                          ...params,
+                          hash,
+                          slide,
+                          groups: (params.groups ?? []).concat([group.id]),
+                        },
+                        tab,
+                      );
+                    }}
+                    onGroupMemberClick={() => {}}
+                    onKeywordClick={(keyword) => {
+                      onQueryChange(
+                        {
+                          ...params,
+                          hash,
+                          slide,
+                          keywords: (params.keywords ?? []).concat([
+                            keyword.id,
+                          ]),
+                        },
+                        tab,
+                      );
+                    }}
+                  />
+                )}
                 <Box style={{ maxHeight: "100%", height: "100%" }}>
                   <EventsNetworkGraphBox
                     relations={relations}

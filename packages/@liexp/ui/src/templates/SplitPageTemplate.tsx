@@ -148,6 +148,15 @@ export interface SplitPageTemplateProps {
   tabs: {
     label: string;
   }[];
+  /**
+   * Optional custom tab-row renderer (phase 2: the pill EventsTabs).
+   * Defaults to the MUI Tabs row when not provided.
+   */
+  renderTabs?: (props: {
+    tabs: { label: string }[];
+    value: number;
+    onChange: (index: number) => void;
+  }) => React.ReactNode;
   share?: {
     title: string;
     message: string;
@@ -166,6 +175,7 @@ export const SplitPageTemplate: React.FC<SplitPageTemplateProps> = ({
   aside,
   asideBottom,
   tabs: _tabs,
+  renderTabs,
   resource,
   children,
 }) => {
@@ -285,17 +295,25 @@ export const SplitPageTemplate: React.FC<SplitPageTemplateProps> = ({
           </Box>
 
           <Box style={{ display: "flex", alignSelf: "flex-end" }}>
-            <Tabs
-              className={classes.tabs}
-              value={tab}
-              onChange={(e, v) => {
-                onTabChange(v);
-              }}
-              orientation={isSM ? "horizontal" : "vertical"}
-              variant={isSM ? "fullWidth" : "standard"}
-            >
-              {tabs}
-            </Tabs>
+            {renderTabs ? (
+              renderTabs({
+                tabs: _tabs,
+                value: tab,
+                onChange: (index) => onTabChange(index),
+              })
+            ) : (
+              <Tabs
+                className={classes.tabs}
+                value={tab}
+                onChange={(e, v) => {
+                  onTabChange(v);
+                }}
+                orientation={isSM ? "horizontal" : "vertical"}
+                variant={isSM ? "fullWidth" : "standard"}
+              >
+                {tabs}
+              </Tabs>
+            )}
           </Box>
 
           {asideBottom ?? null}
