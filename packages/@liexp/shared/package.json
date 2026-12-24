@@ -28,8 +28,8 @@
     "src/**/*.(ts|tsx|js|jsx)": "eslint --cache --fix"
   },
   "dependencies": {
-    "@blocknote/core": "^0.57.1",
-    "@blocknote/server-util": "^0.57.1",
+    "@blocknote/core": "^0.58.0",
+    "@blocknote/server-util": "^0.58.0",
     "@floating-ui/dom": "^1.7.6",
     "@liexp/core": "workspace:*",
     "@liexp/io": "workspace:*",
