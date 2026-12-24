@@ -69,17 +69,20 @@ const EventTypeBadge: React.FC<EventTypeBadgeProps> = ({
           ? `2px ${t.spacing.space2}px`
           : `${t.spacing.space1}px ${t.spacing.space3}px`,
         cursor: onClick ? "pointer" : "default",
-        transition: "background-color 120ms ease-in-out, border-color 120ms ease-in-out",
-        "&:hover": onClick
-          ? { borderColor: t.colors.accentHover }
-          : undefined,
+        transition:
+          "background-color 120ms ease-in-out, border-color 120ms ease-in-out",
+        "&:hover": onClick ? { borderColor: t.colors.accentHover } : undefined,
         "&:focus-visible": {
           outline: `2px solid ${t.colors.onBackground}`,
           outlineOffset: "2px",
         },
       }}
     >
-      <EventIcon type={type} width={compact ? 14 : 18} height={compact ? 14 : 18} />
+      <EventIcon
+        type={type}
+        width={compact ? 14 : 18}
+        height={compact ? 14 : 18}
+      />
       {TYPE_LABELS[type]}
     </Box>
   );

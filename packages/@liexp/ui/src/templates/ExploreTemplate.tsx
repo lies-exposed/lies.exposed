@@ -312,8 +312,7 @@ const ExploreTemplate: React.FC<ExploreTemplateProps> = ({
                   value={{
                     q: params.q ?? undefined,
                     eventTypes: (params.eventType ?? undefined) as
-                      | EventType[]
-                      | undefined,
+                      EventType[] | undefined,
                     startDate: params.startDate ?? undefined,
                     endDate: params.endDate ?? undefined,
                     view,
@@ -324,7 +323,8 @@ const ExploreTemplate: React.FC<ExploreTemplateProps> = ({
                       {
                         ...params,
                         q: v.q,
-                        eventType: v.eventTypes as SearchEventsQueryInputNoPagination["eventType"],
+                        eventType:
+                          v.eventTypes as SearchEventsQueryInputNoPagination["eventType"],
                         startDate: v.startDate,
                         endDate: v.endDate,
                       },
@@ -573,7 +573,9 @@ const ExploreTemplate: React.FC<ExploreTemplateProps> = ({
                           ...params,
                           hash,
                           slide,
-                          keywords: (params.keywords ?? []).concat([keyword.id]),
+                          keywords: (params.keywords ?? []).concat([
+                            keyword.id,
+                          ]),
                         },
                         tab,
                       );

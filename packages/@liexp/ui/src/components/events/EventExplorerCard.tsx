@@ -204,13 +204,21 @@ const EventExplorerCard: React.FC<EventExplorerCardProps> = ({
                 <Box
                   role="group"
                   aria-label="Actors in this event"
-                  sx={{ display: "flex", flexWrap: "wrap", gap: `${t.spacing.space2}px` }}
+                  sx={{
+                    display: "flex",
+                    flexWrap: "wrap",
+                    gap: `${t.spacing.space2}px`,
+                  }}
                 >
                   {actors.slice(0, 4).map((a) => (
                     <Box
                       key={a.id}
                       component="span"
-                      sx={{ display: "inline-flex", alignItems: "center", gap: `${t.spacing.space1}px` }}
+                      sx={{
+                        display: "inline-flex",
+                        alignItems: "center",
+                        gap: `${t.spacing.space1}px`,
+                      }}
                     >
                       <Avatar
                         src={
@@ -227,7 +235,9 @@ const EventExplorerCard: React.FC<EventExplorerCardProps> = ({
                           color: t.colors.onHeader,
                         }}
                       >
-                        {(a.fullName ?? a.username ?? "?").charAt(0).toUpperCase()}
+                        {(a.fullName ?? a.username ?? "?")
+                          .charAt(0)
+                          .toUpperCase()}
                       </Avatar>
                       <Typography
                         sx={{
@@ -246,7 +256,11 @@ const EventExplorerCard: React.FC<EventExplorerCardProps> = ({
                 <Box
                   role="group"
                   aria-label="Groups in this event"
-                  sx={{ display: "flex", flexWrap: "wrap", gap: `${t.spacing.space2}px` }}
+                  sx={{
+                    display: "flex",
+                    flexWrap: "wrap",
+                    gap: `${t.spacing.space2}px`,
+                  }}
                 >
                   {groups.slice(0, 3).map((g) => (
                     <Box

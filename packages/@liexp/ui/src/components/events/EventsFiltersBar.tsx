@@ -132,7 +132,11 @@ const EventsFiltersBar: React.FC<EventsFiltersBarProps> = ({
           label="Search events"
           value={value.q ?? ""}
           onChange={(e) => onChange({ ...value, q: e.target.value })}
-          sx={{ ...inputSx, flex: "1 1 320px", maxWidth: { xs: "100%", md: 320 } }}
+          sx={{
+            ...inputSx,
+            flex: "1 1 320px",
+            maxWidth: { xs: "100%", md: 320 },
+          }}
           inputProps={{ "aria-label": "Search events" }}
         />
         <Box
@@ -162,7 +166,9 @@ const EventsFiltersBar: React.FC<EventsFiltersBarProps> = ({
                   padding: `${t.spacing.space2}px ${t.spacing.space3}px`,
                   border: "none",
                   cursor: "pointer",
-                  backgroundColor: selected ? t.colors.header : t.colors.surface,
+                  backgroundColor: selected
+                    ? t.colors.header
+                    : t.colors.surface,
                   color: selected ? t.colors.onHeader : t.colors.onBackground,
                   "&:focus-visible": {
                     outline: `2px solid ${t.colors.onBackground}`,
@@ -282,7 +288,11 @@ const EventsFiltersBar: React.FC<EventsFiltersBarProps> = ({
                 size="small"
                 aria-label="Clear date filter"
                 onClick={() =>
-                  onChange({ ...value, startDate: undefined, endDate: undefined })
+                  onChange({
+                    ...value,
+                    startDate: undefined,
+                    endDate: undefined,
+                  })
                 }
                 sx={{
                   color: t.colors.onMuted,

@@ -59,7 +59,9 @@ const EventsTabs: React.FC<EventsTabsProps> = ({
             sx={{
               fontFamily: t.fontFamily,
               fontSize: t.fontSizes.body,
-              fontWeight: selected ? t.fontWeights.semibold : t.fontWeights.regular,
+              fontWeight: selected
+                ? t.fontWeights.semibold
+                : t.fontWeights.regular,
               lineHeight: 1.4,
               whiteSpace: "nowrap",
               borderRadius: t.radii.full,
