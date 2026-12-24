@@ -5,6 +5,7 @@ import { useTheme } from "../../theme/index.js";
 import { useNavigateTo } from "../../utils/history.utils.js";
 import QueriesRenderer from "../QueriesRenderer.js";
 import { Box } from "../mui/index.js";
+import { HomeEmptyState } from "./HomeEmptyState.js";
 
 export interface OrganizationLogoRowProps {
   /** Max number of organisations to render (default 20). */
@@ -68,7 +69,12 @@ const OrganizationLogoRow: React.FC<OrganizationLogoRowProps> = ({
       render={({ groups }) => {
         const items = groups?.data ?? [];
         if (items.length === 0) {
-          return <></>;
+          return (
+            <HomeEmptyState
+              label="Organizations"
+              message="No organizations yet."
+            />
+          );
         }
 
         return (

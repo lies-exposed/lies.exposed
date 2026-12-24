@@ -13,7 +13,7 @@ import { darken, lighten, alpha } from "@mui/system";
 import {
   getHomeTokens,
   homeCssVariables,
-  homeTokens,
+  homeDarkTokens,
   type HomeTokens,
 } from "./home.js";
 
@@ -97,6 +97,8 @@ const darkSecondaryLight = lighten(darkSecondary, 0.3);
 const darkSecondaryDark = darken(darkSecondary, 0.3);
 
 const createLightPalette = () => ({
+  // Explicit mode so home tokens (theme/home.ts) resolve the light variant.
+  mode: "light" as const,
   common: {
     white: "#EEE",
     black: "#111",
@@ -140,6 +142,8 @@ const createLightPalette = () => ({
 });
 
 const createDarkPalette = () => ({
+  // Explicit mode so home tokens (theme/home.ts) resolve the dark variant.
+  mode: "dark" as const,
   common: {
     white: "#fff",
     black: "#E8E8E8", // Light gray for visibility on dark backgrounds
@@ -186,7 +190,7 @@ const lightPalette = createLightPalette();
 const darkPalette = createDarkPalette();
 
 const themeOptions: ThemeOptions = {
-  home: homeTokens,
+  home: homeDarkTokens,
   palette: lightPalette,
   typography: () => ({
     fontWeightRegular: 400,
@@ -381,7 +385,11 @@ const themeOptions: ThemeOptions = {
   },
 };
 
-const createECOTheme = (palette: ReturnType<typeof createLightPalette>) => {
+const createECOTheme = (
+  palette:
+    | ReturnType<typeof createLightPalette>
+    | ReturnType<typeof createDarkPalette>,
+) => {
   return createTheme({
     ...themeOptions,
     palette,
@@ -414,7 +422,7 @@ export {
   lighten,
   alpha,
   // Home page design tokens (design-spec v3, HOM-1911 / HOM-1958)
-  homeTokens,
+  homeDarkTokens,
   homeCssVariables,
   getHomeTokens,
   type HomeTokens,

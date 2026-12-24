@@ -1,5 +1,5 @@
 import * as React from "react";
-import { homeTokens } from "../../theme/home.js";
+import { homeDarkTokens } from "../../theme/home.js";
 import { useNavigateTo } from "../../utils/history.utils.js";
 import { type SearchResult } from "../Common/Search/GlobalSearchModal.js";
 import { GlobalSearchModal } from "../Common/Search/GlobalSearchModal.js";
@@ -65,9 +65,9 @@ const resultRoute = (result: SearchResult): string | undefined => {
  * SiteHeader — the home page shell header (design-spec §2.1).
  *
  * Coral bar (`color.header`) with the "lies.exposed" wordmark left and the
- * nav right (Search, Add, Project, Stories, Data, Login). Desktop height 64
- * / mobile 56 (breakpoint ≥1024 per spec §4); nav pills hover with a subtle
- * darker overlay at `radius.md`.
+ * nav right (Search, Add, Project, Stories, Data, Login). Desktop height 80 /
+ * mobile 56 (Penpot home frames 1440×80 and 390×56; breakpoint ≥1024); nav
+ * pills hover with a subtle darker overlay at `radius.md`.
  */
 const SiteHeader: React.FC<SiteHeaderProps> = ({
   title = "lies.exposed",
@@ -122,17 +122,15 @@ const SiteHeader: React.FC<SiteHeaderProps> = ({
       aria-label="Site header"
       className={className}
       sx={{
-        bgcolor: homeTokens.colors.header,
-        color: homeTokens.colors.onHeader,
-        fontFamily: homeTokens.fontFamily,
+        bgcolor: homeDarkTokens.colors.header,
+        color: homeDarkTokens.colors.onHeader,
+        fontFamily: homeDarkTokens.fontFamily,
         display: "flex",
         alignItems: "center",
         justifyContent: "space-between",
-        gap: `${homeTokens.spacing.space4}px`,
-        height: isDesktop
-          ? `${homeTokens.spacing.space7 + homeTokens.spacing.space5}px` // 64
-          : `${homeTokens.spacing.space7 + homeTokens.spacing.space4}px`, // 56
-        paddingX: `${homeTokens.spacing.space5}px`,
+        gap: `${homeDarkTokens.spacing.space4}px`,
+        height: isDesktop ? 80 : 56, // Penpot home frames: desktop 80, mobile 56
+        paddingX: `${homeDarkTokens.spacing.space5}px`,
         position: "fixed",
         top: 0,
         left: 0,
@@ -147,8 +145,8 @@ const SiteHeader: React.FC<SiteHeaderProps> = ({
         sx={{
           display: "flex",
           alignItems: "center",
-          gap: `${homeTokens.spacing.space2}px`,
-          color: homeTokens.colors.onHeader,
+          gap: `${homeDarkTokens.spacing.space2}px`,
+          color: homeDarkTokens.colors.onHeader,
           cursor: "pointer",
         }}
       >
@@ -166,10 +164,10 @@ const SiteHeader: React.FC<SiteHeaderProps> = ({
         <Typography
           variant="h6"
           sx={{
-            fontWeight: homeTokens.fontWeights.bold,
+            fontWeight: homeDarkTokens.fontWeights.bold,
             fontSize: isDesktop
-              ? `${homeTokens.fontSizes.heading}px`
-              : `${homeTokens.fontSizes.subheading}px`,
+              ? `${homeDarkTokens.fontSizes.heading}px`
+              : `${homeDarkTokens.fontSizes.subheading}px`,
             letterSpacing: 0.5,
             lineHeight: 1.1,
           }}
@@ -187,8 +185,8 @@ const SiteHeader: React.FC<SiteHeaderProps> = ({
           flexWrap: "wrap",
           justifyContent: "flex-end",
           gap: isDesktop
-            ? `${homeTokens.spacing.space2}px`
-            : `${homeTokens.spacing.space1}px`,
+            ? `${homeDarkTokens.spacing.space2}px`
+            : `${homeDarkTokens.spacing.space1}px`,
         }}
       >
         {navItems.map((item) => (
@@ -201,13 +199,13 @@ const SiteHeader: React.FC<SiteHeaderProps> = ({
               handleItem(item);
             }}
             sx={{
-              color: homeTokens.colors.onHeader,
-              fontFamily: homeTokens.fontFamily,
-              fontSize: `${homeTokens.fontSizes.body}px`,
-              fontWeight: homeTokens.fontWeights.semibold,
+              color: homeDarkTokens.colors.onHeader,
+              fontFamily: homeDarkTokens.fontFamily,
+              fontSize: `${homeDarkTokens.fontSizes.body}px`,
+              fontWeight: homeDarkTokens.fontWeights.semibold,
               lineHeight: 1.2,
-              padding: `${homeTokens.spacing.space1}px ${homeTokens.spacing.space3}px`,
-              borderRadius: `${homeTokens.radii.md}px`,
+              padding: `${homeDarkTokens.spacing.space1}px ${homeDarkTokens.spacing.space3}px`,
+              borderRadius: `${homeDarkTokens.radii.md}px`,
               textDecoration: "none",
               cursor: "pointer",
               transition: "background-color 120ms ease-in-out",

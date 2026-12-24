@@ -9,6 +9,7 @@ import { useTheme } from "../../theme/index.js";
 import { useNavigateTo } from "../../utils/history.utils.js";
 import QueriesRenderer from "../QueriesRenderer.js";
 import { Box, Typography } from "../mui/index.js";
+import { HomeEmptyState } from "./HomeEmptyState.js";
 
 export interface StoryCardGridProps {
   /** Max number of story cards to render (default 3). */
@@ -60,7 +61,7 @@ const StoryCardGrid: React.FC<StoryCardGridProps> = ({
       render={({ stories }) => {
         const items = stories?.data ?? [];
         if (items.length === 0) {
-          return <></>;
+          return <HomeEmptyState label="Stories" message="No stories yet." />;
         }
 
         return (
@@ -115,6 +116,7 @@ const StoryCardGrid: React.FC<StoryCardGridProps> = ({
                 </Typography>
                 <Typography
                   sx={{
+                    fontFamily: t.fontFamilyProse,
                     fontSize: t.fontSizes.body,
                     color: t.colors.onMuted,
                     lineHeight: 1.5,

@@ -5,6 +5,7 @@ import { useTheme } from "../../theme/index.js";
 import { useNavigateTo } from "../../utils/history.utils.js";
 import QueriesRenderer from "../QueriesRenderer.js";
 import { Avatar, Box, Typography, useMuiMediaQuery } from "../mui/index.js";
+import { HomeEmptyState } from "./HomeEmptyState.js";
 
 export interface ActorAvatarGridProps {
   /** Max number of actors to render (default 20). */
@@ -66,7 +67,7 @@ const ActorAvatarGrid: React.FC<ActorAvatarGridProps> = ({
       render={({ actors }) => {
         const items = actors?.data ?? [];
         if (items.length === 0) {
-          return <></>;
+          return <HomeEmptyState label="Actors" message="No actors yet." />;
         }
 
         return (

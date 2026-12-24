@@ -1,5 +1,5 @@
 import type * as React from "react";
-import { homeTokens } from "../../theme/home.js";
+import { homeDarkTokens } from "../../theme/home.js";
 import { VersionDisplay } from "../VersionDisplay.js";
 import { Box, Button, Link } from "../mui/index.js";
 
@@ -61,10 +61,10 @@ const HomeFooter: React.FC<HomeFooterProps> = ({
       aria-label="Site footer"
       className={className}
       sx={{
-        bgcolor: homeTokens.colors.surface,
-        color: homeTokens.colors.onBackground,
-        fontFamily: homeTokens.fontFamily,
-        padding: `${homeTokens.spacing.space5}px ${homeTokens.spacing.space4}px`,
+        bgcolor: homeDarkTokens.colors.surface,
+        color: homeDarkTokens.colors.onBackground,
+        fontFamily: homeDarkTokens.fontFamily,
+        padding: `${homeDarkTokens.spacing.space5}px ${homeDarkTokens.spacing.space4}px`,
       }}
     >
       <Box
@@ -75,7 +75,7 @@ const HomeFooter: React.FC<HomeFooterProps> = ({
           flexWrap: "wrap",
           alignItems: "center",
           justifyContent: "space-between",
-          gap: `${homeTokens.spacing.space4}px`,
+          gap: `${homeDarkTokens.spacing.space4}px`,
         }}
       >
         {/* Link row: wraps for mobile (spec §2.5) */}
@@ -86,7 +86,7 @@ const HomeFooter: React.FC<HomeFooterProps> = ({
             display: "flex",
             flexWrap: "wrap",
             alignItems: "center",
-            gap: `${homeTokens.spacing.space2}px ${homeTokens.spacing.space4}px`,
+            gap: `${homeDarkTokens.spacing.space2}px ${homeDarkTokens.spacing.space4}px`,
           }}
         >
           {links.map((link) => (
@@ -97,11 +97,11 @@ const HomeFooter: React.FC<HomeFooterProps> = ({
               rel={link.external ? "noopener noreferrer" : undefined}
               underline="none"
               sx={{
-                color: homeTokens.colors.onMuted,
-                fontSize: `${homeTokens.fontSizes.body}px`,
+                color: homeDarkTokens.colors.onMuted,
+                fontSize: `${homeDarkTokens.fontSizes.body}px`,
                 transition: "color 120ms ease-in-out",
                 "&:hover": {
-                  color: homeTokens.colors.onBackground,
+                  color: homeDarkTokens.colors.onBackground,
                 },
               }}
             >
@@ -116,11 +116,11 @@ const HomeFooter: React.FC<HomeFooterProps> = ({
             display: "flex",
             flexWrap: "wrap",
             alignItems: "center",
-            gap: `${homeTokens.spacing.space4}px`,
+            gap: `${homeDarkTokens.spacing.space4}px`,
           }}
         >
           <VersionDisplay
-            style={{ color: homeTokens.colors.onMuted }}
+            style={{ color: homeDarkTokens.colors.onMuted }}
             showCommit={true}
           />
           <Button
@@ -129,17 +129,17 @@ const HomeFooter: React.FC<HomeFooterProps> = ({
             target="_blank"
             rel="noopener noreferrer"
             sx={{
-              bgcolor: homeTokens.colors.header,
-              color: homeTokens.colors.onHeader,
-              fontFamily: homeTokens.fontFamily,
-              fontWeight: homeTokens.fontWeights.semibold,
-              fontSize: `${homeTokens.fontSizes.body}px`,
-              borderRadius: `${homeTokens.radii.md}px`,
+              bgcolor: homeDarkTokens.colors.header,
+              color: homeDarkTokens.colors.onHeader,
+              fontFamily: homeDarkTokens.fontFamily,
+              fontWeight: homeDarkTokens.fontWeights.semibold,
+              fontSize: `${homeDarkTokens.fontSizes.body}px`,
+              borderRadius: `${homeDarkTokens.radii.md}px`,
               textTransform: "none",
-              px: `${homeTokens.spacing.space4}px`,
-              py: `${homeTokens.spacing.space2}px`,
+              px: `${homeDarkTokens.spacing.space4}px`,
+              py: `${homeDarkTokens.spacing.space2}px`,
               "&:hover": {
-                bgcolor: homeTokens.colors.accentHover,
+                bgcolor: homeDarkTokens.colors.accentHover,
               },
             }}
           >

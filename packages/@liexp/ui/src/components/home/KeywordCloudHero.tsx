@@ -5,6 +5,7 @@ import { useTheme } from "../../theme/index.js";
 import { useNavigateTo } from "../../utils/history.utils.js";
 import QueriesRenderer from "../QueriesRenderer.js";
 import { Box, Link } from "../mui/index.js";
+import { HomeEmptyState } from "./HomeEmptyState.js";
 
 export interface KeywordCloudHeroProps {
   /** Max number of keywords to render (default 40). */
@@ -49,7 +50,9 @@ const KeywordCloudHero: React.FC<KeywordCloudHeroProps> = ({
         );
 
         if (words.length === 0) {
-          return <></>;
+          return (
+            <HomeEmptyState label="Keyword cloud" message="No keywords yet." />
+          );
         }
 
         // Size tiers: top third display, middle third heading, rest subheading.

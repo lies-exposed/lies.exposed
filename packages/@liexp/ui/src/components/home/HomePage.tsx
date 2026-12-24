@@ -8,7 +8,7 @@ import {
 } from "@liexp/io/lib/http/index.js";
 import type * as React from "react";
 import { PageContentBox } from "../../containers/PageContentBox.js";
-import { getHomeTokens, homeCssVariables } from "../../theme/home.js";
+import { getHomeCssVariables, getHomeTokens } from "../../theme/home.js";
 import { useTheme } from "../../theme/index.js";
 import { Box } from "../mui/index.js";
 import { ActorAvatarGrid } from "./ActorAvatarGrid.js";
@@ -47,8 +47,9 @@ export interface HomePageProps {
  *
  * Section order: PageContentBox (CMS content) → KeywordCloudHero →
  * ActorAvatarGrid → OrganizationLogoRow → StoryCardGrid → EventsTimelineList →
- * MediaList. The root Box applies the home design tokens as CSS variables,
- * `color.background` and the Source Sans Pro font stack. The home shell
+ * MediaList. The root Box applies the home design tokens as CSS variables
+ * (light or dark variant per the theme's palette mode), `color.background`
+ * and the Signika (UI) / Lora (prose) font stack. The home shell
  * (SiteHeader + HomeFooter) is rendered by App.tsx around this content
  * composition root for the home route.
  */
@@ -73,7 +74,7 @@ const HomePage: React.FC<HomePageProps> = ({
   return (
     <Box
       sx={{
-        ...homeCssVariables,
+        ...getHomeCssVariables(t),
         bgcolor: t.colors.background,
         color: t.colors.onBackground,
         fontFamily: t.fontFamily,
