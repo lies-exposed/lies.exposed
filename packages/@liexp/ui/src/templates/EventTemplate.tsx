@@ -12,7 +12,6 @@ import {
 } from "@liexp/shared/lib/utils/date.utils.js";
 import { subYears } from "date-fns";
 import type * as React from "react";
-import { EventIcon } from "../components/Common/Icons/EventIcon.js";
 import { EventPageContent } from "../components/EventPageContent.js";
 import { GroupMembersList } from "../components/GroupMembersBox.js";
 import { KeywordsBox } from "../components/KeywordsBox.js";
@@ -20,6 +19,8 @@ import SEO from "../components/SEO.js";
 import { AreasMap } from "../components/area/index.js";
 import { EventRelatedEvents } from "../components/events/EventRelatedEvents/EventRelatedEvents.js";
 import { EventRelations } from "../components/events/EventRelations.js";
+import { EventTypeBadge } from "../components/events/EventTypeBadge.js";
+import { EventsTabs } from "../components/events/EventsTabs.js";
 import { ActorList } from "../components/lists/ActorList.js";
 import GroupList from "../components/lists/GroupList.js";
 import {
@@ -33,6 +34,7 @@ import { EventsFlowGraphBox } from "../containers/graphs/EventsFlowGraphBox.js";
 import { EventNetworkGraphBoxWithFilters } from "../containers/graphs/EventsNetworkGraphBox/EventsNetworkGraphBox.js";
 import { LinksListBox } from "../containers/link/LinksListBox.js";
 import { useConfiguration } from "../context/ConfigurationContext.js";
+import { getHomeTokens } from "../theme/home.js";
 import { styled, useTheme } from "../theme/index.js";
 import { SplitPageTemplate } from "./SplitPageTemplate.js";
 
@@ -89,6 +91,7 @@ export const EventTemplateUI: React.FC<EventTemplateProps> = ({
   filters,
 }) => {
   const theme = useTheme();
+  const t = getHomeTokens(theme);
   const isDownSM = useMuiMediaQuery(theme.breakpoints.down("md"));
   const { date } = event;
   const conf = useConfiguration();
@@ -174,9 +177,14 @@ export const EventTemplateUI: React.FC<EventTemplateProps> = ({
                             .map((chunk, k) => (
                               <Typography
                                 key={k}
-                                variant="h6"
-                                color="primary"
-                                style={{
+                                component="span"
+                                sx={{
+                                  fontFamily: t.fontFamily,
+                                  fontSize: t.fontSizes.caption,
+                                  fontWeight: t.fontWeights.semibold,
+                                  color: t.colors.onMuted,
+                                  textTransform: "uppercase",
+                                  letterSpacing: "0.04em",
                                   marginBottom: 0,
                                   marginLeft: k > 0 ? theme.spacing(1) : 0,
                                 }}
@@ -185,7 +193,7 @@ export const EventTemplateUI: React.FC<EventTemplateProps> = ({
                               </Typography>
                             ))}
                         </Box>
-                        <EventIcon type={event.type} />
+                        <EventTypeBadge type={event.type} />
                       </Stack>
                     </Grid>
                     <Grid
@@ -203,8 +211,14 @@ export const EventTemplateUI: React.FC<EventTemplateProps> = ({
                     >
                       <Typography
                         className={classes.title}
-                        variant="h6"
                         component="h1"
+                        sx={{
+                          fontFamily: t.fontFamily,
+                          fontSize: { xs: 28, md: t.fontSizes.display },
+                          fontWeight: t.fontWeights.semibold,
+                          color: t.colors.onBackground,
+                          lineHeight: 1.2,
+                        }}
                       >
                         {title}
                       </Typography>
@@ -292,6 +306,14 @@ export const EventTemplateUI: React.FC<EventTemplateProps> = ({
                     label: `Links (${event.links.length})`,
                   },
                 ]}
+                renderTabs={({ tabs: tabLabels, value, onChange }) => (
+                  <EventsTabs
+                    tabs={tabLabels}
+                    value={value}
+                    onChange={onChange}
+                    ariaLabel="Event views"
+                  />
+                )}
                 resource={{ name: "events", item: event }}
               >
                 <Grid
