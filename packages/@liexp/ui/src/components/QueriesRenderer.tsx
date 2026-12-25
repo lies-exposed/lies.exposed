@@ -7,7 +7,7 @@ import {
 import { type IOError } from "@ts-endpoint/core";
 import { type EndpointsQueryProvider } from "@ts-endpoint/tanstack-query";
 import { type ParseError } from "effect/ParseResult";
-import type * as React from "react";
+import * as React from "react";
 import { useEndpointQueries } from "../hooks/useEndpointQueriesProvider.js";
 import { ErrorBox } from "./Common/ErrorBox.js";
 import { FullSizeLoader } from "./Common/FullSizeLoader.js";
@@ -47,7 +47,11 @@ type RenderFn<Q extends QueriesProp> = (
 ) => React.ReactElement;
 
 interface QueriesRendererProps<Q extends QueriesProp> {
-  loader?: "fullsize" | "default";
+  /**
+   * Loading indicator: "fullsize" / "default" preset, or a custom node
+   * (phase 3: DetailPageSkeleton). Additive — existing string values kept.
+   */
+  loader?: "fullsize" | "default" | React.ReactElement;
   queries: Q;
   debug?: boolean;
   render: RenderFn<Q>;
@@ -110,10 +114,13 @@ const QueriesRenderer = <Q extends QueriesProp>({
   // console.log("query render", { isLoading, data });
 
   if (isLoading) {
-    if (loader === "default") {
-      return <Loader key="loader" />;
+    if (typeof loader === "string") {
+      if (loader === "default") {
+        return <Loader key="loader" />;
+      }
+      return <FullSizeLoader key="full-size-loader" />;
     }
-    return <FullSizeLoader key="full-size-loader" />;
+    return <React.Fragment key="custom-loader">{loader}</React.Fragment>;
   }
 
   if (props.debug) {

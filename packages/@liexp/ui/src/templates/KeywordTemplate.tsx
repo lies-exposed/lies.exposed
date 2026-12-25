@@ -14,6 +14,7 @@ import { subYears } from "date-fns";
 import type * as React from "react";
 import QueriesRenderer from "../components/QueriesRenderer.js";
 import SEO from "../components/SEO.js";
+import { EventsTabs } from "../components/events/EventsTabs.js";
 import { Box, Grid } from "../components/mui/index.js";
 import { EventsPanelBox } from "../containers/EventsPanel.js";
 import { MediaBox } from "../containers/MediaBox.js";
@@ -76,6 +77,15 @@ export const KeywordTemplate: React.FC<KeywordTemplateProps> = ({
             <SplitPageTemplate
               tab={tab}
               onTabChange={onTabChange}
+              tabAriaLabel="Keyword views"
+              renderTabs={({ tabs, value, onChange, ariaLabel }) => (
+                <EventsTabs
+                  tabs={tabs}
+                  value={value}
+                  onChange={onChange}
+                  ariaLabel={ariaLabel}
+                />
+              )}
               aside={{
                 id: keyword.id,
                 name: `#${keyword.tag}`,

@@ -18,11 +18,13 @@ import {
   useMuiMediaQuery,
 } from "../components/mui/index.js";
 import NationalitiesBox from "../containers/NationalitiesBox.js";
+import { getHomeTokens } from "../theme/home.js";
 import { styled, useTheme } from "../theme/index.js";
 
 const PREFIX = `split-page-template`;
 const classes = {
   root: `${PREFIX}-root`,
+  rootAsideLast: `${PREFIX}-root-aside-last`,
   left: `${PREFIX}-left`,
   sidebar: `${PREFIX}-sidebar`,
   avatar: `${PREFIX}-avatar`,
@@ -54,6 +56,18 @@ const StyledGrid = styled(Grid)(({ theme }) => ({
     },
   },
 
+  // Phase 3: mobile stacking with the aside below the main column.
+  [`&.${classes.rootAsideLast}`]: {
+    [theme.breakpoints.down("md")]: {
+      [`& .${classes.left}`]: {
+        order: 2,
+      },
+      [`& .${classes.main}`]: {
+        order: 1,
+      },
+    },
+  },
+
   [`.${classes.left}`]: {
     display: "flex",
     flexDirection: "row",
@@ -74,9 +88,13 @@ const StyledGrid = styled(Grid)(({ theme }) => ({
   },
   [`.${classes.avatar}`]: {
     width: "100px",
+    height: "100px",
     marginTop: 20,
     marginBottom: 60,
     [theme.breakpoints.down("md")]: {
+      // Phase 3 (HOM-2073 §2): 72px avatar on mobile 390.
+      width: 72,
+      height: 72,
       marginTop: 0,
       marginBottom: 0,
       marginRight: 20,
@@ -156,7 +174,21 @@ export interface SplitPageTemplateProps {
     tabs: { label: string }[];
     value: number;
     onChange: (index: number) => void;
+    /** Accessible label for the tablist (phase 3; defaults handled by renderer). */
+    ariaLabel?: string;
   }) => React.ReactNode;
+  /** Accessible label for the tab row (phase 3, e.g. "Actor views"). */
+  tabAriaLabel?: string;
+  /** Optional breadcrumb above the aside subject name (phase 3). */
+  breadcrumb?: React.ReactNode;
+  /** Optional meta row below the aside subject name (phase 3, e.g. @username). */
+  asideSubtitle?: React.ReactNode;
+  /**
+   * Mobile stacking order of the aside column (phase 3). "first" (default)
+   * keeps the pre-phase-3 behaviour: aside above main. "last" stacks the
+   * aside below the main column on small viewports.
+   */
+  mobileAsideOrder?: "first" | "last";
   share?: {
     title: string;
     message: string;
@@ -176,10 +208,15 @@ export const SplitPageTemplate: React.FC<SplitPageTemplateProps> = ({
   asideBottom,
   tabs: _tabs,
   renderTabs,
+  tabAriaLabel,
+  breadcrumb,
+  asideSubtitle,
+  mobileAsideOrder = "first",
   resource,
   children,
 }) => {
   const theme = useTheme();
+  const t = getHomeTokens(theme);
 
   const isSM = useMuiMediaQuery(theme.breakpoints.down("md"));
 
@@ -214,10 +251,52 @@ export const SplitPageTemplate: React.FC<SplitPageTemplateProps> = ({
           justifyContent={"start"}
           sx={{ width: "100%" }}
         >
+          {breadcrumb != null ? (
+            <Box
+              key="aside-breadcrumb"
+              sx={{
+                fontFamily: t.fontFamily,
+                fontSize: t.fontSizes.caption,
+                color: t.colors.onMuted,
+                marginBottom: `${t.spacing.space2}px`,
+                "& a": {
+                  color: t.colors.onMuted,
+                  textDecoration: "none",
+                  "&:hover": { textDecoration: "underline" },
+                  "&:focus-visible": {
+                    outline: `2px solid ${t.colors.onBackground}`,
+                    outlineOffset: "2px",
+                  },
+                },
+              }}
+            >
+              {breadcrumb}
+            </Box>
+          ) : null}
           {pipe(
             fp.O.fromNullable(aside.avatar?.thumbnail),
             fp.O.fold(
-              () => <div key="aside-avatar" />,
+              () => (
+                <Avatar
+                  key="aside-avatar"
+                  className={classes.avatar}
+                  size="xlarge"
+                  aria-label={aside.name}
+                  sx={{
+                    backgroundColor: t.colors.surface,
+                    color: t.colors.header,
+                    border: `1px solid ${t.colors.divider}`,
+                    fontWeight: t.fontWeights.semibold,
+                  }}
+                >
+                  {aside.name
+                    .split(/\s+/)
+                    .filter(Boolean)
+                    .slice(0, 2)
+                    .map((w) => w[0]?.toUpperCase())
+                    .join("")}
+                </Avatar>
+              ),
               (src) => (
                 <Avatar
                   key="aside-avatar"
@@ -243,6 +322,23 @@ export const SplitPageTemplate: React.FC<SplitPageTemplateProps> = ({
               {aside.name}
             </Typography>
           </Box>
+          {asideSubtitle != null ? (
+            <Box
+              key="aside-subtitle"
+              sx={{
+                display: "flex",
+                flexWrap: "wrap",
+                alignItems: "center",
+                gap: `${t.spacing.space2}px`,
+                fontFamily: t.fontFamily,
+                fontSize: t.fontSizes.caption,
+                color: t.colors.onMuted,
+                marginTop: `${t.spacing.space2}px`,
+              }}
+            >
+              {asideSubtitle}
+            </Box>
+          ) : null}
           {pipe(
             aside.nationalities,
             Schema.decodeUnknownEither(Schema.NonEmptyArray(UUID)),
@@ -258,10 +354,14 @@ export const SplitPageTemplate: React.FC<SplitPageTemplateProps> = ({
     }
 
     return aside;
-  }, [aside]);
+  }, [aside, breadcrumb, asideSubtitle]);
 
   return (
-    <StyledGrid className={classes.root} container spacing={2}>
+    <StyledGrid
+      className={`${classes.root}${mobileAsideOrder === "last" ? ` ${classes.rootAsideLast}` : ""}`}
+      container
+      spacing={2}
+    >
       <Grid size={{ lg: 3, md: 3, sm: 12, xs: 12 }} className={classes.left}>
         <Stack
           width={"100%"}
@@ -300,6 +400,7 @@ export const SplitPageTemplate: React.FC<SplitPageTemplateProps> = ({
                 tabs: _tabs,
                 value: tab,
                 onChange: (index) => onTabChange(index),
+                ariaLabel: tabAriaLabel,
               })
             ) : (
               <Tabs

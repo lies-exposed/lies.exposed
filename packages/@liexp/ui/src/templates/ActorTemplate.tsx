@@ -13,20 +13,27 @@ import {
   type Group,
   type Keyword,
 } from "@liexp/io/lib/http/index.js";
+import { isValidValue } from "@liexp/shared/lib/providers/blocknote/isValidValue.js";
 import { formatDate } from "@liexp/shared/lib/utils/date.utils.js";
 import { subYears } from "date-fns";
 import { Schema } from "effect/index";
-import type * as React from "react";
+import * as React from "react";
 import { ActorPageContent } from "../components/ActorPageContent.js";
+import { DetailPageSkeleton } from "../components/Common/DetailPageSkeleton.js";
 import QueriesRenderer from "../components/QueriesRenderer.js";
 import SEO from "../components/SEO.js";
 import { ActorFamilyTree } from "../components/actors/ActorFamilyTree.js";
-import { Box, Grid } from "../components/mui/index.js";
+import { EventsTabs } from "../components/events/EventsTabs.js";
+import { HomeEmptyState } from "../components/home/HomeEmptyState.js";
+import { Box, Grid, Link, Typography } from "../components/mui/index.js";
+import { DeathBox } from "../containers/DeathBox.js";
 import { EventsPanelBox } from "../containers/EventsPanel.js";
 import { StatsPanelBox } from "../containers/StatsPanelBox.js";
 import { EventsFlowGraphBox } from "../containers/graphs/EventsFlowGraphBox.js";
 import { EventNetworkGraphBoxWithFilters } from "../containers/graphs/EventsNetworkGraphBox/EventsNetworkGraphBox.js";
 import { type SearchEventsQueryInputNoPagination } from "../state/queries/SearchEventsQuery.js";
+import { getHomeTokens } from "../theme/home.js";
+import { useTheme } from "../theme/index.js";
 import { SplitPageTemplate } from "./SplitPageTemplate.js";
 
 export interface ActorTemplateProps {
@@ -41,6 +48,12 @@ export interface ActorTemplateProps {
   onEventClick: (e: SearchEvent.SearchEvent) => void;
 }
 
+/**
+ * ActorTemplate — phase 3 (HOM-2073 §2): pill tabs (EventsTabs pattern),
+ * breadcrumb + @username/death meta row in the aside, loading skeleton /
+ * empty / error states, mobile stacking (aside below main, 72px avatar).
+ * Events is the default tab. All SplitPageTemplate usage is additive.
+ */
 export const ActorTemplate: React.FC<ActorTemplateProps> = ({
   actor,
   tab,
@@ -52,10 +65,27 @@ export const ActorTemplate: React.FC<ActorTemplateProps> = ({
   onKeywordClick,
   onEventClick,
 }) => {
-  // const params = useParams();
+  const theme = useTheme();
+  const t = getHomeTokens(theme);
+
+  const cardSx = React.useMemo(
+    () => ({
+      backgroundColor: t.colors.surface,
+      border: `1px solid ${t.colors.divider}`,
+      borderRadius: t.radii.lg,
+      padding: `${t.spacing.space5}px`,
+    }),
+    [t],
+  );
+
+  const hasContent =
+    isValidValue(actor.excerpt) ||
+    isValidValue(actor.body) ||
+    actor.death != null;
 
   return (
     <QueriesRenderer
+      loader={<DetailPageSkeleton label="Loading actor" />}
       queries={(Queries) => ({
         groups: Queries.Group.list.useQuery(
           undefined,
@@ -92,6 +122,15 @@ export const ActorTemplate: React.FC<ActorTemplateProps> = ({
             <SplitPageTemplate
               tab={tab}
               onTabChange={onTabChange}
+              tabAriaLabel="Actor views"
+              mobileAsideOrder="last"
+              breadcrumb={<Link href="/actors">← All actors</Link>}
+              asideSubtitle={
+                <>
+                  <Typography component="span">@{actor.username}</Typography>
+                  {actor.death ? <DeathBox id={actor.death} /> : null}
+                </>
+              }
               aside={{
                 id: actor.id,
                 name: actor.fullName,
@@ -100,6 +139,14 @@ export const ActorTemplate: React.FC<ActorTemplateProps> = ({
                   Schema.is(UUID)(n),
                 ),
               }}
+              renderTabs={({ tabs, value, onChange, ariaLabel }) => (
+                <EventsTabs
+                  tabs={tabs}
+                  value={value}
+                  onChange={onChange}
+                  ariaLabel={ariaLabel}
+                />
+              )}
               tabs={[
                 {
                   label: "Events",
@@ -135,35 +182,44 @@ export const ActorTemplate: React.FC<ActorTemplateProps> = ({
                 onEventClick={onEventClick}
               />
 
-              <EventsFlowGraphBox
-                type="actors"
-                id={actor.id}
-                query={{}}
-                onEventClick={onEventClick}
-              />
-
-              <Box style={{ display: "flex" }}>
-                <Grid container>
-                  <Grid size={6}>
-                    <ActorPageContent
-                      actor={actor}
-                      groups={groups}
-                      onGroupClick={onGroupClick}
-                      onActorClick={onActorClick}
-                    />
-                  </Grid>
-                  <Grid size={6}>
-                    <StatsPanelBox
-                      type="actors"
-                      id={actor.id}
-                      flowGraphData={flowGraph}
-                      onKeywordClick={onKeywordClick}
-                      onGroupClick={onGroupClick}
-                      onActorClick={onActorClick}
-                    />
-                  </Grid>
-                </Grid>
+              <Box sx={cardSx}>
+                <EventsFlowGraphBox
+                  type="actors"
+                  id={actor.id}
+                  query={{}}
+                  onEventClick={onEventClick}
+                />
               </Box>
+
+              {hasContent || groups.length > 0 ? (
+                <Box style={{ display: "flex" }}>
+                  <Grid container>
+                    <Grid size={6}>
+                      <ActorPageContent
+                        actor={actor}
+                        groups={groups}
+                        onGroupClick={onGroupClick}
+                        onActorClick={onActorClick}
+                      />
+                    </Grid>
+                    <Grid size={6}>
+                      <StatsPanelBox
+                        type="actors"
+                        id={actor.id}
+                        flowGraphData={flowGraph}
+                        onKeywordClick={onKeywordClick}
+                        onGroupClick={onGroupClick}
+                        onActorClick={onActorClick}
+                      />
+                    </Grid>
+                  </Grid>
+                </Box>
+              ) : (
+                <HomeEmptyState
+                  label="Actor content"
+                  message="No content recorded for this actor."
+                />
+              )}
 
               <EventNetworkGraphBoxWithFilters
                 type={ACTORS.literals[0]}
@@ -209,7 +265,9 @@ export const ActorTemplate: React.FC<ActorTemplateProps> = ({
                   );
                 }}
               />
-              <ActorFamilyTree actorId={actor.id} />
+              <Box sx={cardSx}>
+                <ActorFamilyTree actorId={actor.id} />
+              </Box>
             </SplitPageTemplate>
           </Box>
         );
