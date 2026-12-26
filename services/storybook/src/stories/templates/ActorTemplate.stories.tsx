@@ -6,6 +6,7 @@ import {
 } from "@liexp/ui/lib/templates/ActorTemplate.js";
 import { type Meta, type StoryFn } from "@storybook/react-vite";
 import * as React from "react";
+import { MockDataProvider, type MockMode } from "./mocks/MockDataProvider.js";
 
 const meta: Meta = {
   title: "Templates/Actor/Page",
@@ -52,10 +53,44 @@ const Template: StoryFn<ActorTemplateProps> = (props) => {
   );
 };
 
+const withMock = (mode: MockMode) => {
+  const Story = Template.bind({});
+  Story.decorators = [
+    (Inner: React.FC) =>
+      React.createElement(MockDataProvider, {
+        mode,
+        children: React.createElement(Inner),
+      }),
+  ];
+  return Story;
+};
+
 const ActorTemplateDefault = Template.bind({});
 
 ActorTemplateDefault.args = {
   tab: 2,
 };
 
-export { ActorTemplateDefault };
+/** Loaded state backed by in-memory fixtures (no live API needed). */
+const ActorTemplateLoaded = withMock("loaded");
+ActorTemplateLoaded.args = { tab: 2 };
+
+/** Empty fallback state: no excerpt/body content, empty stats and graph. */
+const ActorTemplateEmpty = withMock("empty");
+ActorTemplateEmpty.args = { tab: 2 };
+
+/** Loading state: template-level queries hang, DetailPageSkeleton visible. */
+const ActorTemplateLoading = withMock("loading");
+ActorTemplateLoading.args = { tab: 2 };
+
+/** Error state: template-level queries reject, ResettableErrorBox visible. */
+const ActorTemplateError = withMock("error");
+ActorTemplateError.args = { tab: 2 };
+
+export {
+  ActorTemplateDefault,
+  ActorTemplateLoaded,
+  ActorTemplateEmpty,
+  ActorTemplateLoading,
+  ActorTemplateError,
+};

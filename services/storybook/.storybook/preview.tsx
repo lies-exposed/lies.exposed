@@ -8,7 +8,13 @@ import {
   defaultConfiguration,
 } from "@liexp/ui/lib/context/ConfigurationContext.js";
 import { DataProviderContext } from "@liexp/ui/lib/context/DataProviderContext.js";
-import { ECOTheme, ThemeProvider } from "@liexp/ui/lib/theme/index.js";
+import { ThemeContextProvider } from "@liexp/ui/lib/context/ThemeContext.js";
+import {
+  ECOTheme,
+  ECOThemeDark,
+  ThemeProvider,
+} from "@liexp/ui/lib/theme/index.js";
+import { CssBaseline } from "@mui/material";
 import {
   type Decorator,
   type Parameters,
@@ -35,11 +41,24 @@ const apiProvider = APIRESTClient({
   getAuth: getAuthFromLocalStorage,
 });
 
-const qc = new QueryClient();
+// Fast retries so the "error" QA stories settle into isError quickly
+// (default retry is 3x exponential backoff, ~7s — too slow for screenshots).
+const qc = new QueryClient({
+  defaultOptions: {
+    queries: {
+      retry: 1,
+      retryDelay: 200,
+    },
+  },
+});
 
 const cache = createCache({ key: "css", prepend: true });
 
 const withThemeProvider: Decorator = (Story, context) => {
+  // Theme global (light/dark) drives the MUI theme so both palettes can be
+  // checked visually (HOM-2099). Falls back to dark to match initialGlobals.
+  const theme = context.globals.theme === "light" ? ECOTheme : ECOThemeDark;
+  const mode = context.globals.theme === "light" ? "light" : "dark";
   return (
     <ConfigurationContext.Provider
       value={{
@@ -57,9 +76,14 @@ const withThemeProvider: Decorator = (Story, context) => {
         <HelmetProvider>
           <CacheProvider value={cache}>
             <QueryClientProvider client={qc}>
-              <ThemeProvider theme={ECOTheme}>
-                <Story {...context} />
-              </ThemeProvider>
+              <ThemeContextProvider defaultMode={mode}>
+                <ThemeProvider theme={theme}>
+                  {/* Inside ThemeProvider so the baseline picks up the
+                      active ECO palette (body bg/text/font). */}
+                  <CssBaseline />
+                  <Story {...context} />
+                </ThemeProvider>
+              </ThemeContextProvider>
             </QueryClientProvider>
           </CacheProvider>
         </HelmetProvider>
@@ -78,6 +102,21 @@ const decorators: Decorator[] = [withThemeProvider];
 const preview: Preview = {
   initialGlobals: {
     theme: "dark",
+  },
+  globalTypes: {
+    theme: {
+      description: "Colour palette used by the stories (light/dark).",
+      defaultValue: "dark",
+      toolbar: {
+        title: "Theme",
+        icon: "circlehollow",
+        items: [
+          { value: "light", title: "Light", icon: "sun" },
+          { value: "dark", title: "Dark", icon: "moon" },
+        ],
+        showName: true,
+      },
+    },
   },
   tags: ["autodocs"],
   parameters,

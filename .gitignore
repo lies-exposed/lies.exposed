@@ -88,3 +88,6 @@ services/agent/.eval-cache.json
 services/agent/.eval-debug/
 
 .codegraph
+
+# Storybook dev-server runtime lock (prevents concurrent instances)
+services/storybook/.storybook/storybook.lock
