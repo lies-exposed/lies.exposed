@@ -42,6 +42,9 @@ const KeywordsPage = React.lazy(() => import("./pages/KeywordsPage.js"));
 const MediaPage = React.lazy(() => import("./pages/MediaPage.js"));
 const ProfilePage = React.lazy(() => import("./pages/profile/ProfilePage.js"));
 const LogoutPage = React.lazy(() => import("./pages/Logout.js"));
+const AuthorDashboard = React.lazy(
+  () => import("@liexp/ui/lib/components/home/AuthorDashboard.js"),
+);
 const StoryTemplate = React.lazy(() => import("./templates/StoryTemplate.js"));
 const ActorTemplate = React.lazy(() => import("./templates/ActorTemplate.js"));
 const AreaTemplate = React.lazy(() => import("./templates/AreaTemplate.js"));
@@ -854,6 +857,31 @@ export const routes: ServerRoute[] = [
     path: "/logout",
     route: () => <LogoutPage />,
     queries: () => async () => Promise.resolve([]),
+  },
+  // author dashboard (phase 7, HOM-2103): my stories (published + drafts).
+  // Data flow: users/me → creator id → stories filtered by creator.
+  {
+    path: "/author",
+    route: () => <AuthorDashboard />,
+    queries: toRouteQueries((Q, conf) => async () => {
+      const { data: me } = await Q.User.Custom.GetUserMe.fetch(undefined);
+      return Promise.resolve([
+        ...commonQueries.flatMap((c) => c(Q, conf)),
+        {
+          queryKey: Q.User.Custom.GetUserMe.getKey(undefined),
+          queryFn: Q.User.Custom.GetUserMe.fetch,
+        },
+        {
+          queryKey: Q.Story.list.getKey(undefined, {
+            creator: me.id,
+            _sort: "updatedAt",
+            _order: "DESC",
+            _end: "20",
+          }),
+          queryFn: Q.Story.list.fetch,
+        },
+      ]);
+    }),
   },
   {
     path: "/healthcheck",
