@@ -348,6 +348,7 @@ describe("vite-server-helper", () => {
           etag: true,
           maxAge: 31536000,
           immutable: true,
+          setHeaders: expect.any(Function),
         });
       });
 
@@ -371,6 +372,7 @@ describe("vite-server-helper", () => {
           etag: true,
           maxAge: 31536000,
           immutable: true,
+          setHeaders: expect.any(Function),
         });
       });
     });

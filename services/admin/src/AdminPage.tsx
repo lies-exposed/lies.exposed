@@ -52,352 +52,380 @@ import {
   AssistantChat,
   AssistantChatPanel,
 } from "./components/chat/AssistantChat.js";
+import { lazyWithChunkRetry } from "./components/lazyWithChunkRetry.js";
 import { createAdminThemeOptions } from "./theme.js";
 
-// Lazy loading helper removed - components now use direct React.lazy or individual files
+// All lazy-loaded pages go through lazyWithChunkRetry (HOM-2028) so a stale
+// chunk after a deployment triggers a one-time reload instead of a hard error.
 
 // Lazy loaded UI components
-const SocialPostEdit = React.lazy(() =>
+const SocialPostEdit = lazyWithChunkRetry(() =>
   import("@liexp/ui/lib/components/admin/SocialPost/SocialPostEdit.js").then(
     (m) => ({ default: m.SocialPostEdit }),
   ),
 );
 
-const EventSuggestionEdit = React.lazy(() =>
+const EventSuggestionEdit = lazyWithChunkRetry(() =>
   import("@liexp/ui/lib/components/admin/events/suggestions/AdminEventSuggestion.js").then(
     (m) => ({ default: m.EventSuggestionEdit }),
   ),
 );
 
-const EventSuggestionList = React.lazy(() =>
+const EventSuggestionList = lazyWithChunkRetry(() =>
   import("@liexp/ui/lib/components/admin/events/suggestions/AdminEventSuggestion.js").then(
     (m) => ({ default: m.EventSuggestionList }),
   ),
 );
 
-const LinkCreate = React.lazy(() =>
+const LinkCreate = lazyWithChunkRetry(() =>
   import("@liexp/ui/lib/components/admin/links/AdminLinks.js").then((m) => ({
     default: m.LinkCreate,
   })),
 );
 
-const LinkList = React.lazy(() =>
+const LinkList = lazyWithChunkRetry(() =>
   import("@liexp/ui/lib/components/admin/links/AdminLinks.js").then((m) => ({
     default: m.LinkList,
   })),
 );
 
-const LinkEdit = React.lazy(() =>
+const LinkEdit = lazyWithChunkRetry(() =>
   import("@liexp/ui/lib/components/admin/links/LinkEdit.js").then((m) => ({
     default: m.LinkEdit,
   })),
 );
 
-const MediaCreate = React.lazy(() =>
+const MediaCreate = lazyWithChunkRetry(() =>
   import("@liexp/ui/lib/components/admin/media/index.js").then((m) => ({
     default: m.MediaCreate,
   })),
 );
 
-const MediaCreateMany = React.lazy(() =>
+const MediaCreateMany = lazyWithChunkRetry(() =>
   import("@liexp/ui/lib/components/admin/media/index.js").then((m) => ({
     default: m.MediaCreateMany,
   })),
 );
 
-const MediaEdit = React.lazy(() =>
+const MediaEdit = lazyWithChunkRetry(() =>
   import("@liexp/ui/lib/components/admin/media/index.js").then((m) => ({
     default: m.MediaEdit,
   })),
 );
 
-const MediaList = React.lazy(() =>
+const MediaList = lazyWithChunkRetry(() =>
   import("@liexp/ui/lib/components/admin/media/index.js").then((m) => ({
     default: m.MediaList,
   })),
 );
 
-const StoryCreate = React.lazy(() =>
+const StoryCreate = lazyWithChunkRetry(() =>
   import("@liexp/ui/lib/components/admin/stories/AdminStories.js").then(
     (m) => ({ default: m.StoryCreate }),
   ),
 );
 
-const StoryEdit = React.lazy(() =>
+const StoryEdit = lazyWithChunkRetry(() =>
   import("@liexp/ui/lib/components/admin/stories/AdminStories.js").then(
     (m) => ({ default: m.StoryEdit }),
   ),
 );
 
-const StoryList = React.lazy(() =>
+const StoryList = lazyWithChunkRetry(() =>
   import("@liexp/ui/lib/components/admin/stories/AdminStories.js").then(
     (m) => ({ default: m.StoryList }),
   ),
 );
 
-const UserEdit = React.lazy(() =>
+const UserEdit = lazyWithChunkRetry(() =>
   import("@liexp/ui/lib/components/admin/user/UserEdit.js").then((m) => ({
     default: m.UserEdit,
   })),
 );
 
-const AreaCreate = React.lazy(() => import("./pages/areas/AreaCreate.js"));
+const AreaCreate = lazyWithChunkRetry(
+  () => import("./pages/areas/AreaCreate.js"),
+);
 
-const AreaEdit = React.lazy(() => import("./pages/areas/AreaEdit.js"));
+const AreaEdit = lazyWithChunkRetry(() => import("./pages/areas/AreaEdit.js"));
 
-const AreaList = React.lazy(() => import("./pages/areas/AreaList.js"));
+const AreaList = lazyWithChunkRetry(() => import("./pages/areas/AreaList.js"));
 
-const EventEdit = React.lazy(() => import("./pages/events/EventEdit.js"));
+const EventEdit = lazyWithChunkRetry(
+  () => import("./pages/events/EventEdit.js"),
+);
 
-const EventList = React.lazy(() => import("./pages/events/EventList.js"));
+const EventList = lazyWithChunkRetry(
+  () => import("./pages/events/EventList.js"),
+);
 
-const GraphCreate = React.lazy(() => import("./pages/graphs/GraphCreate.js"));
+const GraphCreate = lazyWithChunkRetry(
+  () => import("./pages/graphs/GraphCreate.js"),
+);
 
-const GraphEdit = React.lazy(() => import("./pages/graphs/GraphEdit.js"));
+const GraphEdit = lazyWithChunkRetry(
+  () => import("./pages/graphs/GraphEdit.js"),
+);
 
-const GraphList = React.lazy(() => import("./pages/graphs/GraphList.js"));
+const GraphList = lazyWithChunkRetry(
+  () => import("./pages/graphs/GraphList.js"),
+);
 
-const GroupMemberCreate = React.lazy(() =>
+const GroupMemberCreate = lazyWithChunkRetry(() =>
   import("./pages/AdminGroupMember.js").then((m) => ({
     default: m.GroupMemberCreate,
   })),
 );
 
-const GroupMemberEdit = React.lazy(() =>
+const GroupMemberEdit = lazyWithChunkRetry(() =>
   import("./pages/AdminGroupMember.js").then((m) => ({
     default: m.GroupMemberEdit,
   })),
 );
 
-const GroupMemberList = React.lazy(() =>
+const GroupMemberList = lazyWithChunkRetry(() =>
   import("./pages/AdminGroupMember.js").then((m) => ({
     default: m.GroupMemberList,
   })),
 );
 
-const ActorRelationCreate = React.lazy(() =>
+const ActorRelationCreate = lazyWithChunkRetry(() =>
   import("./pages/AdminActorRelation.js").then((m) => ({
     default: m.ActorRelationCreate,
   })),
 );
 
-const ActorRelationEdit = React.lazy(() =>
+const ActorRelationEdit = lazyWithChunkRetry(() =>
   import("./pages/AdminActorRelation.js").then((m) => ({
     default: m.ActorRelationEdit,
   })),
 );
 
-const ActorRelationList = React.lazy(() =>
+const ActorRelationList = lazyWithChunkRetry(() =>
   import("./pages/AdminActorRelation.js").then((m) => ({
     default: m.ActorRelationList,
   })),
 );
 
-const GroupCreate = React.lazy(() =>
+const GroupCreate = lazyWithChunkRetry(() =>
   import("./pages/AdminGroups.js").then((m) => ({ default: m.GroupCreate })),
 );
 
-const GroupEdit = React.lazy(() =>
+const GroupEdit = lazyWithChunkRetry(() =>
   import("./pages/AdminGroups.js").then((m) => ({ default: m.GroupEdit })),
 );
 
-const GroupList = React.lazy(() =>
+const GroupList = lazyWithChunkRetry(() =>
   import("./pages/AdminGroups.js").then((m) => ({ default: m.GroupList })),
 );
 
-const KeywordCreate = React.lazy(() =>
+const KeywordCreate = lazyWithChunkRetry(() =>
   import("./pages/AdminKeyword.js").then((m) => ({
     default: m.KeywordCreate,
   })),
 );
 
-const KeywordEdit = React.lazy(() =>
+const KeywordEdit = lazyWithChunkRetry(() =>
   import("./pages/AdminKeyword.js").then((m) => ({ default: m.KeywordEdit })),
 );
 
-const KeywordList = React.lazy(() =>
+const KeywordList = lazyWithChunkRetry(() =>
   import("./pages/AdminKeyword.js").then((m) => ({ default: m.KeywordList })),
 );
 
-const QueueCreate = React.lazy(() =>
+const QueueCreate = lazyWithChunkRetry(() =>
   import("./pages/AdminQueue.js").then((m) => ({ default: m.QueueCreate })),
 );
 
-const QueueEdit = React.lazy(() =>
+const QueueEdit = lazyWithChunkRetry(() =>
   import("./pages/AdminQueue.js").then((m) => ({ default: m.QueueEdit })),
 );
 
-const QueueList = React.lazy(() =>
+const QueueList = lazyWithChunkRetry(() =>
   import("./pages/AdminQueue.js").then((m) => ({ default: m.QueueList })),
 );
 
-const SettingCreate = React.lazy(() =>
+const SettingCreate = lazyWithChunkRetry(() =>
   import("./pages/AdminSetting.js").then((m) => ({
     default: m.SettingCreate,
   })),
 );
 
-const SettingEdit = React.lazy(() =>
+const SettingEdit = lazyWithChunkRetry(() =>
   import("./pages/AdminSetting.js").then((m) => ({ default: m.SettingEdit })),
 );
 
-const SettingList = React.lazy(() =>
+const SettingList = lazyWithChunkRetry(() =>
   import("./pages/AdminSetting.js").then((m) => ({ default: m.SettingList })),
 );
 
-const SocialPostCreate = React.lazy(() =>
+const SocialPostCreate = lazyWithChunkRetry(() =>
   import("./pages/AdminSocialPost.js").then((m) => ({
     default: m.SocialPostCreate,
   })),
 );
 
-const SocialPostList = React.lazy(() =>
+const SocialPostList = lazyWithChunkRetry(() =>
   import("./pages/AdminSocialPost.js").then((m) => ({
     default: m.SocialPostList,
   })),
 );
 
-const UserCreate = React.lazy(() =>
+const UserCreate = lazyWithChunkRetry(() =>
   import("./pages/AdminUsers.js").then((m) => ({ default: m.UserCreate })),
 );
 
-const UserList = React.lazy(() =>
+const UserList = lazyWithChunkRetry(() =>
   import("./pages/AdminUsers.js").then((m) => ({ default: m.UserList })),
 );
 
-const PageCreate = React.lazy(() =>
+const PageCreate = lazyWithChunkRetry(() =>
   import("./pages/Pages.js").then((m) => ({ default: m.PageCreate })),
 );
 
-const PageEdit = React.lazy(() =>
+const PageEdit = lazyWithChunkRetry(() =>
   import("./pages/Pages.js").then((m) => ({ default: m.PageEdit })),
 );
 
-const PageList = React.lazy(() =>
+const PageList = lazyWithChunkRetry(() =>
   import("./pages/Pages.js").then((m) => ({ default: m.PageList })),
 );
 
-const AdminStats = React.lazy(() =>
+const AdminStats = lazyWithChunkRetry(() =>
   import("./pages/dashboard/AdminStats.js").then((m) => ({
     default: m.AdminStats,
   })),
 );
-const DocumentaryCreate = React.lazy(() =>
+const DocumentaryCreate = lazyWithChunkRetry(() =>
   import("./pages/events/documentary/AdminDocumentaryEvent.js").then((m) => ({
     default: m.DocumentaryCreate,
   })),
 );
 
-const DocumentaryEdit = React.lazy(() =>
+const DocumentaryEdit = lazyWithChunkRetry(() =>
   import("./pages/events/documentary/AdminDocumentaryEvent.js").then((m) => ({
     default: m.DocumentaryEdit,
   })),
 );
 
-const DocumentaryList = React.lazy(() =>
+const DocumentaryList = lazyWithChunkRetry(() =>
   import("./pages/events/documentary/AdminDocumentaryEvent.js").then((m) => ({
     default: m.DocumentaryList,
   })),
 );
 
-const QuoteCreate = React.lazy(() =>
+const QuoteCreate = lazyWithChunkRetry(() =>
   import("./pages/events/quote/AdminQuoteEvent.js").then((m) => ({
     default: m.QuoteCreate,
   })),
 );
 
-const QuoteEdit = React.lazy(() =>
+const QuoteEdit = lazyWithChunkRetry(() =>
   import("./pages/events/quote/AdminQuoteEvent.js").then((m) => ({
     default: m.QuoteEdit,
   })),
 );
 
-const QuoteList = React.lazy(() =>
+const QuoteList = lazyWithChunkRetry(() =>
   import("./pages/events/quote/AdminQuoteEvent.js").then((m) => ({
     default: m.QuoteList,
   })),
 );
 
-const ScientificStudyCreate = React.lazy(() =>
+const ScientificStudyCreate = lazyWithChunkRetry(() =>
   import("./pages/events/scientificStudy/AdminScientificStudyEvent.js").then(
     (m) => ({ default: m.ScientificStudyCreate }),
   ),
 );
 
-const ScientificStudyEdit = React.lazy(() =>
+const ScientificStudyEdit = lazyWithChunkRetry(() =>
   import("./pages/events/scientificStudy/AdminScientificStudyEvent.js").then(
     (m) => ({ default: m.ScientificStudyEdit }),
   ),
 );
 
-const TransactionCreate = React.lazy(() =>
+const TransactionCreate = lazyWithChunkRetry(() =>
   import("./pages/events/transaction/AdminTransactionEvent.js").then((m) => ({
     default: m.TransactionCreate,
   })),
 );
 
-const TransactionEdit = React.lazy(() =>
+const TransactionEdit = lazyWithChunkRetry(() =>
   import("./pages/events/transaction/AdminTransactionEvent.js").then((m) => ({
     default: m.TransactionEdit,
   })),
 );
 
-const TransactionList = React.lazy(() =>
+const TransactionList = lazyWithChunkRetry(() =>
   import("./pages/events/transaction/AdminTransactionEvent.js").then((m) => ({
     default: m.TransactionList,
   })),
 );
-const ActorList = React.lazy(() => import("./pages/actors/ActorList.js"));
-const ActorCreate = React.lazy(() => import("./pages/actors/ActorCreate.js"));
-const ActorEdit = React.lazy(() => import("./pages/actors/ActorEdit.js"));
+const ActorList = lazyWithChunkRetry(
+  () => import("./pages/actors/ActorList.js"),
+);
+const ActorCreate = lazyWithChunkRetry(
+  () => import("./pages/actors/ActorCreate.js"),
+);
+const ActorEdit = lazyWithChunkRetry(
+  () => import("./pages/actors/ActorEdit.js"),
+);
 
-const BookCreate = React.lazy(
+const BookCreate = lazyWithChunkRetry(
   () => import("./pages/events/book/BookCreate.js"),
 );
-const BookEdit = React.lazy(() => import("./pages/events/book/BookEdit.js"));
-const BookList = React.lazy(() => import("./pages/events/book/BookList.js"));
+const BookEdit = lazyWithChunkRetry(
+  () => import("./pages/events/book/BookEdit.js"),
+);
+const BookList = lazyWithChunkRetry(
+  () => import("./pages/events/book/BookList.js"),
+);
 
-const DeathCreate = React.lazy(
+const DeathCreate = lazyWithChunkRetry(
   () => import("./pages/events/death/DeathCreate.js"),
 );
-const DeathEdit = React.lazy(() => import("./pages/events/death/DeathEdit.js"));
-const DeathList = React.lazy(() => import("./pages/events/death/DeathList.js"));
+const DeathEdit = lazyWithChunkRetry(
+  () => import("./pages/events/death/DeathEdit.js"),
+);
+const DeathList = lazyWithChunkRetry(
+  () => import("./pages/events/death/DeathList.js"),
+);
 
-const PatentList = React.lazy(
+const PatentList = lazyWithChunkRetry(
   () => import("./pages/events/patent/PatentList.js"),
 );
-const PatentCreate = React.lazy(
+const PatentCreate = lazyWithChunkRetry(
   () => import("./pages/events/patent/PatentCreate.js"),
 );
-const PatentEdit = React.lazy(
+const PatentEdit = lazyWithChunkRetry(
   () => import("./pages/events/patent/PatentEdit.js"),
 );
 
-const NationList = React.lazy(() =>
+const NationList = lazyWithChunkRetry(() =>
   import("@liexp/ui/lib/components/admin/nations/AdminNations.js").then(
     (m) => ({ default: m.NationList }),
   ),
 );
 
-const NationEdit = React.lazy(() =>
+const NationEdit = lazyWithChunkRetry(() =>
   import("@liexp/ui/lib/components/admin/nations/AdminNations.js").then(
     (m) => ({ default: m.NationEdit }),
   ),
 );
 
-const NationCreate = React.lazy(() =>
+const NationCreate = lazyWithChunkRetry(() =>
   import("@liexp/ui/lib/components/admin/nations/AdminNations.js").then(
     (m) => ({ default: m.NationCreate }),
   ),
 );
 
-const ScientificStudiesList = React.lazy(() =>
+const ScientificStudiesList = lazyWithChunkRetry(() =>
   import("./pages/events/scientificStudy/AdminScientificStudyEvent.js").then(
     (m) => ({ default: m.ScientificStudiesList }),
   ),
 );
 
-const UncategorizedEventCreate = React.lazy(
+const UncategorizedEventCreate = lazyWithChunkRetry(
   () => import("./pages/events/AdminUncategorizedEvent.js"),
 );
 
