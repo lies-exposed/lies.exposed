@@ -22,7 +22,7 @@ export interface BrowseListCardProps {
   badge?: EntityBadgeKind;
   /** Navigation target; renders the whole card as a link. */
   href?: string;
-  onClick?: () => void;
+  onClick?: React.MouseEventHandler<HTMLElement>;
   /** Accessible label (defaults to "View <name>"). */
   ariaLabel?: string;
 }
@@ -85,7 +85,8 @@ const BrowseListCard: React.FC<BrowseListCardProps> = ({
           transform: "translateY(-2px)",
         },
         "&:focus-visible": {
-          outline: `2px solid ${t.colors.onBackground}`,
+          // Phase 5 design spec §9: focus ring in primary.
+          outline: `2px solid ${t.colors.header}`,
           outlineOffset: "2px",
         },
         "@media (prefers-reduced-motion: reduce)": {

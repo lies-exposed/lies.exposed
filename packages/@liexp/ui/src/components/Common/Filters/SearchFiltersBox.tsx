@@ -1,3 +1,4 @@
+import { type MediaType } from "@liexp/io/lib/http/Media/MediaType.js";
 import {
   type GetListQuery,
   type GetListQueryActors,
@@ -19,11 +20,13 @@ import { KeywordsBox } from "../../KeywordsBox.js";
 import SearchEventInput from "../../events/inputs/SearchEventInput.js";
 import {
   Box,
+  Chip,
   Grid,
   IconButton,
   Icons,
+  MenuItem,
+  Select,
   Stack,
-  Typography,
   alpha,
 } from "../../mui/index.js";
 
@@ -34,7 +37,27 @@ export type SearchFilters = Omit<
   serializedType<typeof GetListQueryActors> &
   serializedType<typeof GetListQueryGroups> &
   serializedType<typeof GetListQueryKeywords> &
-  serializedType<typeof GetListQueryDateRange>;
+  serializedType<typeof GetListQueryDateRange> & {
+    /**
+     * Media type filter (phase 5 design spec §4): a MediaType literal or
+     * a list of them. Only rendered when `showMediaTypeFilter` is set.
+     */
+    type?: MediaType | MediaType[];
+  };
+
+/** Media type filter options (phase 5 design spec §4), grouped from the
+ * MediaType union: image/jpg|jpeg|png, video/mp4 + iframe/video,
+ * audio/mp3|ogg, application/pdf. */
+const MEDIA_TYPE_FILTER_OPTIONS = [
+  {
+    value: "image",
+    label: "Image",
+    types: ["image/jpg", "image/jpeg", "image/png"],
+  },
+  { value: "video", label: "Video", types: ["video/mp4", "iframe/video"] },
+  { value: "audio", label: "Audio", types: ["audio/mp3", "audio/ogg"] },
+  { value: "document", label: "Document", types: ["application/pdf"] },
+] as const;
 
 const PREFIX = "SearchFiltersBar";
 
@@ -135,6 +158,8 @@ export interface SearchFiltersBarProps {
   }>;
   defaultExpanded?: boolean;
   dateRange?: [Date, Date];
+  /** Render the media type filter (phase 5 design spec §4, /media). */
+  showMediaTypeFilter?: boolean;
   onQueryChange: (e: SearchFilters) => void;
   onQueryClear: () => void;
 }
@@ -145,6 +170,7 @@ const SearchFiltersBar: React.FC<SearchFiltersBarProps> = ({
   onQueryChange,
   defaultExpanded: _defaultExpanded = false,
   onQueryClear,
+  showMediaTypeFilter = false,
   ...props
 }) => {
   const theme = useTheme();
@@ -174,10 +200,17 @@ const SearchFiltersBar: React.FC<SearchFiltersBarProps> = ({
   };
 
   const hasActiveFilters = React.useMemo(() => {
+    const typeActive =
+      query.type != null &&
+      (Array.isArray(query.type) ? query.type.length > 0 : true);
     return (
       (query.actors?.length ?? 0) > 0 ||
       (query.groups?.length ?? 0) > 0 ||
       (query.keywords?.length ?? 0) > 0 ||
+      // Phase 5 design spec §6: the free-text query counts as an active
+      // filter so "Clear filters" removes it too.
+      (query.q?.length ?? 0) > 0 ||
+      typeActive ||
       (query.startDate ?? query.endDate)
     );
   }, [query]);
@@ -225,26 +258,62 @@ const SearchFiltersBar: React.FC<SearchFiltersBarProps> = ({
     </div>
   );
 
+  // Phase 5 design spec §9: the active search term is a removable chip
+  // (keyboard accessible), not a click-only label.
   const searchTermBox = query.q ? (
-    <Box
-      style={{
-        display: "flex",
-        alignItems: "center",
-        marginRight: theme.spacing(2),
+    <Chip
+      size="small"
+      label={query.q}
+      onDelete={() => {
+        handleQueryChange({ q: undefined });
       }}
+      sx={{
+        marginRight: theme.spacing(2),
+        marginBottom: theme.spacing(1),
+      }}
+    />
+  ) : null;
+
+  // Phase 5 design spec §4: media type filter (/media only).
+  const selectedMediaType = React.useMemo(() => {
+    const types =
+      query.type == null
+        ? []
+        : Array.isArray(query.type)
+          ? query.type
+          : [query.type];
+    if (types.length === 0) {
+      return "";
+    }
+    return (
+      MEDIA_TYPE_FILTER_OPTIONS.find((o) =>
+        o.types.some((t) => types.includes(t)),
+      )?.value ?? ""
+    );
+  }, [query.type]);
+
+  const mediaTypeFilter = showMediaTypeFilter ? (
+    <Select
+      displayEmpty
+      size="small"
+      value={selectedMediaType}
+      inputProps={{ "aria-label": "Media type" }}
+      onChange={(e) => {
+        const value = e.target.value;
+        const option = MEDIA_TYPE_FILTER_OPTIONS.find((o) => o.value === value);
+        handleQueryChange({
+          type: option != null ? [...option.types] : undefined,
+        });
+      }}
+      sx={{ minWidth: 140 }}
     >
-      <Typography
-        onClick={() => {
-          handleQueryChange({
-            ...query,
-            q: undefined,
-          });
-        }}
-        variant="subtitle1"
-      >
-        {query.q}
-      </Typography>
-    </Box>
+      <MenuItem value="">All types</MenuItem>
+      {MEDIA_TYPE_FILTER_OPTIONS.map((o) => (
+        <MenuItem key={o.value} value={o.value}>
+          {o.label}
+        </MenuItem>
+      ))}
+    </Select>
   ) : null;
 
   const actorsList = query.actors ? (
@@ -322,8 +391,8 @@ const SearchFiltersBar: React.FC<SearchFiltersBarProps> = ({
                 flexDirection: "row",
                 flexShrink: 0,
               }}
-              // onClick={handleGroupClick}
             >
+              {mediaTypeFilter}
               {query.groups ? (
                 <GroupsBox
                   style={{

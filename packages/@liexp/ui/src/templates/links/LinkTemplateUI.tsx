@@ -40,7 +40,7 @@ export const LinkTemplateUI: React.FC<LinkTemplateUIProps> = ({
 
   return (
     <SplitPageTemplate
-      resource={{ name: "media", item: link }}
+      resource={{ name: "links", item: link }}
       tabAriaLabel="Link views"
       renderTabs={({ tabs, value, onChange, ariaLabel }) => (
         <EventsTabs

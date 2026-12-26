@@ -9,7 +9,7 @@ import { type EndpointsQueryProvider } from "@ts-endpoint/tanstack-query";
 import { type ParseError } from "effect/ParseResult";
 import * as React from "react";
 import { useEndpointQueries } from "../hooks/useEndpointQueriesProvider.js";
-import { ErrorBox } from "./Common/ErrorBox.js";
+import { ResettableErrorBox } from "./Common/ErrorBox.js";
 import { FullSizeLoader } from "./Common/FullSizeLoader.js";
 import { Loader } from "./Common/Loader.js";
 
@@ -141,7 +141,15 @@ const QueriesRenderer = <Q extends QueriesProp>({
     return (
       <div>
         {errors.map((err, i) => (
-          <ErrorBox error={err} key={i} resetErrorBoundary={() => undefined} />
+          // Phase 5 design spec §5/§7: resettable error with retry —
+          // "Reset error" refetches the failed queries.
+          <ResettableErrorBox
+            error={err}
+            key={i}
+            resetErrorBoundary={() => {
+              Object.values(queriesObject).forEach((q) => q.refetch());
+            }}
+          />
         ))}
       </div>
     );

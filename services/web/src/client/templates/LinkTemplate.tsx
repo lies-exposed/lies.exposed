@@ -1,6 +1,8 @@
 import { type UUID } from "@liexp/io/lib/http/Common/UUID.js";
+import { DetailPageSkeleton } from "@liexp/ui/lib/components/Common/DetailPageSkeleton.js";
 import QueriesRenderer from "@liexp/ui/lib/components/QueriesRenderer.js";
 import SEO from "@liexp/ui/lib/components/SEO.js";
+import { HomeEmptyState } from "@liexp/ui/lib/components/home/index.js";
 import { Box } from "@liexp/ui/lib/components/mui/index.js";
 import { LinkTemplateUI } from "@liexp/ui/lib/templates/links/LinkTemplateUI.js";
 import { useRouteQuery } from "@liexp/ui/lib/utils/history.utils.js";
@@ -24,7 +26,17 @@ const LinkTemplate: React.FC<{ linkId: UUID }> = ({ linkId }) => {
       queries={(Q) => ({
         link: Q.Link.get.useQuery({ id: linkId }),
       })}
+      loader={<DetailPageSkeleton label="Loading link" />}
       render={({ link: { data: link } }) => {
+        // Phase 5 design spec §7: empty/deleted link fallback.
+        if (link == null) {
+          return (
+            <HomeEmptyState
+              label="Links"
+              message="This link is no longer available."
+            />
+          );
+        }
         return (
           <Box>
             <SEO

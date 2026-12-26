@@ -1,6 +1,8 @@
 import { type UUID } from "@liexp/io/lib/http/Common/UUID.js";
+import { DetailPageSkeleton } from "@liexp/ui/lib/components/Common/DetailPageSkeleton.js";
 import QueriesRenderer from "@liexp/ui/lib/components/QueriesRenderer.js";
 import SEO from "@liexp/ui/lib/components/SEO.js";
+import { HomeEmptyState } from "@liexp/ui/lib/components/home/index.js";
 import { Box } from "@liexp/ui/lib/components/mui/index.js";
 import { MediaTemplateUI } from "@liexp/ui/lib/templates/MediaTemplateUI.js";
 import { useRouteQuery } from "@liexp/ui/lib/utils/history.utils.js";
@@ -24,7 +26,17 @@ const MediaTemplate: React.FC<{ mediaId: UUID }> = ({ mediaId }) => {
       queries={(Q) => ({
         media: Q.Media.get.useQuery({ id: mediaId }),
       })}
+      loader={<DetailPageSkeleton label="Loading media" />}
       render={({ media: { data: m } }) => {
+        // Phase 5 design spec §5: empty/deleted media fallback.
+        if (m == null) {
+          return (
+            <HomeEmptyState
+              label="Media"
+              message="This media item is no longer available."
+            />
+          );
+        }
         return (
           <Box>
             <SEO

@@ -14,7 +14,17 @@ export default meta;
 const Template: StoryFn<MediaSearchTemplateProps> = (props) => {
   const [f, setFilter] = React.useState(props.filter);
 
-  return <MediaSearchPageUI {...props} filter={f} onFilterChange={setFilter} />;
+  return (
+    <MediaSearchPageUI
+      {...props}
+      filter={f}
+      onFilterChange={setFilter}
+      onMediaClick={(m) => {
+        // eslint-disable-next-line no-console
+        console.log("media click", m.id);
+      }}
+    />
+  );
 };
 
 const MediaTemplateDefault = Template.bind({});
@@ -30,3 +40,16 @@ MediaTemplateDefault.args = {
 };
 
 export { MediaTemplateDefault };
+
+/** Phase 5 spec §4: the media `type` filter (Image / Video / Audio / Document). */
+const MediaTemplateWithMediaType = Template.bind({});
+
+MediaTemplateWithMediaType.args = {
+  filter: {
+    type: ["image/jpg", "video/mp4"],
+    keywords: [],
+    _end: "10",
+  },
+};
+
+export { MediaTemplateWithMediaType };
