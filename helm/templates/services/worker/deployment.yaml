@@ -39,7 +39,7 @@ spec:
               cpu: 500m
             requests:
               memory: 256Mi
-              cpu: 200m
+              cpu: 50m
           volumeMounts:
             - name: db-ca-certificate-crt
               mountPath: /prod/worker/certs/db-ca-certificate.crt

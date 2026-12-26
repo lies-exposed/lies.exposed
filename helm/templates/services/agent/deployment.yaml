@@ -46,10 +46,10 @@ spec:
             failureThreshold: 2
           resources:
             limits:
-              memory: 1Gi
+              memory: 1536Mi
               cpu: 400m
             requests:
-              memory: 256Mi
-              cpu: 150m
+              memory: 384Mi
+              cpu: 50m
       restartPolicy: Always
 {{- end }}
