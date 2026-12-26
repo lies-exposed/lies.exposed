@@ -40,7 +40,7 @@ spec:
               cpu: 800m
             requests:
               memory: 192Mi
-              cpu: 200m
+              cpu: 50m
           volumeMounts:
             - name: ai-bot-config-storage
               mountPath: /home/node/config/

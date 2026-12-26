@@ -28,7 +28,7 @@ spec:
               memory: 256Mi
               cpu: 150m
             requests:
-              memory: 128Mi
+              memory: 32Mi
               cpu: 50m
           livenessProbe:
             httpGet:

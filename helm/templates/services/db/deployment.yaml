@@ -33,7 +33,7 @@ spec:
               memory: 1Gi
               cpu: 300m
             requests:
-              memory: 512Mi
+              memory: 256Mi
               cpu: 150m
       restartPolicy: Always
       volumes:
