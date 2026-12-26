@@ -8,9 +8,12 @@ import * as React from "react";
 import Map from "../components/Map.js";
 import MediaElement from "../components/Media/MediaElement.js";
 import { AreaPageContent } from "../components/area/AreaPageContent.js";
+import { EventsTabs } from "../components/events/EventsTabs.js";
 import { Box, Typography } from "../components/mui/index.js";
 import { AutoSizer } from "../components/utils/AutoSizer.js";
 import { EventsPanel } from "../containers/EventsPanel.js";
+import { getHomeTokens } from "../theme/home.js";
+import { useTheme } from "../theme/index.js";
 import { geoJSONFormat } from "../utils/map.utils.js";
 import { SplitPageTemplate } from "./SplitPageTemplate.js";
 
@@ -43,10 +46,22 @@ export const AreaTemplateUI: React.FC<AreaTemplateProps> = ({
     return { features: [] };
   }, []);
 
+  const theme = useTheme();
+  const t = getHomeTokens(theme);
+
   return (
     <SplitPageTemplate
       tab={tab}
       onTabChange={onTabChange}
+      tabAriaLabel="Area views"
+      renderTabs={({ tabs, value, onChange, ariaLabel }) => (
+        <EventsTabs
+          tabs={tabs}
+          value={value}
+          onChange={onChange}
+          ariaLabel={ariaLabel}
+        />
+      )}
       aside={
         <AutoSizer style={{ width: "100%", height: "100%" }}>
           {({ width }) => {
@@ -72,18 +87,29 @@ export const AreaTemplateUI: React.FC<AreaTemplateProps> = ({
                   </Box>
                 ) : null}
 
-                <Map
-                  id={`area-${area.id}`}
-                  width={width - width * 0.1}
-                  height={200}
-                  features={features}
-                  center={[9.18951, 45.46427]}
-                  zoom={12}
-                  onMapClick={() => {}}
-                  controls={{
-                    zoom: false,
+                {/* Phase 3 (HOM-2073 §4): map on a surface card, radius lg 16. */}
+                <Box
+                  sx={{
+                    backgroundColor: t.colors.surface,
+                    border: `1px solid ${t.colors.divider}`,
+                    borderRadius: t.radii.lg,
+                    overflow: "hidden",
+                    width: "100%",
                   }}
-                />
+                >
+                  <Map
+                    id={`area-${area.id}`}
+                    width={width - width * 0.1}
+                    height={200}
+                    features={features}
+                    center={[9.18951, 45.46427]}
+                    zoom={12}
+                    onMapClick={() => {}}
+                    controls={{
+                      zoom: false,
+                    }}
+                  />
+                </Box>
               </Box>
             );
           }}

@@ -3,11 +3,14 @@ import { type Keyword, type Media } from "@liexp/io/lib/http/index.js";
 import * as React from "react";
 import { KeywordsBox } from "../components/KeywordsBox.js";
 import MediaElement from "../components/Media/MediaElement.js";
+import { EventsTabs } from "../components/events/EventsTabs.js";
 import { Box, Chip, Typography } from "../components/mui/index.js";
 import EventsBox from "../containers/EventsBox.js";
 import { EventsPanelBox } from "../containers/EventsPanel.js";
 import { MediaBox } from "../containers/MediaBox.js";
 import { LinksBox } from "../containers/link/LinksBox.js";
+import { getHomeTokens } from "../theme/home.js";
+import { useTheme } from "../theme/index.js";
 import { SplitPageTemplate } from "./SplitPageTemplate.js";
 
 export interface MediaTemplateUIProps {
@@ -33,9 +36,21 @@ export const MediaTemplateUI: React.FC<MediaTemplateUIProps> = ({
     [m.id],
   );
 
+  const theme = useTheme();
+  const t = getHomeTokens(theme);
+
   return (
     <SplitPageTemplate
       resource={{ name: "media", item: m }}
+      tabAriaLabel="Media views"
+      renderTabs={({ tabs, value, onChange, ariaLabel }) => (
+        <EventsTabs
+          tabs={tabs}
+          value={value}
+          onChange={onChange}
+          ariaLabel={ariaLabel}
+        />
+      )}
       aside={
         <Box
           width="100%"
@@ -45,20 +60,34 @@ export const MediaTemplateUI: React.FC<MediaTemplateUIProps> = ({
           paddingTop={1}
           gap={1}
         >
-          <MediaElement
-            media={m}
-            itemStyle={{
-              maxHeight: 250,
-              minHeight: 200,
-              width: "auto",
-              maxWidth: "100%",
+          {/* Phase 3 (HOM-2073 §4): media preview on a surface card, 16:9. */}
+          <Box
+            sx={{
+              backgroundColor: t.colors.surface,
+              border: `1px solid ${t.colors.divider}`,
+              borderRadius: t.radii.lg,
+              overflow: "hidden",
+              aspectRatio: "16 / 9",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
             }}
-            disableZoom
-            options={{
-              iframe: { showPlay: false },
-              video: { showPlay: false },
-            }}
-          />
+          >
+            <MediaElement
+              media={m}
+              itemStyle={{
+                maxHeight: 250,
+                minHeight: 200,
+                width: "auto",
+                maxWidth: "100%",
+              }}
+              disableZoom
+              options={{
+                iframe: { showPlay: false },
+                video: { showPlay: false },
+              }}
+            />
+          </Box>
           <Chip
             size="small"
             label={m.type.split("/").pop()?.toUpperCase() ?? m.type}

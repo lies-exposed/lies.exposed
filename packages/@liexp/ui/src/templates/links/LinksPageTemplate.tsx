@@ -7,6 +7,7 @@ import { ErrorBox } from "../../components/Common/ErrorBox.js";
 import SearchFiltersBar, {
   type SearchFilters,
 } from "../../components/Common/Filters/SearchFiltersBox.js";
+import { EventsTabs } from "../../components/events/EventsTabs.js";
 import { Box, Container, Stack } from "../../components/mui/index.js";
 import { InfiniteLinksListBox } from "../../containers/list/InfiniteLinksListBox.js";
 import { reportBoundaryError } from "../../utils/error.utils.js";
@@ -28,6 +29,15 @@ export const LinksPageTemplate: React.FC<LinksPageTemplateProps> = ({
   };
   return (
     <SplitPageTemplate
+      tabAriaLabel="Link views"
+      renderTabs={({ tabs, value, onChange, ariaLabel }) => (
+        <EventsTabs
+          tabs={tabs}
+          value={value}
+          onChange={onChange}
+          ariaLabel={ariaLabel}
+        />
+      )}
       aside={
         <Stack spacing={2} style={{ width: "100%" }} padding={2}>
           <SearchFiltersBar
