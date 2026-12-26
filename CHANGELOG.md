@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.12.0](https://github.com/lies-exposed/lies.exposed/compare/lies.exposed@0.11.0...lies.exposed@0.12.0) (2026-12-26)
+
+
+### Bug Fixes
+
+* **admin:** auto-resume chat runs that drop mid-reply ([#4364](https://github.com/lies-exposed/lies.exposed/issues/4364)) ([1306839](https://github.com/lies-exposed/lies.exposed/commit/1306839a59690a3fbb6243a3872ec56829a560a3))
+* **agent:** map gateway tool-loop guard errors to resumable chat errors (HOM-2031) ([#4375](https://github.com/lies-exposed/lies.exposed/issues/4375)) ([d55f678](https://github.com/lies-exposed/lies.exposed/commit/d55f678e4df5f2fbda1f4a48e7f05727515b757b))
+
+
+### Miscellaneous
+
+* **workspace:** right-size k8s services resources ([#4382](https://github.com/lies-exposed/lies.exposed/issues/4382)) ([d86ce4e](https://github.com/lies-exposed/lies.exposed/commit/d86ce4e02ec5f10e381c4327d6a3f68fe6a22bc8))
+
 ## [0.11.0](https://github.com/lies-exposed/lies.exposed/compare/lies.exposed@0.10.0...lies.exposed@0.11.0) (2026-12-22)
 
 

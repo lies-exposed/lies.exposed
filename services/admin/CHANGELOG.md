@@ -1,5 +1,28 @@
 # Changelog
 
+## [0.12.0](https://github.com/lies-exposed/lies.exposed/compare/lies.exposed@0.11.0...admin@0.12.0) (2026-12-26)
+
+
+### Bug Fixes
+
+* **admin:** auto-resume chat runs that drop mid-reply ([#4364](https://github.com/lies-exposed/lies.exposed/issues/4364)) ([1306839](https://github.com/lies-exposed/lies.exposed/commit/1306839a59690a3fbb6243a3872ec56829a560a3))
+* **admin:** durable recovery for stale dynamic import chunks (HOM-2028) ([#4372](https://github.com/lies-exposed/lies.exposed/issues/4372)) ([6953027](https://github.com/lies-exposed/lies.exposed/commit/69530270bb6559193e2f566b4473cf5486dcbcaf))
+* **agent:** steer api_find_actors toward varied, productive calls ([#4368](https://github.com/lies-exposed/lies.exposed/issues/4368)) ([e595413](https://github.com/lies-exposed/lies.exposed/commit/e59541392d7eb4fe55328f25f80d50b13f1c3579))
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * dependencies
+    * @liexp/backend bumped to 0.12.0
+    * @liexp/core bumped to 0.12.0
+    * @liexp/io bumped to 0.12.0
+    * @liexp/shared bumped to 0.12.0
+    * @liexp/ui bumped to 0.12.0
+  * devDependencies
+    * @liexp/eslint-config bumped to 0.12.0
+    * @liexp/test bumped to 0.12.0
+
 ## [0.11.0](https://github.com/lies-exposed/lies.exposed/compare/lies.exposed@0.10.0...admin@0.11.0) (2026-12-22)
 
 

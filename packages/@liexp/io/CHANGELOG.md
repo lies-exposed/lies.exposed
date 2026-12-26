@@ -1,5 +1,21 @@
 # Changelog
 
+## [0.12.0](https://github.com/lies-exposed/lies.exposed/compare/lies.exposed@0.11.0...@liexp/io@0.12.0) (2026-12-26)
+
+
+### Bug Fixes
+
+* **api:** accept plain-string URL filter values on list endpoints ([#4362](https://github.com/lies-exposed/lies.exposed/issues/4362)) ([e9b3ff3](https://github.com/lies-exposed/lies.exposed/commit/e9b3ff365ea39a3e0801572f1603312c122e8f22))
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * dependencies
+    * @liexp/core bumped to 0.12.0
+  * devDependencies
+    * @liexp/eslint-config bumped to 0.12.0
+
 ## [0.11.0](https://github.com/lies-exposed/lies.exposed/compare/lies.exposed@0.10.0...@liexp/io@0.11.0) (2026-12-22)
 
 
