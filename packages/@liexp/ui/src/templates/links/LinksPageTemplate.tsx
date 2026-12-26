@@ -127,7 +127,7 @@ export const LinksPageTemplate: React.FC<LinksPageTemplateProps> = ({
                     color: t.colors.onMuted,
                   }}
                 >
-                  {total} links
+                  {total === 1 ? "1 link" : `${total} links`}
                 </Typography>
               ) : null}
             </Box>
