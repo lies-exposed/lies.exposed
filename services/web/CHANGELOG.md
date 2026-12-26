@@ -1,5 +1,28 @@
 # Changelog
 
+## [0.12.0](https://github.com/lies-exposed/lies.exposed/compare/lies.exposed@0.11.0...web@0.12.0) (2026-12-26)
+
+
+### Features
+
+* phase 6 — stories and collections pages (HOM-2101) ([#4385](https://github.com/lies-exposed/lies.exposed/issues/4385)) ([b7e4efd](https://github.com/lies-exposed/lies.exposed/commit/b7e4efd1067db345a06e27271882d5579b9ca1f4))
+* **ui:** phase 4 browse-list pages for actors, groups, keywords, areas ([#4381](https://github.com/lies-exposed/lies.exposed/issues/4381)) ([94abe06](https://github.com/lies-exposed/lies.exposed/commit/94abe06ccec00f28a55686cb6be175a4a9980604))
+* **ui:** phase 5 sources — media and links browse and detail pages ([#4383](https://github.com/lies-exposed/lies.exposed/issues/4383)) ([4f5fdbf](https://github.com/lies-exposed/lies.exposed/commit/4f5fdbf18085515e23e0dfc0ed212fe8ae7f1932))
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * dependencies
+    * @liexp/backend bumped to 0.12.0
+    * @liexp/core bumped to 0.12.0
+    * @liexp/io bumped to 0.12.0
+    * @liexp/shared bumped to 0.12.0
+    * @liexp/ui bumped to 0.12.0
+  * devDependencies
+    * @liexp/eslint-config bumped to 0.12.0
+    * @liexp/test bumped to 0.12.0
+
 ## [0.11.0](https://github.com/lies-exposed/lies.exposed/compare/lies.exposed@0.10.0...web@0.11.0) (2026-12-22)
 
 

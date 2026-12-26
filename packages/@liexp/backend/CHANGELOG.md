@@ -1,5 +1,27 @@
 # Changelog
 
+## [0.12.0](https://github.com/lies-exposed/lies.exposed/compare/lies.exposed@0.11.0...@liexp/backend@0.12.0) (2026-12-26)
+
+
+### Bug Fixes
+
+* **admin:** durable recovery for stale dynamic import chunks (HOM-2028) ([#4372](https://github.com/lies-exposed/lies.exposed/issues/4372)) ([6953027](https://github.com/lies-exposed/lies.exposed/commit/69530270bb6559193e2f566b4473cf5486dcbcaf))
+* **backend:** handle missing nodes gracefully in actor relation tree (HOM-2027) ([#4371](https://github.com/lies-exposed/lies.exposed/issues/4371)) ([40e5d95](https://github.com/lies-exposed/lies.exposed/commit/40e5d958933c1521b68ef4975498ef504864ef9a))
+* **backend:** normalize malformed keyword rows for GET /v1/keywords ([#4366](https://github.com/lies-exposed/lies.exposed/issues/4366)) ([b073b9a](https://github.com/lies-exposed/lies.exposed/commit/b073b9a425a0f9c334f8f577444aca2c63acad69))
+* **backend:** retry transient DB auth failures with exponential backoff ([#4365](https://github.com/lies-exposed/lies.exposed/issues/4365)) ([4a0b892](https://github.com/lies-exposed/lies.exposed/commit/4a0b8927d0dcc9c9fb36408d6203888a2279a224))
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * dependencies
+    * @liexp/core bumped to 0.12.0
+    * @liexp/io bumped to 0.12.0
+    * @liexp/shared bumped to 0.12.0
+  * devDependencies
+    * @liexp/eslint-config bumped to 0.12.0
+    * @liexp/test bumped to 0.12.0
+
 ## [0.11.0](https://github.com/lies-exposed/lies.exposed/compare/lies.exposed@0.10.0...@liexp/backend@0.11.0) (2026-12-22)
 
 
