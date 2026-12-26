@@ -63,7 +63,7 @@ export const AreaListItem: React.FC<
     //   return media.data?.data?.[0]?.location;
     // }
     return defaultImage;
-  }, [media.data?.data?.[0]?.location]);
+  }, [item.featuredImage, defaultImage, media.data?.data?.[0]?.location]);
 
   return (
     <StyledBox
@@ -76,15 +76,42 @@ export const AreaListItem: React.FC<
     >
       <Card className={classes.root}>
         <CardActionArea>
-          <CardMedia
-            className={classes.media}
-            image={mediaSrc}
-            title={item.label}
-            component="img"
-            onLoad={onLoad}
-          />
+          {mediaSrc ? (
+            <CardMedia
+              className={classes.media}
+              image={mediaSrc}
+              title={item.label}
+              component="img"
+              alt={item.label}
+              onLoad={onLoad}
+            />
+          ) : (
+            // Phase 4 (HOM-2096): featuredImage-null placeholder.
+            <Box
+              role="img"
+              aria-label={`${item.label} has no featured image`}
+              className={classes.media}
+              sx={{
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                backgroundColor: (theme) => theme.palette.background.default,
+                border: (theme) => `1px dashed ${theme.palette.divider}`,
+                color: (theme) => theme.palette.text.secondary,
+                fontWeight: 600,
+                fontSize: "1.25rem",
+              }}
+            >
+              {item.label
+                .split(/\s+/)
+                .filter(Boolean)
+                .slice(0, 2)
+                .map((w) => w[0]?.toUpperCase())
+                .join("") || item.label[0]?.toUpperCase()}
+            </Box>
+          )}
           <CardContent>
-            <Typography gutterBottom variant="h6" component="h3">
+            <Typography gutterBottom variant="h6" component="h2">
               {item.label}
             </Typography>
             <Typography variant="body2" color="textSecondary" component="p">

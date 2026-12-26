@@ -8,6 +8,8 @@ const AreasPage: React.FC<RouteComponentProps> = () => {
 
   return (
     <SearchAreaTemplate
+      title="Areas"
+      sectionAriaLabel="Area search"
       onAreaClick={(a) => {
         navigateTo.areas({ id: a.id });
       }}
