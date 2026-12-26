@@ -9,6 +9,8 @@ export interface KeywordTagProps {
   colorIndex?: number;
   onClick?: () => void;
   style?: React.CSSProperties;
+  /** Accessible label (phase 4: e.g. "Keyword climate"). Defaults to text. */
+  ariaLabel?: string;
 }
 
 /**
@@ -21,6 +23,7 @@ export const KeywordTag: React.FC<KeywordTagProps> = ({
   colorIndex,
   onClick,
   style,
+  ariaLabel,
 }) => {
   const theme = useTheme();
   const t = getHomeTokens(theme);
@@ -30,6 +33,7 @@ export const KeywordTag: React.FC<KeywordTagProps> = ({
       component={onClick ? "button" : "span"}
       onClick={onClick}
       type={onClick ? "button" : undefined}
+      aria-label={ariaLabel}
       sx={{
         display: "inline-flex",
         alignItems: "center",
@@ -45,6 +49,13 @@ export const KeywordTag: React.FC<KeywordTagProps> = ({
         transition: "filter 120ms ease-in-out",
         "&:hover": {
           filter: "brightness(1.1)",
+        },
+        "&:focus-visible": {
+          outline: `2px solid ${t.colors.onBackground}`,
+          outlineOffset: "2px",
+        },
+        "@media (prefers-reduced-motion: reduce)": {
+          transition: "none",
         },
         ...style,
       }}
