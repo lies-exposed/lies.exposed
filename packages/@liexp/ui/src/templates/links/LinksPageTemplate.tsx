@@ -182,5 +182,3 @@ export const LinksPageTemplate: React.FC<LinksPageTemplateProps> = ({
     </SplitPageTemplate>
   );
 };
-
-export default LinksPageTemplate;
