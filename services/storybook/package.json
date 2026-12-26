@@ -31,6 +31,7 @@
     "@liexp/shared": "workspace:*",
     "@liexp/test": "workspace:*",
     "@liexp/ui": "workspace:*",
+    "@mui/material": "^7.3.9",
     "@storybook/addon-docs": "^11.0.7",
     "@storybook/addon-links": "^11.0.7",
     "@storybook/builder-vite": "^11.0.7",

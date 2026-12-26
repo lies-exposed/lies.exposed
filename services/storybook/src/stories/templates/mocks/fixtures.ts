@@ -6,11 +6,11 @@
  * strings, BlockNote documents are arrays of blocks.
  */
 
-export const ACTOR_ID = "1bde0d49-03a1-411d-9f18-2e70a722532b";
-export const GROUP_ID = "2ce1f4a7-8b3c-4d2e-9f60-1a2b3c4d5e6f";
-export const MEMBER_ID = "3df2a5b8-9c4d-4e3f-a071-2b3c4d5e6f70";
-export const KEYWORD_ID = "4ea3b6c9-ad5e-4f40-b182-3c4d5e6f7081";
-export const MEDIA_ID = "5fb4c7da-be6f-4a51-c293-4d5e6f708192";
+const ACTOR_ID = "1bde0d49-03a1-411d-9f18-2e70a722532b";
+const GROUP_ID = "2ce1f4a7-8b3c-4d2e-9f60-1a2b3c4d5e6f";
+const MEMBER_ID = "3df2a5b8-9c4d-4e3f-a071-2b3c4d5e6f70";
+const KEYWORD_ID = "4ea3b6c9-ad5e-4f40-b182-3c4d5e6f7081";
+const MEDIA_ID = "5fb4c7da-be6f-4a51-c293-4d5e6f708192";
 
 const blockNote = (id: string, text: string) => [
   {
@@ -151,7 +151,7 @@ export const statsFixture = {
   keywords: { [KEYWORD_ID]: 8 },
 };
 
-export const networkLinkFixture = (
+const networkLinkFixture = (
   source: string,
   target: string,
   sourceType: string,

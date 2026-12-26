@@ -1621,6 +1621,9 @@ importers:
       '@liexp/ui':
         specifier: workspace:*
         version: link:../../packages/@liexp/ui
+      '@mui/material':
+        specifier: ^7.3.9
+        version: 7.3.11(@emotion/react@11.14.0(@types/react@19.3.0)(react@19.3.1))(@emotion/styled@11.14.1(@emotion/react@11.14.0(@types/react@19.3.0)(react@19.3.1))(@types/react@19.3.0)(react@19.3.1))(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@storybook/addon-docs':
         specifier: ^11.0.7
         version: 11.0.7(@types/react@19.3.0)(storybook@11.0.7(@types/react@19.3.0)(prettier@3.10.2)(react@19.3.1))

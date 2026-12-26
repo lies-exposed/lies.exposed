@@ -329,5 +329,3 @@ export const MockDataProvider: React.FC<MockDataProviderProps> = ({
     </DataProviderContext.Provider>
   );
 };
-
-export default MockDataProvider;
