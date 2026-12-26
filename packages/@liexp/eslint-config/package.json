@@ -30,7 +30,7 @@
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
-    "@tanstack/eslint-plugin-query": "^5.108.7",
+    "@tanstack/eslint-plugin-query": "^5.108.9",
     "@typescript/native": "npm:typescript@^7.0.2",
     "eslint": "^10.17.0",
     "eslint-config-prettier": "^10.2.0",
