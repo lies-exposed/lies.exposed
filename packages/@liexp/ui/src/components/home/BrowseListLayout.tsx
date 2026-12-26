@@ -28,6 +28,8 @@ export interface BrowseListLayoutProps {
   empty?: boolean;
   /** Human-readable empty message. */
   emptyMessage?: string;
+  /** Optional action inside the empty state (phase 5: "Clear filters"). */
+  emptyAction?: React.ReactNode;
   /** Show-more page size (default 24). */
   pageSize?: number;
   /** Optional content after the list (e.g. a graph section in a surface card). */
@@ -54,6 +56,7 @@ const BrowseListLayout: React.FC<BrowseListLayoutProps> = ({
   error,
   empty = false,
   emptyMessage = `No ${countNoun} yet.`,
+  emptyAction,
   pageSize = 24,
   footer,
   children,
@@ -128,7 +131,11 @@ const BrowseListLayout: React.FC<BrowseListLayoutProps> = ({
         ) : error != null ? (
           <Box role="alert">{error}</Box>
         ) : empty ? (
-          <HomeEmptyState label={title} message={emptyMessage} />
+          <HomeEmptyState
+            label={title}
+            message={emptyMessage}
+            action={emptyAction}
+          />
         ) : (
           <>
             {items.length > 0 ? (
@@ -175,7 +182,8 @@ const BrowseListLayout: React.FC<BrowseListLayoutProps> = ({
                       backgroundColor: t.colors.surface,
                     },
                     "&:focus-visible": {
-                      outline: `2px solid ${t.colors.onBackground}`,
+                      // Phase 5 design spec §9: focus ring in primary.
+                      outline: `2px solid ${t.colors.header}`,
                       outlineOffset: "2px",
                     },
                   }}

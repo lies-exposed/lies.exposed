@@ -2,36 +2,49 @@ import {
   LinksPageTemplate,
   type LinksPageTemplateProps,
 } from "@liexp/ui/lib/templates/links/LinksPageTemplate.js";
-import { type Meta } from "@storybook/react-vite";
+import { type Meta, type StoryFn } from "@storybook/react-vite";
 import * as React from "react";
 
 const meta = {
   title: "Templates/Links/Pages",
   component: LinksPageTemplate,
-  render: () => {
-    // const [tab, setTab] = React.useState(0);
-    // const [q, setQ] = React.useState<SearchEventsQueryInputNoPagination>({
-    //   hash: `query-${Math.random() * 100}`,
-    // });
-
-    return (
-      <LinksPageTemplate
-        filter={{
-          q: "food",
-        }}
-        onItemClick={() => {}}
-        onFilterChange={() => {}}
-        // onQueryChange={(q) => {
-        //   setQ(q);
-        // }}
-        // onTabChange={setTab}
-      />
-    );
-  },
 } satisfies Meta<LinksPageTemplateProps>;
 
 export default meta;
 
-const DefaultTemplate = { args: {} };
+const Template: StoryFn<LinksPageTemplateProps> = (props) => {
+  const [f, setFilter] = React.useState(props.filter);
+
+  return (
+    <LinksPageTemplate
+      {...props}
+      filter={f}
+      onFilterChange={setFilter}
+      onItemClick={(l) => {
+        // eslint-disable-next-line no-console
+        console.log("link click", l.id);
+      }}
+    />
+  );
+};
+
+const DefaultTemplate = Template.bind({});
+
+DefaultTemplate.args = {
+  filter: {
+    q: "food",
+  },
+};
 
 export { DefaultTemplate };
+
+/** Phase 5 spec §6: empty result set — the empty state offers "Clear filters". */
+const EmptyTemplate = Template.bind({});
+
+EmptyTemplate.args = {
+  filter: {
+    q: "zzz-no-matching-links",
+  },
+};
+
+export { EmptyTemplate };

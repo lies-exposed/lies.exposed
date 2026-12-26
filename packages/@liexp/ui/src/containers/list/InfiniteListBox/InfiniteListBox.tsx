@@ -55,6 +55,16 @@ export interface InfiniteListBoxProps<
   /** Receives a whole page, i.e. the endpoint output (`{ data, total }`), not just `data`. */
   toItems?: (page: EndpointOutputType<E>) => unknown[];
   getTotal?: (page: EndpointOutputType<E>) => number;
+  /**
+   * Optional custom loading node for the initial fetch (phase 5 design
+   * spec §6: BrowseListSkeleton). Defaults to FullSizeLoader.
+   */
+  loadingElement?: React.ReactNode;
+  /**
+   * Optional empty-state node rendered when the first page resolves with
+   * no items (phase 5 design spec §6: HomeEmptyState + Clear filters).
+   */
+  emptyState?: React.ReactNode;
 }
 
 export const InfiniteListBox = <
@@ -67,6 +77,8 @@ export const InfiniteListBox = <
   listProps,
   toItems = (r: EndpointOutputType<E>) => r.data,
   getTotal = (r: EndpointOutputType<E>) => r.total,
+  loadingElement,
+  emptyState,
 }: InfiniteListBoxProps<T, E>): React.ReactElement => {
   const Q = useEndpointQueries();
 
@@ -142,7 +154,13 @@ export const InfiniteListBox = <
   }
 
   if (isFetching && items.length === 0) {
-    return <FullSizeLoader />;
+    // Phase 5 design spec §6: callers may supply a browse skeleton
+    // (BrowseListSkeleton); FullSizeLoader stays the default.
+    return <>{loadingElement ?? <FullSizeLoader />}</>;
+  }
+
+  if (items.length === 0 && emptyState != null) {
+    return <>{emptyState}</>;
   }
 
   return (

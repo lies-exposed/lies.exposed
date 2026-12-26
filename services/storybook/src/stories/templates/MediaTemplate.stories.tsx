@@ -1,3 +1,4 @@
+import { DetailPageSkeleton } from "@liexp/ui/lib/components/Common/DetailPageSkeleton.js";
 import QueriesRenderer from "@liexp/ui/lib/components/QueriesRenderer.js";
 import {
   MediaTemplateUI,
@@ -27,13 +28,14 @@ const Template: StoryFn<MediaTemplateUIProps> = (props) => {
           false,
         ),
       })}
+      loader={<DetailPageSkeleton label="Loading media" />}
       render={({ media: { data } }) => {
         return (
           <MediaTemplateUI
             {...props}
             tab={tab}
             onTabChange={setTab}
-            media={data[0]}
+            media={data?.[0]}
           />
         );
       }}

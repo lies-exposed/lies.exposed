@@ -3,29 +3,61 @@ import { getHomeTokens } from "../../theme/home.js";
 import { useTheme } from "../../theme/index.js";
 import { Box } from "../mui/index.js";
 
-export type EntityBadgeKind = "Public" | "Private";
+export type EntityBadgeKind =
+  "Public" | "Private" | "Image" | "Video" | "Audio" | "Document";
 
 export interface EntityBadgeProps {
-  /** Group kind (phase 3 design spec §3): Public or Private. */
+  /**
+   * Badge kind. Groups (phase 3 design spec §3): Public / Private.
+   * Media (phase 5 design spec §4): Image / Video / Audio / Document,
+   * mapped from the media MIME type via `mediaTypeToBadgeKind`.
+   */
   kind: EntityBadgeKind;
+  /** Accessible label override (defaults to the visible kind text). */
+  ariaLabel?: string;
 }
 
 /**
- * EntityBadge — kind pill for entity detail headers (phase 3, HOM-2073).
- * Public = header coral fill with on.header text; Private = surface fill with
- * a divider border and on.background text. Both from the phase 1 token set
- * (no new colours), radius.full, text label (not icon-only) per WCAG 2.1 AA.
+ * Map a media MIME type (MediaType union) to a browse-list badge kind
+ * (phase 5 design spec §4): image/jpg|jpeg|png → Image, video/mp4 +
+ * iframe/video → Video, audio/mp3|ogg → Audio, application/pdf → Document.
+ * Unknown types fall back to Document.
  */
-const EntityBadge: React.FC<EntityBadgeProps> = ({ kind }) => {
+export const mediaTypeToBadgeKind = (type: string): EntityBadgeKind => {
+  switch (type) {
+    case "image/jpg":
+    case "image/jpeg":
+    case "image/png":
+      return "Image";
+    case "video/mp4":
+    case "iframe/video":
+      return "Video";
+    case "audio/mp3":
+    case "audio/ogg":
+      return "Audio";
+    default:
+      return "Document";
+  }
+};
+
+/**
+ * EntityBadge — kind pill for entity detail headers and browse-list
+ * cards (phase 3, HOM-2073; extended phase 5, HOM-2097). Kinds with a
+ * filled accent (Public, Image) use the header coral with on.header
+ * text; the remaining kinds use a surface fill with a divider border.
+ * All from the phase 1 token set (no new colours), radius.full, text
+ * label (not icon-only) per WCAG 2.1 AA.
+ */
+const EntityBadge: React.FC<EntityBadgeProps> = ({ kind, ariaLabel }) => {
   const theme = useTheme();
   const t = getHomeTokens(theme);
 
-  const isPublic = kind === "Public";
+  const filled = kind === "Public" || kind === "Image";
 
   return (
     <Box
       component="span"
-      aria-label={`${kind} group`}
+      aria-label={ariaLabel ?? kind}
       sx={{
         display: "inline-flex",
         alignItems: "center",
@@ -36,9 +68,9 @@ const EntityBadge: React.FC<EntityBadgeProps> = ({ kind }) => {
         borderRadius: t.radii.full,
         paddingHorizontal: `${t.spacing.space3}px`,
         paddingY: `${t.spacing.space1}px`,
-        backgroundColor: isPublic ? t.colors.header : t.colors.surface,
-        color: isPublic ? t.colors.onHeader : t.colors.onBackground,
-        border: isPublic ? "none" : `1px solid ${t.colors.divider}`,
+        backgroundColor: filled ? t.colors.header : t.colors.surface,
+        color: filled ? t.colors.onHeader : t.colors.onBackground,
+        border: filled ? "none" : `1px solid ${t.colors.divider}`,
       }}
     >
       {kind}

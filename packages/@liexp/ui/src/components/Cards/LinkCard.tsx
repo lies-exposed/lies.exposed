@@ -1,6 +1,8 @@
 import { type http } from "@liexp/io/lib/index.js";
 import { formatDate, parseISO } from "@liexp/shared/lib/utils/date.utils.js";
-import type * as React from "react";
+import * as React from "react";
+import { getHomeTokens } from "../../theme/home.js";
+import { useTheme } from "../../theme/index.js";
 import EllipsesContent from "../Common/EllipsedContent.js";
 import {
   Card,
@@ -9,6 +11,7 @@ import {
   CardHeader,
   CardMedia,
   IconButton,
+  Link,
   Typography,
   Icons,
   Stack,
@@ -32,12 +35,25 @@ const LinkCard: React.FC<LinkCardProps> = ({
   style: _style,
   onClick,
 }) => {
+  const theme = useTheme();
+  const t = getHomeTokens(theme);
+
   const title = link.title ?? "untitled";
   const publishDate = link.publishDate
     ? typeof link.publishDate === "string"
       ? parseISO(link.publishDate)
       : link.publishDate
     : undefined;
+
+  // Phase 5 design spec §6: subtitle = publish date, falling back to the
+  // link hostname (phase 4 card look: title, subtitle, image when present).
+  const hostname = React.useMemo(() => {
+    try {
+      return new URL(String(link.url)).hostname;
+    } catch {
+      return String(link.url);
+    }
+  }, [link.url]);
 
   return (
     <Card
@@ -54,6 +70,7 @@ const LinkCard: React.FC<LinkCardProps> = ({
           <CardMedia
             component="img"
             image={link.image?.thumbnail}
+            alt={title}
             loading="lazy"
             sx={styles.getMediaImageSx(variant)}
           />
@@ -61,13 +78,42 @@ const LinkCard: React.FC<LinkCardProps> = ({
 
         <Stack sx={styles.contentStackSx}>
           <CardHeader
-            title={<Typography variant="subtitle1">{title}</Typography>}
+            title={
+              // Phase 5 design spec §6/§9: the card title is a semantic
+              // anchor to /links/:id; the stretched-link ::after overlay
+              // (see LinkCard.styles.ts) makes the whole card clickable
+              // while keeping a single anchor per card.
+              <Link
+                component="a"
+                href={`/links/${link.id}`}
+                underline="hover"
+                sx={{
+                  fontFamily: t.fontFamily,
+                  color: t.colors.onBackground,
+                  "&:hover": {
+                    color: t.colors.header,
+                  },
+                  "&:focus-visible": {
+                    // Phase 5 design spec §9: focus ring in primary.
+                    outline: `2px solid ${t.colors.header}`,
+                    outlineOffset: "2px",
+                    borderRadius: `${t.radii.md}px`,
+                  },
+                  "&::after": {
+                    content: '""',
+                    position: "absolute",
+                    inset: 0,
+                    zIndex: 1,
+                  },
+                }}
+              >
+                {title}
+              </Link>
+            }
             subheader={
-              publishDate ? (
-                <Typography variant="caption">
-                  {formatDate(publishDate)}
-                </Typography>
-              ) : undefined
+              <Typography variant="caption">
+                {publishDate ? formatDate(publishDate) : hostname}
+              </Typography>
             }
           />
           <CardContent>
@@ -84,7 +130,10 @@ const LinkCard: React.FC<LinkCardProps> = ({
               sx={styles.openButtonSx}
               color="inherit"
               aria-label="Open link in a new tab"
-              onClick={() => {
+              onClick={(e) => {
+                // Keep the new-tab action above the stretched-link
+                // overlay: stop the card-level click navigation.
+                e.stopPropagation();
                 window.open(link.url, "_blank");
               }}
               size="small"

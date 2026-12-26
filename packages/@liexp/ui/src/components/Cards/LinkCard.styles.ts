@@ -8,6 +8,10 @@ import { type SxProps, type Theme } from "../../theme/index.js";
  */
 export const getCardContainerSx = (variant: "horizontal" | "vertical") =>
   ({
+    // Phase 5 review fix: the stretched-link ::after overlay is absolutely
+    // positioned and needs a positioned ancestor; MUI v7's Card root is not
+    // positioned, so make the container one.
+    position: "relative",
     display: "flex",
     width: "100%",
     flexDirection: variant === "horizontal" ? "row" : "column",
@@ -70,6 +74,10 @@ export const cardActionsSx: SxProps<Theme> = {
  * Open link button - icon button styling
  */
 export const openButtonSx: SxProps<Theme> = {
+  // Phase 5 review fix: sit above the stretched-link overlay (zIndex 1) so
+  // the open-in-new-tab action stays clickable.
+  position: "relative",
+  zIndex: 2,
   minHeight: { xs: "44px", sm: "40px" },
   minWidth: { xs: "44px", sm: "40px" },
   padding: { xs: "8px", sm: "4px" },
