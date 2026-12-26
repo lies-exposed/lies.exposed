@@ -1,48 +1,72 @@
 import { BOOK } from "@liexp/io/lib/http/Events/EventType.js";
 import { type SearchBookEvent } from "@liexp/io/lib/http/Events/SearchEvents/SearchBookEvent.js";
-import { type Endpoints } from "@liexp/shared/lib/endpoints/api/index.js";
-import { BookCard } from "@liexp/ui/lib/components/Cards/Events/BookCard.js";
-import { CellRenderer } from "@liexp/ui/lib/containers/list/InfiniteListBox/CellRenderer.js";
-import { InfiniteListBox } from "@liexp/ui/lib/containers/list/InfiniteListBox/InfiniteListBox.js";
+import { formatDate } from "@liexp/shared/lib/utils/date.utils.js";
+import { ResettableErrorBox } from "@liexp/ui/lib/components/Common/ErrorBox.js";
+import {
+  BrowseListCard,
+  BrowseListLayout,
+  BrowseListSkeleton,
+} from "@liexp/ui/lib/components/home/index.js";
+import { useEndpointQueries } from "@liexp/ui/lib/hooks/useEndpointQueriesProvider.js";
 import type * as React from "react";
-import { useNavigate } from "react-router";
+import { useNavigateToResource } from "../../utils/location.utils.js";
 
-export const BooksPage: React.FC = () => {
-  const navigate = useNavigate();
+/**
+ * BooksPage — books browse (phase 6 design spec, HOM-2101): the phase 4
+ * browse set listing Book-type events (eventType filter BOOK). Each
+ * card carries the new "Book" badge (filled coral pill, text label,
+ * light + dark via phase 1 tokens). Clicking a card opens the shared
+ * /events/:id detail (EventTemplate).
+ */
+const BooksPage: React.FC = () => {
+  const navigateTo = useNavigateToResource();
+  const Queries = useEndpointQueries();
+
+  const booksQuery = Queries.Event.Custom.SearchEvents.useQuery(undefined, {
+    eventType: [BOOK.literals[0]],
+    _start: "0",
+    _end: "20",
+  });
+
+  const books = booksQuery.data?.data?.events as SearchBookEvent[] | undefined;
+  const total = booksQuery.data?.data?.total;
 
   const onBookClick = (book: SearchBookEvent) => {
-    void navigate(`/events/${book.id}`);
+    navigateTo.events({ id: book.id }, { tab: 0 });
   };
 
   return (
-    <InfiniteListBox<"masonry", typeof Endpoints.Event.Custom.SearchEvents>
-      params={undefined}
-      useListQuery={(Q) => Q.Event.Custom.SearchEvents}
-      filter={{
-        eventType: [BOOK.literals[0]],
-        _start: "0",
-        _end: "50",
-      }}
-      toItems={(r) => [...r.data.events]}
-      getTotal={(r) => r.data.total}
-      listProps={{
-        type: "masonry",
-        getItem: (data: unknown[], index: number): unknown => {
-          return data[index] as SearchBookEvent;
-        },
-        CellRenderer: CellRenderer((props) => (
-          <BookCard
-            event={props.item as SearchBookEvent}
-            showRelations={false}
-            onLoad={props.measure}
-            onEventClick={onBookClick}
-            style={{
-              width: props.columnWidth,
-              height: "100%",
-            }}
+    <BrowseListLayout
+      title="Books"
+      count={total ?? books?.length}
+      countNoun="books"
+      loading={booksQuery.isLoading}
+      loader={<BrowseListSkeleton label="Loading books" />}
+      error={
+        booksQuery.isError ? (
+          <ResettableErrorBox
+            error={booksQuery.error}
+            resetErrorBoundary={() => void booksQuery.refetch()}
           />
-        )),
-      }}
-    />
+        ) : undefined
+      }
+      empty={(books?.length ?? 0) === 0}
+      emptyMessage="No books yet."
+    >
+      {(books ?? []).map((book) => (
+        <BrowseListCard
+          key={book.id}
+          name={book.payload.title}
+          subtitle={formatDate(book.date)}
+          badge="Book"
+          onClick={() => {
+            onBookClick(book);
+          }}
+        />
+      ))}
+    </BrowseListLayout>
   );
 };
+
+export default BooksPage;
+export { BooksPage };
