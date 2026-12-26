@@ -1,5 +1,6 @@
 import { type UUID } from "@liexp/io/lib/http/Common/UUID.js";
 import { EventType } from "@liexp/io/lib/http/Events/index.js";
+import { DetailPageSkeleton } from "@liexp/ui/lib/components/Common/DetailPageSkeleton.js";
 import QueriesRenderer from "@liexp/ui/lib/components/QueriesRenderer.js";
 import { EventTemplateUI } from "@liexp/ui/lib/templates/EventTemplate.js";
 import { useRouteQuery } from "@liexp/ui/lib/utils/history.utils.js";
@@ -27,7 +28,7 @@ const EventTemplate: React.FC<{ eventId: UUID }> = ({ eventId }) => {
 
   return (
     <QueriesRenderer
-      loader="fullsize"
+      loader={<DetailPageSkeleton label="Loading event" />}
       queries={(Q) => ({
         event: Q.Event.get.useQuery({ id: eventId }),
       })}

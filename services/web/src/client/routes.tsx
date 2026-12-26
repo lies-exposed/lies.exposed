@@ -1,5 +1,5 @@
 import { UUID } from "@liexp/io/lib/http/Common/UUID.js";
-import { DOCUMENTARY } from "@liexp/io/lib/http/Events/EventType.js";
+import { BOOK, DOCUMENTARY } from "@liexp/io/lib/http/Events/EventType.js";
 import { EventType } from "@liexp/io/lib/http/Events/index.js";
 import { StatsType } from "@liexp/io/lib/http/Stats.js";
 import { type Endpoints } from "@liexp/shared/lib/endpoints/api/index.js";
@@ -215,6 +215,11 @@ export const routes: ServerRoute[] = [
   },
   {
     path: "/documentaries/:id",
+    route: RedirectToEventsRoute,
+    redirect: "/events/:id",
+  },
+  {
+    path: "/books/:id",
     route: RedirectToEventsRoute,
     redirect: "/events/:id",
   },
@@ -719,7 +724,21 @@ export const routes: ServerRoute[] = [
     route: () => <BooksPage />,
     queries: toRouteQueries(
       (Q, conf) => async () =>
-        Promise.resolve([...commonQueries.flatMap((c) => c(Q, conf))]),
+        Promise.resolve([
+          ...commonQueries.flatMap((c) => c(Q, conf)),
+          {
+            queryKey: Q.Event.Custom.SearchEvents.getKey(
+              undefined,
+              {
+                eventType: [BOOK.literals[0]],
+                _start: "0",
+                _end: "20",
+              },
+              false,
+            ),
+            queryFn: Q.Event.Custom.SearchEvents.fetch,
+          },
+        ]),
     ),
   },
   {
