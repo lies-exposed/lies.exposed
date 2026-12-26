@@ -137,7 +137,11 @@ export const UserTGTokenBox: React.FC<{ record?: User }> = ({ record }) => {
   return (
     <AccountSectionCard title="Telegram token">
       {currentRecord?.telegramId ? (
-        <TextInput source="telegramId" label="Telegram id" contentEditable={false} />
+        <TextInput
+          source="telegramId"
+          label="Telegram id"
+          contentEditable={false}
+        />
       ) : (
         currentRecord?.telegramToken && (
           <Box>
