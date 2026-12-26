@@ -6,6 +6,7 @@ import {
 } from "@liexp/ui/lib/templates/GroupTemplate.js";
 import { type Meta, type StoryFn } from "@storybook/react-vite";
 import * as React from "react";
+import { MockDataProvider, type MockMode } from "./mocks/MockDataProvider.js";
 
 const meta: Meta = {
   title: "Templates/Group/Page",
@@ -50,8 +51,42 @@ const Template: StoryFn<GroupTemplateProps> = (props) => {
   );
 };
 
+const withMock = (mode: MockMode) => {
+  const Story = Template.bind({});
+  Story.decorators = [
+    (Inner: React.FC) =>
+      React.createElement(MockDataProvider, {
+        mode,
+        children: React.createElement(Inner),
+      }),
+  ];
+  return Story;
+};
+
 const GroupTemplateDefault = Template.bind({});
 
 GroupTemplateDefault.args = {};
 
-export { GroupTemplateDefault };
+/** Loaded state backed by in-memory fixtures (no live API needed). */
+const GroupTemplateLoaded = withMock("loaded");
+GroupTemplateLoaded.args = {};
+
+/** Empty fallback state: no content, empty members and graph. */
+const GroupTemplateEmpty = withMock("empty");
+GroupTemplateEmpty.args = {};
+
+/** Loading state: template-level queries hang, DetailPageSkeleton visible. */
+const GroupTemplateLoading = withMock("loading");
+GroupTemplateLoading.args = {};
+
+/** Error state: template-level queries reject, ResettableErrorBox visible. */
+const GroupTemplateError = withMock("error");
+GroupTemplateError.args = {};
+
+export {
+  GroupTemplateDefault,
+  GroupTemplateLoaded,
+  GroupTemplateEmpty,
+  GroupTemplateLoading,
+  GroupTemplateError,
+};

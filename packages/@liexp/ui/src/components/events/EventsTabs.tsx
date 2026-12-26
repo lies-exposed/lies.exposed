@@ -42,6 +42,9 @@ const EventsTabs: React.FC<EventsTabsProps> = ({
         flexDirection: "row",
         flexWrap: { xs: "nowrap", md: "wrap" },
         overflowX: "auto",
+        // Constrain to the parent column so overflowX scrolls on narrow
+        // viewports instead of the row overflowing both edges (390px).
+        maxWidth: "100%",
         gap: `${t.spacing.space2}px`,
         paddingBottom: `${t.spacing.space1}px`,
       }}

@@ -5,8 +5,13 @@ const viteFinal: ViteFinal = async (config, { configType }) => {
   const { mergeConfig } = await import("vite");
 
   if (configType === "DEVELOPMENT") {
-    config.server!.allowedHosts = config.server?.allowedHosts ?? [];
-    (config.server!.allowedHosts as string[]).push("storybook.liexp.dev");
+    const current = config.server?.allowedHosts;
+    // Vite allows a string, an array, or `true`; normalise to an array.
+    config.server!.allowedHosts = Array.isArray(current)
+      ? [...current, "storybook.liexp.dev"]
+      : current
+        ? [String(current), "storybook.liexp.dev"]
+        : ["storybook.liexp.dev"];
   }
 
   const finalConfig = mergeConfig(config, {

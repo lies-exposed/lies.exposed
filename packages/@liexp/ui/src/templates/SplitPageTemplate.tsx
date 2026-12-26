@@ -394,7 +394,17 @@ export const SplitPageTemplate: React.FC<SplitPageTemplateProps> = ({
             </Box>
           </Box>
 
-          <Box style={{ display: "flex", alignSelf: "flex-end" }}>
+          <Box
+            style={{
+              display: "flex",
+              alignSelf: "flex-end",
+              // Constrain to the Stack column so tab rows (e.g. EventsTabs)
+              // can scroll horizontally on narrow viewports (390px) instead
+              // of overflowing both edges.
+              maxWidth: "100%",
+              minWidth: 0,
+            }}
+          >
             {renderTabs ? (
               renderTabs({
                 tabs: _tabs,
