@@ -5,7 +5,6 @@ import { EventV2Entity } from "@liexp/backend/lib/entities/Event.v2.entity.js";
 import { KeywordEntity } from "@liexp/backend/lib/entities/Keyword.entity.js";
 import { LinkEntity } from "@liexp/backend/lib/entities/Link.entity.js";
 import { MediaEntity } from "@liexp/backend/lib/entities/Media.entity.js";
-import { StoryEntity } from "@liexp/backend/lib/entities/Story.entity.js";
 import { fp, pipe } from "@liexp/core/lib/fp/index.js";
 import { type BlockNoteDocument } from "@liexp/io/lib/http/Common/BlockNoteDocument.js";
 import {
@@ -33,7 +32,7 @@ import { type ControllerError } from "../io/ControllerError.js";
  *
  * Each map becomes a Documentary event with its cartographer as author actor,
  * source URL(s) as links, the map as media, and the shared keyword "Tartaria"
- * plus a grouping Story. Existing rows are reused (find-or-create), so the
+ * plus "Historical maps". Existing rows are reused (find-or-create), so the
  * seeder is safe to run on every startup, mirroring `seedNations`.
  */
 
@@ -324,9 +323,9 @@ const mapDefs: MapDef[] = [
       { heading: "Series" },
       {
         paragraph:
-          "Earliest of the historical maps of Tartary/Tartaria (1570-1851) " +
-          "registered in this dataset, grouped under the story \"Maps of " +
-          "Tartary, 1609-1851\" alongside the eight later maps of the series.",
+          "Earliest of the ten historical maps of Tartary/Tartaria " +
+          "(1570-1851) registered in this dataset, alongside the nine later " +
+          "maps of the series.",
       },
     ],
   },
@@ -375,10 +374,9 @@ const mapDefs: MapDef[] = [
       { heading: "Series" },
       {
         paragraph:
-          "Second of the historical maps of Tartary/Tartaria (1570-1851) " +
-          "registered in this dataset, grouped under the story \"Maps of " +
-          "Tartary, 1609-1851\" alongside the Ortelius map (1570) and the " +
-          "seven later maps of the series.",
+          "Second of the ten historical maps of Tartary/Tartaria " +
+          "(1570-1851) registered in this dataset, alongside the Ortelius " +
+          "map (1570) and the eight later maps of the series.",
       },
     ],
   },
@@ -429,8 +427,8 @@ const mapDefs: MapDef[] = [
       { heading: "Series" },
       {
         paragraph:
-          "Second of the nine historical maps of Tartary/Tartaria (1609-1851), " +
-          "grouped under the story \"Maps of Tartary, 1609-1851\".",
+          "Second of the ten historical maps of Tartary/Tartaria (1570-1851), " +
+          "part of the historical maps of Tartary series (1570-1851).",
       },
     ],
   },
@@ -493,8 +491,8 @@ const mapDefs: MapDef[] = [
       { heading: "Series" },
       {
         paragraph:
-          "Third of the nine historical maps of Tartary/Tartaria (1609-1851), " +
-          "grouped under the story \"Maps of Tartary, 1609-1851\".",
+          "Third of the ten historical maps of Tartary/Tartaria (1570-1851), " +
+          "part of the historical maps of Tartary series (1570-1851).",
       },
     ],
   },
@@ -554,8 +552,8 @@ const mapDefs: MapDef[] = [
       { heading: "Series" },
       {
         paragraph:
-          "Fourth of the nine historical maps of Tartary/Tartaria (1609-1851), " +
-          "grouped under the story \"Maps of Tartary, 1609-1851\".",
+          "Fourth of the ten historical maps of Tartary/Tartaria (1570-1851), " +
+          "part of the historical maps of Tartary series (1570-1851).",
       },
     ],
   },
@@ -623,8 +621,8 @@ const mapDefs: MapDef[] = [
       { heading: "Series" },
       {
         paragraph:
-          "Fifth of the nine historical maps of Tartary/Tartaria (1609-1851), " +
-          "grouped under the story \"Maps of Tartary, 1609-1851\".",
+          "Fifth of the ten historical maps of Tartary/Tartaria (1570-1851), " +
+          "part of the historical maps of Tartary series (1570-1851).",
       },
     ],
   },
@@ -687,8 +685,8 @@ const mapDefs: MapDef[] = [
       { heading: "Series" },
       {
         paragraph:
-          "Sixth of the nine historical maps of Tartary/Tartaria (1609-1851), " +
-          "grouped under the story \"Maps of Tartary, 1609-1851\".",
+          "Sixth of the ten historical maps of Tartary/Tartaria (1570-1851), " +
+          "part of the historical maps of Tartary series (1570-1851).",
       },
     ],
   },
@@ -750,8 +748,8 @@ const mapDefs: MapDef[] = [
       { heading: "Series" },
       {
         paragraph:
-          "Seventh of the nine historical maps of Tartary/Tartaria (1609-1851), " +
-          "grouped under the story \"Maps of Tartary, 1609-1851\".",
+          "Seventh of the ten historical maps of Tartary/Tartaria (1570-1851), " +
+          "part of the historical maps of Tartary series (1570-1851).",
       },
     ],
   },
@@ -808,8 +806,8 @@ const mapDefs: MapDef[] = [
       { heading: "Series" },
       {
         paragraph:
-          "Eighth of the nine historical maps of Tartary/Tartaria (1609-1851), " +
-          "grouped under the story \"Maps of Tartary, 1609-1851\".",
+          "Eighth of the ten historical maps of Tartary/Tartaria (1570-1851), " +
+          "part of the historical maps of Tartary series (1570-1851).",
       },
     ],
   },
@@ -881,16 +879,12 @@ const mapDefs: MapDef[] = [
       { heading: "Series" },
       {
         paragraph:
-          "Ninth and last of the nine historical maps of Tartary/Tartaria " +
-          "(1609-1851), grouped under the story \"Maps of Tartary, " +
-          "1609-1851\".",
+          "Ninth and last of the ten historical maps of Tartary/Tartaria " +
+          "(1570-1851) in the series.",
       },
     ],
   },
 ];
-
-const STORY_TITLE = "Maps of Tartary, 1570-1851";
-const STORY_PATH = "maps-of-tartary-1609-1851";
 
 export const seedTartariaMaps = (
   ctx: DatabaseContext & LoggerContext,
@@ -1011,7 +1005,6 @@ export const seedTartariaMaps = (
           match.keywords = mergedKeywords as KeywordEntity[];
           match.links = links as LinkEntity[];
           match.media = [media];
-          match.stories = [];
           match.excerpt = [
             block("tartary-map-excerpt", "paragraph", def.excerpt),
           ] as BlockNoteDocument;
@@ -1053,7 +1046,6 @@ export const seedTartariaMaps = (
         event.keywords = keywords as KeywordEntity[];
         event.links = links as LinkEntity[];
         event.media = [media];
-        event.stories = [];
         return pipe(
           ctx.db.save(EventV2Entity, [event]),
           fp.TE.map((saved) => {
@@ -1066,64 +1058,6 @@ export const seedTartariaMaps = (
           }),
         );
       }),
-    );
-
-  const findOrCreateStory = (
-    events: readonly EventV2Entity[],
-    keywords: readonly KeywordEntity[],
-    featuredImage: MediaEntity,
-  ) =>
-    pipe(
-      ctx.db.findOne(StoryEntity, { where: { path: STORY_PATH } }),
-      fp.TE.chain((opt) =>
-        fp.O.isNone(opt)
-          ? pipe(
-              ctx.db.save(StoryEntity, [
-                {
-                  title: STORY_TITLE,
-                  draft: false,
-                  path: STORY_PATH,
-                  date: new Date("1570-01-01"),
-                  excerpt:
-                    "Ten historical maps of Tartary/Tartaria, 1570-1851: " +
-                    "Ortelius (1570), Hondius (1609), W. Blaeu (1634), " +
-                    "J. Blaeu (1665), Cantelli (1683), Moll (1732), " +
-                    "de l'Isle (1757), Cary (1806), Thomson (1814) and " +
-                    "Tallis/Rapkin (1851), tracing the shifting European " +
-                    "idea of Tartary from the Mongol empire to the " +
-                    "\"Independent Tartary\" of the Great Game era.",
-                  body: null,
-                  featuredImage: { id: featuredImage.id },
-                  keywords: keywords.map((k) => ({ id: k.id })),
-                  actors: [],
-                  groups: [],
-                  media: [],
-                  events: events.map((e) => ({ id: e.id })),
-                  links: [],
-                },
-              ]),
-              fp.TE.map((saved) => saved[0]),
-            )
-          : pipe(
-              ctx.db.save(StoryEntity, [
-                {
-                  ...opt.value,
-                  title: STORY_TITLE,
-                  date: new Date("1570-01-01"),
-                  excerpt:
-                    "Ten historical maps of Tartary/Tartaria, 1570-1851: " +
-                    "Ortelius (1570), Hondius (1609), W. Blaeu (1634), " +
-                    "J. Blaeu (1665), Cantelli (1683), Moll (1732), " +
-                    "de l'Isle (1757), Cary (1806), Thomson (1814) and " +
-                    "Tallis/Rapkin (1851), tracing the shifting European " +
-                    "idea of Tartary from the Mongol empire to the " +
-                    "\"Independent Tartary\" of the Great Game era.",
-                  events: events.map((e) => ({ id: e.id })),
-                },
-              ]),
-              fp.TE.map((saved) => saved[0]),
-            ),
-      ),
     );
 
   return pipe(
@@ -1158,24 +1092,7 @@ export const seedTartariaMaps = (
                         allMedia[i],
                       );
                     })(mapDefs),
-                    fp.TE.chain((events) =>
-                      pipe(
-                        findOrCreateStory(events, keywords, allMedia[0]),
-                        fp.TE.chain((story) =>
-                          pipe(
-                            fp.A.traverse(TE.taskEither)((e: EventV2Entity) =>
-                              pipe(
-                                ctx.db.save(EventV2Entity, [
-                                  { ...e, stories: [story] },
-                                ]),
-                                fp.TE.map(() => undefined as void),
-                              ),
-                            )(events),
-                            fp.TE.map(() => undefined),
-                          ),
-                        ),
-                      ),
-                    ),
+                    fp.TE.map(() => undefined),
                   ),
                 ),
               ),
