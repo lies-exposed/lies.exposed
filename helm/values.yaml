@@ -9,8 +9,11 @@ admin:
   nginxConfPath: "/home/node/resources/nginx/admin.liex.dev"
 
 api:
-  dbHost: db.liexp.dev
-  dbPort: 8432
+  # Informational only — no template consumes .Values.api.*; the effective DB config
+  # for the api service (which serves /mcp) lives in services/api/.env.prod (prod) and
+  # services/api/.env (dev), rendered into helm/config/env/api.env by scripts/helm/upgrade.sh.
+  dbHost: db.prod.svc.cluster.local
+  dbPort: 5432
   mcpToken: "api-mcp-token-placeholder"
 
 worker:
@@ -18,8 +21,8 @@ worker:
   dbPort: 8432
   generateThumbnails:
     enabled: true
-    schedule: "0 2 * * *"  # Daily at 2 AM UTC
-    limit: null  # Process all media without thumbnails (can be set to a number to limit)
+    schedule: "0 2 * * *" # Daily at 2 AM UTC
+    limit: null # Process all media without thumbnails (can be set to a number to limit)
     resources:
       limits:
         memory: "512Mi"
@@ -28,8 +31,8 @@ worker:
         memory: "256Mi"
         cpu: "100m"
     manualJob:
-      enabled: false  # Set to true to create a one-time Job for manual execution
-      limit: null  # Optional limit for manual runs
+      enabled: false # Set to true to create a one-time Job for manual execution
+      limit: null # Optional limit for manual runs
       resources:
         limits:
           memory: "512Mi"
@@ -39,7 +42,7 @@ worker:
           cpu: "100m"
   upsertNLPEntities:
     enabled: true
-    schedule: "0 1 * * *"  # Daily at 1 AM UTC
+    schedule: "0 1 * * *" # Daily at 1 AM UTC
     resources:
       limits:
         memory: "512Mi"
@@ -48,7 +51,7 @@ worker:
         memory: "256Mi"
         cpu: "100m"
     manualJob:
-      enabled: false  # Set to true to create a one-time Job for manual execution
+      enabled: false # Set to true to create a one-time Job for manual execution
       resources:
         limits:
           memory: "512Mi"
