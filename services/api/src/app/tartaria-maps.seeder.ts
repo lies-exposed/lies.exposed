@@ -81,6 +81,21 @@ interface ActorDef {
 
 const actorDefs: ActorDef[] = [
   {
+    fullName: "Abraham Ortelius",
+    username: "ortelius",
+    color: "6b4f2e",
+    bornOn: "1527-01-01",
+    diedOn: "1598-01-01",
+    excerpt: [
+      block(
+        "ortelius-excerpt",
+        "paragraph",
+        "Flemish cartographer and geographer (1527-1598), author of the " +
+          "first modern atlas, the Theatrum Orbis Terrarum (1570).",
+      ),
+    ],
+  },
+  {
     fullName: "Jodocus Hondius",
     username: "hondius",
     color: "b5651d",
@@ -230,9 +245,91 @@ const actorDefs: ActorDef[] = [
 const keywordDefs = [
   { tag: "Tartaria", color: "8b5a2b" },
   { tag: "Historical maps", color: "4a6e8a" },
+  { tag: "cartography", color: "6b4f2e" },
 ];
 
 const mapDefs: MapDef[] = [
+  {
+    title: "Tartariae sive Magni Chami Regni",
+    date: "1570-01-01",
+    authorUsernames: ["ortelius"],
+    links: [
+      {
+        url: "https://mappingtartary.com/maps/ortelius-1570/",
+        title:
+          "Mapping Tartary — Tartariae sive Magni Chami Regni " +
+          "(Abraham Ortelius, 1570)",
+        description:
+          "Reading edition of Ortelius' map of Tartary from the Theatrum " +
+          "Orbis Terrarum (1570), the first modern atlas.",
+        publishDate: "1570-01-01",
+      },
+      {
+        url:
+          "https://archive.org/details/" +
+          "dr_tatariae-sive-magni-chami-regni-typus-cum-privilegio-10000103",
+        title:
+          "Internet Archive — Tatariae Sive Magni Chami Regni typus " +
+          "(David Rumsey Map Collection scan, 1570)",
+        description:
+          "Full-resolution scan of Ortelius' 1570 Tartary map sheet from " +
+          "the David Rumsey Map Collection.",
+        publishDate: "1570-01-01",
+      },
+      {
+        url:
+          "https://i.pinimg.com/originals/9b/17/2d/" +
+          "9b172d57f76240eb1681bde2281fcbfd.jpg",
+        title: "Pinterest original — Ortelius Tartary map image (1570)",
+        description:
+          "Original Pinterest-hosted image file used as the event media for " +
+          "the Ortelius map.",
+        publishDate: "1570-01-01",
+      },
+    ],
+    media: {
+      location:
+        "https://i.pinimg.com/originals/9b/17/2d/" +
+        "9b172d57f76240eb1681bde2281fcbfd.jpg",
+      label:
+        "Tartariae sive Magni Chami Regni - Abraham Ortelius, Theatrum " +
+        "Orbis Terrarum (1570)",
+      description:
+        "Ortelius' map of Tartary / the Empire of the Great Khan from the " +
+        "Theatrum Orbis Terrarum (Antwerp, 1570), the founding map of the " +
+        "European cartographic idea of Tartary.",
+    },
+    excerpt:
+      "Abraham Ortelius' 1570 map of Tartary (\"Tartariae sive Magni Chami " +
+      "Regni\") from the Theatrum Orbis Terrarum, the first modern atlas, " +
+      "depicting the empire of the Great Khan across Central and Northern " +
+      "Asia.",
+    body: [
+      { heading: "Map" },
+      {
+        paragraph:
+          "Title: \"Tartariae sive Magni Chami Regni\" (Tartary, or the " +
+          "Empire of the Great Khan). Cartographer: Abraham Ortelius " +
+          "(1527-1598). Date: 1570. From the Theatrum Orbis Terrarum, " +
+          "Antwerp — the first modern atlas.",
+      },
+      {
+        paragraph:
+          "Ortelius' Tartary map consolidated the European idea of Tartary " +
+          "as the domain of the Great Khan, stretching from the Caspian and " +
+          "the Urals across Central Asia to the Pacific. It set the " +
+          "framework later mapmakers (Blaeu, Cantelli, Moll, de l'Isle, " +
+          "Cary, Thomson, Tallis) would refine or redraw.",
+      },
+      { heading: "Series" },
+      {
+        paragraph:
+          "Earliest of the historical maps of Tartary/Tartaria (1570-1851) " +
+          "registered in this dataset, grouped under the story \"Maps of " +
+          "Tartary, 1609-1851\" alongside the eight later maps of the series.",
+      },
+    ],
+  },
   {
     title: "China Tartaria",
     date: "1609-01-01",
@@ -278,10 +375,10 @@ const mapDefs: MapDef[] = [
       { heading: "Series" },
       {
         paragraph:
-          "First of the nine historical maps of Tartary/Tartaria (1609-1851) " +
+          "Second of the historical maps of Tartary/Tartaria (1570-1851) " +
           "registered in this dataset, grouped under the story \"Maps of " +
-          "Tartary, 1609-1851\" alongside the Ortelius map and the CIA " +
-          "document on Soviet minority policy.",
+          "Tartary, 1609-1851\" alongside the Ortelius map (1570) and the " +
+          "seven later maps of the series.",
       },
     ],
   },
@@ -792,14 +889,14 @@ const mapDefs: MapDef[] = [
   },
 ];
 
-const STORY_TITLE = "Maps of Tartary, 1609-1851";
+const STORY_TITLE = "Maps of Tartary, 1570-1851";
 const STORY_PATH = "maps-of-tartary-1609-1851";
 
 export const seedTartariaMaps = (
   ctx: DatabaseContext & LoggerContext,
 ): TE.TaskEither<ControllerError, void> => {
   ctx.logger.debug.log(
-    "Seeding %d historical maps of Tartary (1609-1851)...",
+    "Seeding %d historical maps of Tartary (1570-1851)...",
     mapDefs.length,
   );
 
@@ -887,7 +984,10 @@ export const seedTartariaMaps = (
     media: MediaEntity,
   ) =>
     pipe(
-      ctx.db.find(EventV2Entity, { where: { type: "Documentary" } }),
+      ctx.db.find(EventV2Entity, {
+        where: { type: "Documentary" },
+        relations: { keywords: true },
+      }),
       fp.TE.chain((existing) => {
         const match = existing.find(
           (e) =>
@@ -900,10 +1000,26 @@ export const seedTartariaMaps = (
             def.title,
             match.id,
           );
-          match.keywords = keywords as KeywordEntity[];
+          const mergedKeywords = [
+            ...((match.keywords ?? []) as KeywordEntity[]),
+          ];
+          for (const k of keywords) {
+            if (!mergedKeywords.some((m) => m.id === k.id)) {
+              mergedKeywords.push(k);
+            }
+          }
+          match.keywords = mergedKeywords as KeywordEntity[];
           match.links = links as LinkEntity[];
           match.media = [media];
           match.stories = [];
+          match.excerpt = [
+            block("tartary-map-excerpt", "paragraph", def.excerpt),
+          ] as BlockNoteDocument;
+          match.body = def.body.map((b, i) =>
+            b.heading !== undefined
+              ? block(`tartary-map-body-h${i}`, "heading", b.heading)
+              : block(`tartary-map-body-p${i}`, "paragraph", b.paragraph ?? ""),
+          ) as BlockNoteDocument;
           return pipe(
             ctx.db.save(EventV2Entity, [match]),
             fp.TE.map(() => match),
@@ -967,15 +1083,15 @@ export const seedTartariaMaps = (
                   title: STORY_TITLE,
                   draft: false,
                   path: STORY_PATH,
-                  date: new Date("1609-01-01"),
+                  date: new Date("1570-01-01"),
                   excerpt:
-                    "Nine historical maps of Tartary/Tartaria, 1609-1851: " +
-                    "Hondius (1609), W. Blaeu (1634), J. Blaeu (1665), " +
-                    "Cantelli (1683), Moll (1732), de l'Isle (1757), Cary " +
-                    "(1806), Thomson (1814) and Tallis/Rapkin (1851), tracing " +
-                    "the shifting European idea of Tartary from the Mongol " +
-                    "empire to the \"Independent Tartary\" of the Great Game " +
-                    "era.",
+                    "Ten historical maps of Tartary/Tartaria, 1570-1851: " +
+                    "Ortelius (1570), Hondius (1609), W. Blaeu (1634), " +
+                    "J. Blaeu (1665), Cantelli (1683), Moll (1732), " +
+                    "de l'Isle (1757), Cary (1806), Thomson (1814) and " +
+                    "Tallis/Rapkin (1851), tracing the shifting European " +
+                    "idea of Tartary from the Mongol empire to the " +
+                    "\"Independent Tartary\" of the Great Game era.",
                   body: null,
                   featuredImage: { id: featuredImage.id },
                   keywords: keywords.map((k) => ({ id: k.id })),
@@ -992,6 +1108,16 @@ export const seedTartariaMaps = (
               ctx.db.save(StoryEntity, [
                 {
                   ...opt.value,
+                  title: STORY_TITLE,
+                  date: new Date("1570-01-01"),
+                  excerpt:
+                    "Ten historical maps of Tartary/Tartaria, 1570-1851: " +
+                    "Ortelius (1570), Hondius (1609), W. Blaeu (1634), " +
+                    "J. Blaeu (1665), Cantelli (1683), Moll (1732), " +
+                    "de l'Isle (1757), Cary (1806), Thomson (1814) and " +
+                    "Tallis/Rapkin (1851), tracing the shifting European " +
+                    "idea of Tartary from the Mongol empire to the " +
+                    "\"Independent Tartary\" of the Great Game era.",
                   events: events.map((e) => ({ id: e.id })),
                 },
               ]),
