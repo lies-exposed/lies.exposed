@@ -1,6 +1,7 @@
 import { Sentry } from "@liexp/backend/lib/providers/sentry.provider.js";
 import { type ChatStreamEvent } from "@liexp/io/lib/http/Chat.js";
 import { type AgentContext } from "../../context/context.type.js";
+import { isAbortLikeError } from "./chat.tool-loop.js";
 
 export interface ChatErrorMeta {
   conversationId?: string | null;
@@ -25,9 +26,11 @@ export const getErrorCode = (error: unknown): string => {
   const code = (error as { lc_error_code?: unknown } | null)?.lc_error_code;
   if (typeof code === "string" && code.length > 0) return code;
   const providerCode = (error as { code?: unknown } | null)?.code;
-  return typeof providerCode === "string" && providerCode.length > 0
-    ? providerCode
-    : "UNKNOWN";
+  if (typeof providerCode === "string" && providerCode.length > 0)
+    return providerCode;
+  // Abort-like errors (DOMException "The operation was aborted.", ADMIN-9)
+  // get a typed code so Bugsink fingerprints them apart from generic errors.
+  return isAbortLikeError(error) ? "ABORTED" : "UNKNOWN";
 };
 
 const getErrorName = (error: unknown): string =>
