@@ -48,7 +48,17 @@ helm install reloader stakater/reloader \
     --create-namespace --namespace $namespace \
      --kubeconfig ~/.kube/$kubeconfig
 
+# API service env: dev profile services/api/.env, prod profile services/api/.env.prod
+# (gitignored). Converted to a helm values fragment (api.env) by env-to-values.sh,
+# which fails loudly on a missing file or leftover placeholder values.
+if [ "$dev" = true ]; then
+    api_env=./services/api/.env
+else
+    api_env=./services/api/.env.prod
+fi
+./scripts/helm/env-to-values.sh "$api_env" ./helm/config/env/api.values.yaml
+
 helm install $name ./helm \
     --create-namespace --namespace $namespace \
     --kubeconfig ~/.kube/$kubeconfig \
-    -f ./helm/values.prod.yaml "${other_args[@]}"
+    -f ./helm/config/env/api.values.yaml "${other_args[@]}"

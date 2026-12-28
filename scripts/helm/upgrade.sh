@@ -34,10 +34,20 @@ cmd="upgrade $name ./helm \
     --take-ownership \
     --namespace $namespace"
 
+# API service env: dev profile services/api/.env, prod profile services/api/.env.prod
+# (gitignored). Converted to a helm values fragment (api.env) by env-to-values.sh,
+# which fails loudly on a missing file or leftover placeholder values.
 if [ "$dev" = true ]; then
-    cmd="$cmd -f ./helm/values.default.yaml"
+    api_env=./services/api/.env
 else
-    cmd="$cmd -f ./helm/values.prod.yaml"
+    api_env=./services/api/.env.prod
+fi
+./scripts/helm/env-to-values.sh "$api_env" ./helm/config/env/api.values.yaml
+
+if [ "$dev" = true ]; then
+    cmd="$cmd -f ./helm/config/env/api.values.yaml -f ./helm/values.default.yaml"
+else
+    cmd="$cmd -f ./helm/config/env/api.values.yaml"
 fi
 
 helm $cmd --kube-context $kubecontext "${other_args[@]}"
