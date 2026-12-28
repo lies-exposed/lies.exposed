@@ -12,6 +12,7 @@ import { fp, pipe } from "@liexp/core/lib/fp/index.js";
 import { uuid, type UUID } from "@liexp/io/lib/http/Common/UUID.js";
 import { URL } from "@liexp/io/lib/http/Common/index.js";
 import { PageIndexSchema } from "@liexp/shared/lib/mcp/schemas/pagination.schemas.js";
+import { sanitizeURL } from "@liexp/shared/lib/utils/url.utils.js";
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { Schema } from "effect";
 import * as O from "effect/Option";
@@ -155,9 +156,11 @@ export const registerLinksTools = (server: McpServer, ctx: ServerContext) => {
       const { url } = input;
 
       try {
-        // Check for existing link with same URL
+        // Check for existing link with same URL (sanitize first: the flow
+        // stores the sanitized URL, so dedupe against the same form)
+        const sanitized = sanitizeURL(url as URL);
         const existingEither = await ctx.db.findOne(LinkEntity, {
-          where: { url: url as URL },
+          where: { url: sanitized },
         })();
 
         if (fp.E.isRight(existingEither) && fp.O.isSome(existingEither.right)) {
