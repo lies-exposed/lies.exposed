@@ -9,7 +9,6 @@ import { pipe } from "fp-ts/lib/function.js";
 import { ensureConfigFoldersExist } from "./app/config.hooks.js";
 import { makeApp } from "./app/index.js";
 import { seedNations } from "./app/nations.seeder.js";
-import { seedTartariaMaps } from "./app/tartaria-maps.seeder.js";
 import { loadContext } from "./context/load.js";
 import * as ControllerError from "#io/ControllerError.js";
 
@@ -30,8 +29,9 @@ const run = (): Promise<void> => {
     TE.apS("ctx", loadContext("server")),
     TE.chainFirst(({ ctx }) => TE.fromIOEither(initSentry(ctx.env.SENTRY_DSN))),
     TE.bind("app", ({ ctx }) => TE.right(makeApp(ctx))),
+    // Seeders are for PG-table reference data only; content data (events,
+    // actors, groups, media, links) is ingested through the API/MCP tools.
     TE.chainFirst(({ ctx }) => seedNations(ctx)),
-    TE.chainFirst(({ ctx }) => seedTartariaMaps(ctx)),
     TE.chainFirst(({ ctx }) => ensureConfigFoldersExist(ctx)),
     TE.mapLeft(ControllerError.report),
     TE.chain(({ ctx, app }) => {
