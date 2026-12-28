@@ -1,4 +1,5 @@
 export { ActorAvatarGrid } from "./ActorAvatarGrid.js";
+export { AuthorDashboard } from "./AuthorDashboard.js";
 export { BrowseListCard } from "./BrowseListCard.js";
 export { BrowseListGrid } from "./BrowseListGrid.js";
 export { BrowseListLayout } from "./BrowseListLayout.js";

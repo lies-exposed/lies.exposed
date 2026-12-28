@@ -23,9 +23,10 @@ import "@liexp/ui/assets/blocknote.css";
 export const App: React.FC<{ pathname: string }> = ({ pathname }) => {
   const theme = useTheme();
   const isDownSM = useMuiMediaQuery("min-width: 899px");
-  // Home route ("/") gets the design-spec HomeFooter; every other route keeps
-  // the global Footer. All routes share AppHeader.
-  const isHome = pathname === "/" || pathname === "";
+  // Home-style routes ("/" and the phase 7 "/author" dashboard) get the
+  // design-spec HomeFooter; every other route keeps the global Footer. All
+  // routes share AppHeader.
+  const isHome = pathname === "/" || pathname === "" || pathname === "/author";
 
   webLogger.debug.log(`App rendered ${pathname}`);
 
