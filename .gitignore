@@ -53,6 +53,8 @@ temp
 !.env.test
 !services/*/.env
 !services/storybook/.env.prod
+!services/api/.env.prod
+!services/api/.env.example
 *.tsbuildinfo
 
 # Imported csv

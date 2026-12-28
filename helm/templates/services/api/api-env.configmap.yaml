@@ -1,1 +1,1 @@
-{{ include "env.resources" (dict "name" "api-env" "namespace" .Release.Namespace "labels" (tuple . "api-env" | include "api.labels") "data" .Values.api.env) }}
+{{ include "env.resources" (dict "name" "api-env" "namespace" .Release.Namespace "labels" (tuple . "api-env" | include "api.labels") "data" (include "env.fromFile" (tuple . "config/env/api.env") | fromJson)) }}
