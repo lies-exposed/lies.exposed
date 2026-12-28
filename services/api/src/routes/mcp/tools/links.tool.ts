@@ -37,8 +37,8 @@ const linkToOutput = (link: LinkEntity) => ({
         type: typeof link.image === "string" ? undefined : link.image.type,
       }
     : undefined,
-  keywords: (link.keywords as { id: string }[]).map((k) => k.id),
-  events: (link.events as { id: string }[]).map((e) => e.id),
+  keywords: ((link.keywords ?? []) as { id: string }[]).map((k) => k.id),
+  events: ((link.events ?? []) as { id: string }[]).map((e) => e.id),
   createdAt: link.createdAt,
   updatedAt: link.updatedAt,
 });
