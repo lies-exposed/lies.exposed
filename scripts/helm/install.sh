@@ -6,7 +6,6 @@ name=lies-exposed
 namespace=prod
 kubeconfig=home-server
 
-cp -f ./services/api/.env.prod ./helm/config/env/api.env
 cp -f ./services/web/.env.prod ./helm/config/env/web.env
 cp -f ./services/admin/.env.prod ./helm/config/env/admin.env
 cp -f ./services/admin/.env.server.prod ./helm/config/env/admin.server.env

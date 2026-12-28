@@ -66,7 +66,7 @@ WEB_URL
 {{/*
 Parse a .env file into a JSON object. Blank lines and comments are skipped.
 
-Usage: {{ include "env.fromFile" (tuple . "config/env/api.env") | fromJson }}
+Usage: {{ include "env.fromFile" (tuple . "config/env/web.env") | fromJson }}
 */}}
 {{- define "env.fromFile" -}}
 {{- $scope := index . 0 -}}

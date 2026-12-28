@@ -9,12 +9,40 @@ admin:
   nginxConfPath: "/home/node/resources/nginx/admin.liex.dev"
 
 api:
-  # Informational only — no template consumes .Values.api.*; the effective DB config
-  # for the api service (which serves /mcp) lives in services/api/.env.prod (prod) and
-  # services/api/.env (dev), rendered into helm/config/env/api.env by scripts/helm/upgrade.sh.
-  dbHost: db.prod.svc.cluster.local
-  dbPort: 5432
-  mcpToken: "api-mcp-token-placeholder"
+  # Environment for the api service (serves the /mcp MCP tools). Rendered into the
+  # api-env ConfigMap/Secret by templates/services/api/api-env.configmap.yaml
+  # (env.resources puts public keys in the ConfigMap, everything else in a Secret).
+  # Non-secret defaults only: prod overrides and real credentials live in the
+  # gitignored helm/values.prod.yaml (home-lab pattern), layered over these by
+  # scripts/helm/upgrade.sh / install.sh. Dev overrides can go in the gitignored
+  # helm/values.default.yaml (used with --dev).
+  env:
+    DEBUG: "false"
+    DEBUG_COLORS: "false"
+    NODE_ENV: "production"
+    VIRTUAL_HOST: "api.liexp.dev"
+    VIRTUAL_PORT: "4010"
+    SERVER_HOST: "0.0.0.0"
+    SERVER_PORT: "4010"
+    DB_USERNAME: "liexp"
+    DB_PASSWORD: "change-me" # placeholder — real value in values.prod.yaml
+    DB_HOST: "db" # in-cluster service name; prod override: db.prod.svc.cluster.local
+    DB_PORT: "5432"
+    DB_DATABASE: "lies_exposed"
+    DB_SSL_MODE: "disable"
+    WEB_URL: "https://liexp.dev"
+    SPACE_BUCKET: "lies-exposed"
+    SPACE_ENDPOINT: "fra1.digitaloceanspaces.com"
+    SPACE_REGION: "fra1"
+    SPACE_USE_TLS: "true"
+    SPACE_ACCESS_KEY_ID: "space-access-key-id" # placeholder — real value in values.prod.yaml
+    SPACE_ACCESS_KEY_SECRET: "space-access-key-secret" # placeholder — real value in values.prod.yaml
+    REDIS_CONNECT: "redis://redis:6379"
+    REDIS_HOST: "redis"
+    GEO_CODE_BASE_URL: "https://geocode.maps.co"
+    GEO_CODE_API_KEY: "geo-code-api-key" # placeholder — real value in values.prod.yaml
+    DEFAULT_PAGE_SIZE: "20"
+    JWT_SECRET: "jwt-secret-placeholder" # placeholder — real value in values.prod.yaml
 
 worker:
   dbHost: db.liexp.dev
