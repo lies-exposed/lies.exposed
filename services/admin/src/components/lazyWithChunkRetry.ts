@@ -37,7 +37,12 @@ export const isChunkLoadErrorMessage = (message: string): boolean =>
 /** True when an error value is a browser chunk-load failure. */
 const isChunkLoadError = (error: unknown): boolean => {
   if (!error) return false;
-  const message = error instanceof Error ? error.message : String(error);
+  const message =
+    error instanceof Error
+      ? error.message
+      : typeof error === "string"
+        ? error
+        : String(error as { toString(): string });
   return (
     isChunkLoadErrorMessage(message) ||
     (error as { name?: string }).name === "ChunkLoadError"
@@ -98,4 +103,5 @@ export const lazyWithChunkRetry = <
   T extends React.ComponentType<any>,
 >(
   factory: () => Promise<{ default: T }>,
-): React.LazyExoticComponent<T> => React.lazy(() => importWithChunkRetry(factory));
+): React.LazyExoticComponent<T> =>
+  React.lazy(() => importWithChunkRetry(factory));
