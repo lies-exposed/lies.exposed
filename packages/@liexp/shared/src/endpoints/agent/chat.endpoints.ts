@@ -5,6 +5,7 @@ import {
   ChatResponse,
   ChatStreamEvent,
   ProvidersResponse,
+  ToolsResponse,
 } from "@liexp/io/lib/http/Chat.js";
 import { ListOutput, Output } from "@liexp/io/lib/http/Common/Output.js";
 import { Endpoint, ResourceEndpoints, StreamOutput } from "@ts-endpoint/core";
@@ -93,6 +94,21 @@ export const ListAgents = Endpoint({
   }),
 });
 
+export const ListTools = Endpoint({
+  Method: "GET",
+  getPath: () => "/chat/tools",
+  Input: {
+    Query: Schema.Struct({
+      // Filter by agent type (auto | platform | researcher). Omit for the
+      // default ("auto") tool set.
+      agent: Schema.optional(Schema.String),
+    }),
+  },
+  Output: Output(ToolsResponse).annotations({
+    title: "ToolsResponse",
+  }),
+});
+
 export const CompactConversation = Endpoint({
   Method: "POST",
   getPath: () => "/chat/compact",
@@ -119,6 +135,7 @@ export const chat = ResourceEndpoints({
     Stream: SendMessageStream,
     ListProviders,
     ListAgents,
+    ListTools,
     Compact: CompactConversation,
   },
 });

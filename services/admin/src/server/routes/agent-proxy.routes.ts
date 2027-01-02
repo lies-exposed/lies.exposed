@@ -792,4 +792,71 @@ export const registerAgentProxyRoutes = (
       });
     },
   );
+
+  /**
+   * GET /api/proxy/agent/tools
+   *
+   * Proxy the agent tool listing to the agent service.
+   * - Requires authentication (AdminRead permission)
+   * - Optional ?agent= filter (auto | platform | researcher)
+   */
+  router.get(
+    "/tools",
+    authenticationHandler([AdminRead.literals[0]])(ctx),
+    (req: Request, res: Response, next: NextFunction) => {
+      const correlationId = generateCorrelationId();
+
+      logger.info.log(
+        "Proxying tools list request (correlation: %s, user: %s, agent: %s)",
+        correlationId,
+        req.user?.id ?? "unknown",
+        (req.query.agent as string | undefined) ?? "default",
+      );
+
+      return pipe(
+        TE.fromIO(() => m2m.getToken()),
+        TE.chain(() =>
+          pipe(
+            agent.Chat.Custom.ListTools({
+              Query: {
+                agent: req.query.agent as string | undefined,
+              },
+            }),
+            TE.mapLeft((error) => {
+              logger.error.log(
+                "Agent service error fetching tools: %O (correlation: %s)",
+                error,
+                correlationId,
+              );
+              return error;
+            }),
+          ),
+        ),
+        TE.fold(
+          (_error: unknown) => () => {
+            res.status(500).json({
+              error: "Internal server error",
+              message: "Failed to fetch tools from agent",
+            });
+            return Promise.resolve();
+          },
+          (response) => () => {
+            logger.info.log(
+              "Tools list successful (correlation: %s)",
+              correlationId,
+            );
+            res.status(200).json(response);
+            return Promise.resolve();
+          },
+        ),
+      )().catch((e) => {
+        logger.error.log(
+          "Unexpected error in tools proxy: %O (correlation: %s)",
+          e,
+          correlationId,
+        );
+        next(e);
+      });
+    },
+  );
 };

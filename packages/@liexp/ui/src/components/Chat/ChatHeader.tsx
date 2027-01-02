@@ -28,6 +28,8 @@ interface ChatHeaderProps {
   onToggleFullSize?: () => void;
   onCompact?: () => void;
   isCompacting?: boolean;
+  /** Extra content rendered next to the title (e.g. the tools panel) */
+  headerExtra?: React.ReactNode;
   conversations?: ConversationItem[];
   onSelectConversation?: (conversationId: string) => void;
   activeConversationId?: string | null;
@@ -47,6 +49,7 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
   onToggleFullSize,
   onCompact,
   isCompacting,
+  headerExtra,
   conversations = [],
   onSelectConversation,
   activeConversationId,
@@ -118,6 +121,7 @@ export const ChatHeader: React.FC<ChatHeaderProps> = ({
           <Typography variant="h6" component="div">
             {title}
           </Typography>
+          {headerExtra}
           {onNewConversation && (
             <IconButton
               size="small"

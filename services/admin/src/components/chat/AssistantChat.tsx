@@ -369,6 +369,9 @@ const View: React.FC<ViewProps> = ({
         },
         getAuthToken: getAuthFromLocalStorage,
       }}
+      toolsPanel={{
+        getAuthToken: getAuthFromLocalStorage,
+      }}
       usedProvider={meta.usedProvider}
     />
   );

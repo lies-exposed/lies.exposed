@@ -5,6 +5,7 @@ import { AGENT_CONFIGS } from "@liexp/backend/lib/providers/ai/agent.factory.js"
 import { pipe } from "@liexp/core/lib/fp/index.js";
 import {
   type AgentInfo,
+  type AgentType,
   type AIProvider,
   type ProviderInfo,
 } from "@liexp/io/lib/http/Chat.js";
@@ -367,6 +368,22 @@ export const MakeListAgentsRoute: Route = (r, _ctx) => {
       },
       statusCode: 200 as const,
     });
+  });
+};
+
+export const MakeListToolsRoute: Route = (r, ctx) => {
+  AddEndpoint(r)(AgentEndpoints.Chat.Custom.ListTools, ({ query }) => {
+    const agent = query.agent as AgentType | undefined;
+    return pipe(
+      ctx.agentFactory.listTools(agent),
+      TE.mapLeft(ServerError.fromUnknown),
+      TE.map((data) => ({
+        body: {
+          data,
+        },
+        statusCode: 200 as const,
+      })),
+    );
   });
 };
 
