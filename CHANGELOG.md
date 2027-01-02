@@ -1,5 +1,25 @@
 # Changelog
 
+## [0.12.0](https://github.com/lies-exposed/lies.exposed/compare/lies.exposed@0.11.0...lies.exposed@0.12.0) (2027-01-02)
+
+
+### Features
+
+* **deploy:** adopt helmfile for the lies-exposed deploy (phase 1) ([#4402](https://github.com/lies-exposed/lies.exposed/issues/4402)) ([ea88bee](https://github.com/lies-exposed/lies.exposed/commit/ea88beec7228142f0279458d94c4e18f0aad2c06))
+* **ui:** phase 8 wrap-up — semantic event card links, accessible EventsTabs, Penpot alignment spec ([#4400](https://github.com/lies-exposed/lies.exposed/issues/4400)) ([301369c](https://github.com/lies-exposed/lies.exposed/commit/301369c98f4e79dd254042244d6cfa9a71f024f7))
+
+
+### Bug Fixes
+
+* **admin:** auto-resume chat runs that drop mid-reply ([#4364](https://github.com/lies-exposed/lies.exposed/issues/4364)) ([1306839](https://github.com/lies-exposed/lies.exposed/commit/1306839a59690a3fbb6243a3872ec56829a560a3))
+* **agent:** map gateway tool-loop guard errors to resumable chat errors (HOM-2031) ([#4375](https://github.com/lies-exposed/lies.exposed/issues/4375)) ([d55f678](https://github.com/lies-exposed/lies.exposed/commit/d55f678e4df5f2fbda1f4a48e7f05727515b757b))
+* **api:** graphene patent content convention docs and link handling fixes ([#4389](https://github.com/lies-exposed/lies.exposed/issues/4389)) ([3379527](https://github.com/lies-exposed/lies.exposed/commit/337952791c1a0cd6e79fd8dd85e6012c8eea9228))
+
+
+### Miscellaneous
+
+* **workspace:** right-size k8s services resources ([#4382](https://github.com/lies-exposed/lies.exposed/issues/4382)) ([d86ce4e](https://github.com/lies-exposed/lies.exposed/commit/d86ce4e02ec5f10e381c4327d6a3f68fe6a22bc8))
+
 ## [0.11.0](https://github.com/lies-exposed/lies.exposed/compare/lies.exposed@0.10.0...lies.exposed@0.11.0) (2026-12-22)
 
 

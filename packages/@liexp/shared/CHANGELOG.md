@@ -1,5 +1,23 @@
 # Changelog
 
+## [0.12.0](https://github.com/lies-exposed/lies.exposed/compare/lies.exposed@0.11.0...@liexp/shared@0.12.0) (2027-01-02)
+
+
+### Features
+
+* **chat:** list every tool the agent has available ([#4401](https://github.com/lies-exposed/lies.exposed/issues/4401)) ([345747a](https://github.com/lies-exposed/lies.exposed/commit/345747a71de1daa080a58fafedd79f1efed0601d))
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * dependencies
+    * @liexp/core bumped to 0.12.0
+    * @liexp/io bumped to 0.12.0
+  * devDependencies
+    * @liexp/eslint-config bumped to 0.12.0
+    * @liexp/test bumped to 0.12.0
+
 ## [0.11.0](https://github.com/lies-exposed/lies.exposed/compare/lies.exposed@0.10.0...@liexp/shared@0.11.0) (2026-12-22)
 
 

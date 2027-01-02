@@ -1,5 +1,36 @@
 # Changelog
 
+## [0.12.0](https://github.com/lies-exposed/lies.exposed/compare/lies.exposed@0.11.0...@liexp/ui@0.12.0) (2027-01-02)
+
+
+### Features
+
+* **chat:** list every tool the agent has available ([#4401](https://github.com/lies-exposed/lies.exposed/issues/4401)) ([345747a](https://github.com/lies-exposed/lies.exposed/commit/345747a71de1daa080a58fafedd79f1efed0601d))
+* phase 6 — stories and collections pages (HOM-2101) ([#4385](https://github.com/lies-exposed/lies.exposed/issues/4385)) ([b7e4efd](https://github.com/lies-exposed/lies.exposed/commit/b7e4efd1067db345a06e27271882d5579b9ca1f4))
+* **ui:** home foundations — DS token convergence, light variant, header heights, data states (HOM-2000 phase 1) ([#4377](https://github.com/lies-exposed/lies.exposed/issues/4377)) ([319befe](https://github.com/lies-exposed/lies.exposed/commit/319befeb77e8fd0ffeadcc0db90f8daffc684004))
+* **ui:** phase 3 actor and group detail pages on SplitPageTemplate ([#4379](https://github.com/lies-exposed/lies.exposed/issues/4379)) ([38c3a60](https://github.com/lies-exposed/lies.exposed/commit/38c3a60adea765538ef566293ae5bf04e98eeea5))
+* **ui:** phase 4 browse-list pages for actors, groups, keywords, areas ([#4381](https://github.com/lies-exposed/lies.exposed/issues/4381)) ([94abe06](https://github.com/lies-exposed/lies.exposed/commit/94abe06ccec00f28a55686cb6be175a4a9980604))
+* **ui:** phase 5 sources — media and links browse and detail pages ([#4383](https://github.com/lies-exposed/lies.exposed/issues/4383)) ([4f5fdbf](https://github.com/lies-exposed/lies.exposed/commit/4f5fdbf18085515e23e0dfc0ed212fe8ae7f1932))
+* **ui:** phase 8 wrap-up — semantic event card links, accessible EventsTabs, Penpot alignment spec ([#4400](https://github.com/lies-exposed/lies.exposed/issues/4400)) ([301369c](https://github.com/lies-exposed/lies.exposed/commit/301369c98f4e79dd254042244d6cfa9a71f024f7))
+* **web:** phase 2 (Events) — events explorer + event detail redesign ([#4378](https://github.com/lies-exposed/lies.exposed/issues/4378)) ([d95f38c](https://github.com/lies-exposed/lies.exposed/commit/d95f38cf6360f595bcbb178a425d99aaf39c36a9))
+* **web:** phase 7 signed-in screens (HOM-2103) ([#4386](https://github.com/lies-exposed/lies.exposed/issues/4386)) ([361decd](https://github.com/lies-exposed/lies.exposed/commit/361decd827e909e7d73b5212afa8ff7bd4447c99))
+
+
+### Bug Fixes
+
+* **ui:** normalize BlockNote initialContent block shapes ([#4367](https://github.com/lies-exposed/lies.exposed/issues/4367)) ([5b8928e](https://github.com/lies-exposed/lies.exposed/commit/5b8928e6002efdbfe4ead7f1c84295e5b54e86b1))
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * dependencies
+    * @liexp/core bumped to 0.12.0
+    * @liexp/io bumped to 0.12.0
+    * @liexp/shared bumped to 0.12.0
+  * devDependencies
+    * @liexp/eslint-config bumped to 0.12.0
+
 ## [0.11.0](https://github.com/lies-exposed/lies.exposed/compare/lies.exposed@0.10.0...@liexp/ui@0.11.0) (2026-12-22)
 
 

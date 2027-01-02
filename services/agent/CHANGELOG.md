@@ -1,5 +1,34 @@
 # Changelog
 
+## [0.12.0](https://github.com/lies-exposed/lies.exposed/compare/lies.exposed@0.11.0...agent@0.12.0) (2027-01-02)
+
+
+### Features
+
+* **chat:** list every tool the agent has available ([#4401](https://github.com/lies-exposed/lies.exposed/issues/4401)) ([345747a](https://github.com/lies-exposed/lies.exposed/commit/345747a71de1daa080a58fafedd79f1efed0601d))
+
+
+### Bug Fixes
+
+* **agent:** classify gateway tool-loop stops as clean resumable terminations (HOM-2030) ([#4374](https://github.com/lies-exposed/lies.exposed/issues/4374)) ([c1964d4](https://github.com/lies-exposed/lies.exposed/commit/c1964d4fabfc6f30e339189c62a34613dff1162b))
+* **agent:** handle chat stream aborts gracefully instead of raw errors ([#4369](https://github.com/lies-exposed/lies.exposed/issues/4369)) ([9fa50ed](https://github.com/lies-exposed/lies.exposed/commit/9fa50ed199aec89db729036a0704cc5c1609cf90))
+* **agent:** make loop-guard stops end resumable and close failed turns (HOM-2029) ([#4373](https://github.com/lies-exposed/lies.exposed/issues/4373)) ([f68c9b9](https://github.com/lies-exposed/lies.exposed/commit/f68c9b99330770c3cc79111d18da16f744f36fdd))
+* **agent:** map gateway tool-loop guard errors to resumable chat errors (HOM-2031) ([#4375](https://github.com/lies-exposed/lies.exposed/issues/4375)) ([d55f678](https://github.com/lies-exposed/lies.exposed/commit/d55f678e4df5f2fbda1f4a48e7f05727515b757b))
+* **agent:** steer api_find_actors toward varied, productive calls ([#4368](https://github.com/lies-exposed/lies.exposed/issues/4368)) ([e595413](https://github.com/lies-exposed/lies.exposed/commit/e59541392d7eb4fe55328f25f80d50b13f1c3579))
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * dependencies
+    * @liexp/backend bumped to 0.12.0
+    * @liexp/core bumped to 0.12.0
+    * @liexp/io bumped to 0.12.0
+    * @liexp/shared bumped to 0.12.0
+  * devDependencies
+    * @liexp/eslint-config bumped to 0.12.0
+    * @liexp/test bumped to 0.12.0
+
 ## [0.11.0](https://github.com/lies-exposed/lies.exposed/compare/lies.exposed@0.10.0...agent@0.11.0) (2026-12-22)
 
 
