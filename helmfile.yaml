@@ -1,0 +1,55 @@
+# helmfile — declarative wrapper around the lies-exposed helm chart.
+# Phase 1 of docs/plans/helmfile-migration.md: additive, alongside
+# scripts/helm/{upgrade,install}.sh (unchanged). The chart itself is untouched.
+#
+# Environments map to the old --dev flag:
+#   -e default  -> namespace liexp-dev on home-server (upgrade.sh --dev)
+#   -e prod     -> namespace prod        on home-server (upgrade.sh default)
+
+environments:
+  default:
+    values:
+      - namespace: liexp-dev
+  prod:
+    values:
+      - namespace: prod
+
+---
+
+helmDefaults:
+  kubeContext: home-server
+  takeOwnership: true # upgrade.sh passes --take-ownership
+  syncArgs:
+    - "--server-side=true" # helm 4.3.3: force-conflicts requires SSA on; "auto"
+    # would inherit client-side from the original install.
+    - "--force-conflicts" # helm 4 server-side apply; home-lab precedent.
+    # syncArgs, not args: `args` also reaches the helm-diff plugin, which
+    # rejects --force-conflicts and breaks `helmfile diff`.
+
+# Global prepare hooks run before any release renders (including template/diff).
+hooks:
+  - events: ["prepare"]
+    showlogs: true
+    command: "/bin/bash"
+    args: ["scripts/helm/hooks/hook-refuse-worktree.sh"]
+  - events: ["prepare"]
+    showlogs: true
+    command: "/bin/bash"
+    args: ["scripts/helm/hooks/hook-copy-env-files.sh"]
+
+releases:
+  - name: lies-exposed
+    namespace: "{{ .Values.namespace }}"
+    chart: ./helm
+    # `default` has no values.default.yaml; Warn keeps that renderable while
+    # the guard below makes a missing prod overlay fatal for `-e prod`.
+    missingFileHandler: Warn
+    values:
+      # Guard first: fails the prod render when the gitignored
+      # helm/values.prod.yaml is missing (home-lab pattern).
+      - ./helm/require-env-values.yaml.gotmpl
+      - ./helm/values.yaml
+      - ./helm/values.{{ .Environment.Name }}.yaml
+    cleanupOnFail: true
+    atomic: false
+    timeout: 600

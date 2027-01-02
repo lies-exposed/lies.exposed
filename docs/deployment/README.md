@@ -28,7 +28,7 @@ For production, deploy to Kubernetes using Helm charts:
 
 ```bash
 # Install/upgrade chart
-helm upgrade --install lies-exposed ./helm -f values.prod.yaml
+helm upgrade --install lies-exposed ./helm
 ```
 
 ## Service Ports
@@ -45,8 +45,17 @@ helm upgrade --install lies-exposed ./helm -f values.prod.yaml
 
 Each service requires environment configuration:
 
-- `.env` - Main environment variables
+- `.env.example` - Tracked template with placeholder values (copy to create a
+  real env file)
+- `.env` - Main environment variables (dev, tracked)
+- `.env.prod` - Production environment variables (gitignored, per-machine;
+  real credentials stay out of git — created from the `.env.example` template)
 - `.env.server` - Server-specific (for services with proxy)
+
+The Helm deploy scripts copy the prod env files into `helm/config/env/`
+(gitignored), where the chart's `env.fromFile`/`env.resources` helpers split
+them into a ConfigMap and a Secret per service. See
+[Helm Deployment](./helm.md) for details.
 
 Key configuration categories:
 - Database connection

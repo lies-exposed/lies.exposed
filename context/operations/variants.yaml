@@ -21,8 +21,8 @@ lies.exposed:
       value: "https://ai.lies.exposed/v1"
       note: Root-owned model files — update via API POST /models/edit/<name>, not SSH/scp
     - area: database
-      value: "No direct MCP access — use kubectl port-forward or Admin UI"
-      note: ""
+      value: "In-cluster Postgres (helm `db` service, release namespace); api/MCP DB target in the per-machine services/api/.env.prod (gitignored; template: services/api/.env.example), rendered into the api-env ConfigMap/Secret by scripts/helm/upgrade.sh + the chart"
+      note: "No direct MCP access — use kubectl port-forward or Admin UI. Dev DB target stays in services/api/.env (compose db.liexp.dev)."
     - area: agent-dns
       value: "Agent service needs restart after LocalAI pod restart"
       note: Docker/K8s DNS re-resolution issue

@@ -6,6 +6,19 @@ name=lies-exposed
 namespace=prod
 kubeconfig=home-server
 
+# Fail loud when the api env file is missing or still holds placeholder values,
+# so a missing env file can't produce empty Secrets (home-lab pattern).
+api_env=./services/api/.env.prod
+if [[ ! -f "$api_env" ]]; then
+  echo "install: missing env file: $api_env" >&2
+  echo "  see services/api/.env.example for the required keys" >&2
+  exit 1
+fi
+if grep -qiE '^[A-Za-z_][A-Za-z0-9_]*=.*(change-me|placeholder)' "$api_env"; then
+  echo "install: placeholder values left in $api_env — replace them with real values" >&2
+  exit 1
+fi
+
 cp -f ./services/api/.env.prod ./helm/config/env/api.env
 cp -f ./services/web/.env.prod ./helm/config/env/web.env
 cp -f ./services/admin/.env.prod ./helm/config/env/admin.env
@@ -52,4 +65,4 @@ helm install reloader stakater/reloader \
 helm install $name ./helm \
     --create-namespace --namespace $namespace \
     --kubeconfig ~/.kube/$kubeconfig \
-    -f ./helm/values.prod.yaml "${other_args[@]}"
+    "${other_args[@]}"

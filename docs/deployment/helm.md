@@ -30,7 +30,7 @@ helm/
 helm install lies-exposed ./helm -n prod
 
 # Upgrade existing deployment
-helm upgrade lies-exposed ./helm -n prod -f values.prod.yaml
+helm upgrade lies-exposed ./helm -n prod
 
 # Dry run to preview changes
 helm upgrade lies-exposed ./helm -n prod --dry-run
@@ -78,20 +78,25 @@ value is not sensitive. Consumers use `env.from`, which references both.
 
 ### Values Files
 
+A single `values.yaml` holds the non-secret chart defaults for every environment.
+Environment-specific configuration comes from per-service env files, which the
+deploy scripts (`scripts/helm/install.sh`, `scripts/helm/upgrade.sh`) copy into
+`helm/config/env/` (gitignored) at deploy time:
+
 ```bash
-# Default values
+# Chart defaults (tracked)
 values.yaml
 
-# Environment-specific
-values.dev.yaml
-values.staging.yaml
-values.prod.yaml
+# Environment config (staged into helm/config/env/ at deploy time)
+services/<service>/.env.example   # tracked template (placeholder values)
+services/<service>/.env           # dev (tracked)
+services/<service>/.env.prod      # prod (gitignored, per-machine)
 ```
 
 ### Common Overrides
 
 ```yaml
-# values.prod.yaml
+# Example overrides layered over values.yaml (helm -f <file>)
 api:
   replicas: 3
   resources:
