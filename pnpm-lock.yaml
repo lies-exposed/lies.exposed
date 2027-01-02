@@ -530,8 +530,8 @@ importers:
   packages/@liexp/eslint-config:
     dependencies:
       globals:
-        specifier: ^17.6.0
-        version: 17.6.0
+        specifier: ^17.15.1
+        version: 17.15.1
     devDependencies:
       '@eslint/js':
         specifier: ^10.0.1
@@ -7670,8 +7670,8 @@ packages:
     resolution: {integrity: sha512-1pgFdhK3J2LeM+dVf2Pd424yHx2ou338lC0ErNP2hPx4j8eW1Sp0XqSjNxtk6Tc4Kr5wlWtSvz8cn2yb7/SG/w==}
     engines: {node: '>=20'}
 
-  globals@17.6.0:
-    resolution: {integrity: sha512-sepffkT8stwnIYbsMBpoCHJuJM5l98FUF2AnE07hfvE0m/qp3R586hw4jF4uadbhvg1ooIdzuu7CsfD2jzCaNA==}
+  globals@17.15.1:
+    resolution: {integrity: sha512-F38EYmQkyFjZRJYF47oJBW7OrGX7bwqDeMJVty5FjcsaP7yxt32w+cx+4unNrLBwfkGTiyDu1S+cHj+/ZL+7gQ==}
     engines: {node: '>=18'}
 
   globalthis@1.0.4:
@@ -16594,7 +16594,7 @@ snapshots:
     dependencies:
       ini: 6.0.0
 
-  globals@17.6.0: {}
+  globals@17.15.1: {}
 
   globalthis@1.0.4:
     dependencies:
