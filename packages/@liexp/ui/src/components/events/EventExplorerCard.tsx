@@ -24,6 +24,11 @@ export interface EventExplorerCardProps {
   event: SearchEvent.SearchEvent;
   /** "grid" = explorer grid card; "timeline" = dated timeline row. */
   variant?: "grid" | "timeline";
+  /**
+   * Optional client-side navigation handler. When provided, the card anchor's
+   * default navigation is prevented and this handler takes over (callers
+   * typically `navigate(...)`). When omitted, the anchor navigates natively.
+   */
   onEventClick?: (e: SearchEvent.SearchEvent) => void;
   onKeywordClick?: (id: string) => void;
 }
@@ -50,6 +55,12 @@ const cardImage = (
  * coral vertical rule; grid variant is a plain card. Both are single
  * clickable surfaces (the whole card is the link) with a focus-visible
  * ring for keyboard users.
+ *
+ * Semantics (phase 8 follow-up, WCAG 2.1 AA): the card action is a real
+ * anchor (`<a href="/events/:id">`), so middle-click / open-in-new-tab and
+ * the accessible link role work; `onEventClick` remains available for
+ * consumers that navigate client-side. Keyword pills stop propagation so
+ * activating one filters without navigating to the event.
  */
 const EventExplorerCard: React.FC<EventExplorerCardProps> = ({
   event,
@@ -82,7 +93,14 @@ const EventExplorerCard: React.FC<EventExplorerCardProps> = ({
       }}
     >
       <CardActionArea
-        onClick={() => onEventClick?.(event)}
+        component="a"
+        href={`/events/${event.id}`}
+        onClick={(e: React.MouseEvent<HTMLAnchorElement>) => {
+          if (onEventClick) {
+            e.preventDefault();
+            onEventClick(event);
+          }
+        }}
         sx={{
           borderRadius: t.radii.lg,
           "&:focus-visible": {
@@ -184,7 +202,14 @@ const EventExplorerCard: React.FC<EventExplorerCardProps> = ({
                   text={k.tag}
                   colorIndex={i}
                   onClick={
-                    onKeywordClick ? () => onKeywordClick(k.id) : undefined
+                    onKeywordClick
+                      ? (e: React.MouseEvent) => {
+                          // Keyword pill activates its filter without
+                          // triggering the card's semantic link.
+                          e.stopPropagation();
+                          onKeywordClick(k.id);
+                        }
+                      : undefined
                   }
                 />
               ))}

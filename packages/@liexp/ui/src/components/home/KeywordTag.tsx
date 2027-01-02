@@ -7,7 +7,8 @@ export interface KeywordTagProps {
   text: string;
   /** Palette index (keyword.1..6); cycled when omitted via `colorIndex % 6`. */
   colorIndex?: number;
-  onClick?: () => void;
+  /** Click handler; receives the DOM event (stopPropagation available). */
+  onClick?: (e: React.MouseEvent) => void;
   style?: React.CSSProperties;
   /** Accessible label (phase 4: e.g. "Keyword climate"). Defaults to text. */
   ariaLabel?: string;
