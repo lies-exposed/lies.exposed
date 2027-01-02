@@ -26,8 +26,11 @@ export function a11yProps(index: number): {
   id: string;
   "aria-controls": string;
 } {
+  // Ids match TabPanel (`simple-tab-${index}` / `simple-tabpanel-${index}`)
+  // so tab → tabpanel wiring resolves for both the MUI Tabs path and the
+  // pill EventsTabs renderer (phase 8 follow-up).
   return {
-    id: `tab-${index}`,
-    "aria-controls": `tabpanel-${index}`,
+    id: `simple-tab-${index}`,
+    "aria-controls": `simple-tabpanel-${index}`,
   };
 }
