@@ -24,16 +24,13 @@ interface HTTPProviderContext {
 }
 
 /**
- * Agent factory for creating agents on-demand with type + provider overrides.
+ * Agent factory: creates agents on-demand with type + provider overrides and
+ * exposes the bound tool listing (GetAgentFactory in @liexp/backend).
  * The factory caches compiled agents (and their checkpointers) per type +
  * provider config, so it is the single source for both default chat ("auto")
  * and provider-overridden requests.
  */
-/**
- * Agent factory: creates agents on-demand with type + provider overrides and
- * exposes the bound tool listing (GetAgentFactory in @liexp/backend).
- */
-export type AgentFactory = ((
+type AgentFactory = ((
   agentType?: AgentType,
   override?: ProviderConfigOverride,
 ) => TaskEither<ServerError, Agent>) & {
