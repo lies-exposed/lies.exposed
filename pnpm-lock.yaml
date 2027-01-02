@@ -277,7 +277,7 @@ importers:
         version: 3.3.0
       '@langchain/langgraph':
         specifier: ^1.4.18
-        version: 1.8.2(@langchain/core@1.5.7(@opentelemetry/api@1.9.1)(openai@7.71.0(@aws-sdk/credential-provider-node@3.973.2)(@smithy/signature-v4@5.7.6)(undici@7.30.2)(ws@8.23.0)(zod@4.6.7))(ws@8.23.0))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(zod@4.6.7)
+        version: 1.8.2(@langchain/core@1.5.7(@opentelemetry/api@1.9.1)(openai@7.71.0(@aws-sdk/credential-provider-node@3.973.2)(@smithy/signature-v4@5.7.6)(undici@7.30.2)(ws@8.23.4)(zod@4.6.7))(ws@8.23.4))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(zod@4.6.7)
       '@liexp/core':
         specifier: workspace:*
         version: link:../core
@@ -295,7 +295,7 @@ importers:
         version: file:patches/ts-endpoint-core-0.1.0.tgz(fp-ts@2.16.11)
       '@ts-endpoint/resource-client':
         specifier: file:../../../patches/ts-endpoint-resource-client-0.1.0.tgz
-        version: file:patches/ts-endpoint-resource-client-0.1.0.tgz(axios@1.21.0(debug@4.4.3))(fp-ts@2.16.11)
+        version: file:patches/ts-endpoint-resource-client-0.1.0.tgz(axios@1.22.0(debug@4.4.3))(fp-ts@2.16.11)
       brave-search:
         specifier: ^0.9.0
         version: 0.9.0(debug@4.4.3)
@@ -362,19 +362,19 @@ importers:
         version: 0.5.17
       '@langchain/anthropic':
         specifier: ^1.6.12
-        version: 1.6.12(@langchain/core@1.5.7(@opentelemetry/api@1.9.1)(openai@7.71.0(@aws-sdk/credential-provider-node@3.973.2)(@smithy/signature-v4@5.7.6)(undici@7.30.2)(ws@8.23.0)(zod@4.6.7))(ws@8.23.0))
+        version: 1.6.12(@langchain/core@1.5.7(@opentelemetry/api@1.9.1)(openai@7.71.0(@aws-sdk/credential-provider-node@3.973.2)(@smithy/signature-v4@5.7.6)(undici@7.30.2)(ws@8.23.4)(zod@4.6.7))(ws@8.23.4))
       '@langchain/core':
         specifier: ^1.5.2
-        version: 1.5.7(@opentelemetry/api@1.9.1)(openai@7.71.0(@aws-sdk/credential-provider-node@3.973.2)(@smithy/signature-v4@5.7.6)(undici@7.30.2)(ws@8.23.0)(zod@4.6.7))(ws@8.23.0)
+        version: 1.5.7(@opentelemetry/api@1.9.1)(openai@7.71.0(@aws-sdk/credential-provider-node@3.973.2)(@smithy/signature-v4@5.7.6)(undici@7.30.2)(ws@8.23.4)(zod@4.6.7))(ws@8.23.4)
       '@langchain/mcp-adapters':
         specifier: ^2.0.3
-        version: 2.0.3(@langchain/core@1.5.7(@opentelemetry/api@1.9.1)(openai@7.71.0(@aws-sdk/credential-provider-node@3.973.2)(@smithy/signature-v4@5.7.6)(undici@7.30.2)(ws@8.23.0)(zod@4.6.7))(ws@8.23.0))(@langchain/langgraph@1.8.2(@langchain/core@1.5.7(@opentelemetry/api@1.9.1)(openai@7.71.0(@aws-sdk/credential-provider-node@3.973.2)(@smithy/signature-v4@5.7.6)(undici@7.30.2)(ws@8.23.0)(zod@4.6.7))(ws@8.23.0))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(zod@4.6.7))
+        version: 2.0.3(@langchain/core@1.5.7(@opentelemetry/api@1.9.1)(openai@7.71.0(@aws-sdk/credential-provider-node@3.973.2)(@smithy/signature-v4@5.7.6)(undici@7.30.2)(ws@8.23.4)(zod@4.6.7))(ws@8.23.4))(@langchain/langgraph@1.8.2(@langchain/core@1.5.7(@opentelemetry/api@1.9.1)(openai@7.71.0(@aws-sdk/credential-provider-node@3.973.2)(@smithy/signature-v4@5.7.6)(undici@7.30.2)(ws@8.23.4)(zod@4.6.7))(ws@8.23.4))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(zod@4.6.7))
       '@langchain/openai':
         specifier: ^1.9.1
-        version: 1.9.1(@aws-sdk/credential-provider-node@3.973.2)(@langchain/core@1.5.7(@opentelemetry/api@1.9.1)(openai@7.71.0(@aws-sdk/credential-provider-node@3.973.2)(@smithy/signature-v4@5.7.6)(undici@7.30.2)(ws@8.23.0)(zod@4.6.7))(ws@8.23.0))(@smithy/signature-v4@5.7.6)(undici@7.30.2)(ws@8.23.0)
+        version: 1.9.1(@aws-sdk/credential-provider-node@3.973.2)(@langchain/core@1.5.7(@opentelemetry/api@1.9.1)(openai@7.71.0(@aws-sdk/credential-provider-node@3.973.2)(@smithy/signature-v4@5.7.6)(undici@7.30.2)(ws@8.23.4)(zod@4.6.7))(ws@8.23.4))(@smithy/signature-v4@5.7.6)(undici@7.30.2)(ws@8.23.4)
       '@langchain/xai':
         specifier: ^1.5.13
-        version: 1.5.13(@aws-sdk/credential-provider-node@3.973.2)(@langchain/core@1.5.7(@opentelemetry/api@1.9.1)(openai@7.71.0(@aws-sdk/credential-provider-node@3.973.2)(@smithy/signature-v4@5.7.6)(undici@7.30.2)(ws@8.23.0)(zod@4.6.7))(ws@8.23.0))(@smithy/signature-v4@5.7.6)(undici@7.30.2)(ws@8.23.0)
+        version: 1.5.13(@aws-sdk/credential-provider-node@3.973.2)(@langchain/core@1.5.7(@opentelemetry/api@1.9.1)(openai@7.71.0(@aws-sdk/credential-provider-node@3.973.2)(@smithy/signature-v4@5.7.6)(undici@7.30.2)(ws@8.23.4)(zod@4.6.7))(ws@8.23.4))(@smithy/signature-v4@5.7.6)(undici@7.30.2)(ws@8.23.4)
       '@liexp/eslint-config':
         specifier: workspace:*
         version: link:../eslint-config
@@ -400,8 +400,8 @@ importers:
         specifier: npm:typescript@^7.0.2
         version: typescript@7.0.2
       axios:
-        specifier: ^1.21.0
-        version: 1.21.0(debug@4.4.3)
+        specifier: ^1.22.0
+        version: 1.22.0(debug@4.4.3)
       debug:
         specifier: ^4.4.0
         version: 4.4.3
@@ -431,7 +431,7 @@ importers:
         version: 6.0.0
       langchain:
         specifier: ^1.6.14
-        version: 1.6.14(@langchain/core@1.5.7(@opentelemetry/api@1.9.1)(openai@7.71.0(@aws-sdk/credential-provider-node@3.973.2)(@smithy/signature-v4@5.7.6)(undici@7.30.2)(ws@8.23.0)(zod@4.6.7))(ws@8.23.0))(@opentelemetry/api@1.9.1)(openai@7.71.0(@aws-sdk/credential-provider-node@3.973.2)(@smithy/signature-v4@5.7.6)(undici@7.30.2)(ws@8.23.0)(zod@4.6.7))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(ws@8.23.0)
+        version: 1.6.14(@langchain/core@1.5.7(@opentelemetry/api@1.9.1)(openai@7.71.0(@aws-sdk/credential-provider-node@3.973.2)(@smithy/signature-v4@5.7.6)(undici@7.30.2)(ws@8.23.4)(zod@4.6.7))(ws@8.23.4))(@opentelemetry/api@1.9.1)(openai@7.71.0(@aws-sdk/credential-provider-node@3.973.2)(@smithy/signature-v4@5.7.6)(undici@7.30.2)(ws@8.23.4)(zod@4.6.7))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(ws@8.23.4)
       msw:
         specifier: ^3.0.10
         version: 3.0.10(@types/node@26.6.12)(@typescript/typescript6@6.0.2)(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1))
@@ -629,10 +629,10 @@ importers:
         version: file:patches/ts-endpoint-core-0.1.0.tgz(fp-ts@2.16.11)
       '@ts-endpoint/react-admin':
         specifier: file:../../../patches/ts-endpoint-react-admin-0.1.0.tgz
-        version: file:patches/ts-endpoint-react-admin-0.1.0.tgz(axios@1.21.0(debug@4.4.3))(fp-ts@2.16.11)(react-admin@5.15.9(@mui/system@7.3.11(@emotion/react@11.14.0(@types/react@19.3.0)(react@19.3.1))(@emotion/styled@11.14.1(@emotion/react@11.14.0(@types/react@19.3.0)(react@19.3.1))(@types/react@19.3.0)(react@19.3.1))(@types/react@19.3.0)(react@19.3.1))(@mui/utils@7.3.11(@types/react@19.3.0)(react@19.3.1))(@types/react@19.3.0)(csstype@3.2.3)(react-dom@19.3.1(react@19.3.1))(react-is@19.2.8)(react@19.3.1))
+        version: file:patches/ts-endpoint-react-admin-0.1.0.tgz(axios@1.22.0(debug@4.4.3))(fp-ts@2.16.11)(react-admin@5.15.9(@mui/system@7.3.11(@emotion/react@11.14.0(@types/react@19.3.0)(react@19.3.1))(@emotion/styled@11.14.1(@emotion/react@11.14.0(@types/react@19.3.0)(react@19.3.1))(@types/react@19.3.0)(react@19.3.1))(@types/react@19.3.0)(react@19.3.1))(@mui/utils@7.3.11(@types/react@19.3.0)(react@19.3.1))(@types/react@19.3.0)(csstype@3.2.3)(react-dom@19.3.1(react@19.3.1))(react-is@19.2.8)(react@19.3.1))
       '@ts-endpoint/tanstack-query':
         specifier: file:../../../patches/ts-endpoint-tanstack-query-0.1.0.tgz
-        version: file:patches/ts-endpoint-tanstack-query-0.1.0.tgz(axios@1.21.0(debug@4.4.3))(fp-ts@2.16.11)
+        version: file:patches/ts-endpoint-tanstack-query-0.1.0.tgz(axios@1.22.0(debug@4.4.3))(fp-ts@2.16.11)
       '@visx/network':
         specifier: ^3
         version: 3.12.0(react@19.3.1)
@@ -644,13 +644,13 @@ importers:
         version: 4.4.3
       langchain:
         specifier: ^1
-        version: 1.6.14(@langchain/core@1.5.7(@opentelemetry/api@1.9.1)(openai@7.71.0(@aws-sdk/credential-provider-node@3.973.2)(@smithy/signature-v4@5.7.6)(undici@7.30.2)(ws@8.23.0)(zod@4.6.7))(ws@8.23.0))(@opentelemetry/api@1.9.1)(openai@7.71.0(@aws-sdk/credential-provider-node@3.973.2)(@smithy/signature-v4@5.7.6)(undici@7.30.2)(ws@8.23.0)(zod@4.6.7))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(ws@8.23.0)
+        version: 1.6.14(@langchain/core@1.5.7(@opentelemetry/api@1.9.1)(openai@7.71.0(@aws-sdk/credential-provider-node@3.973.2)(@smithy/signature-v4@5.7.6)(undici@7.30.2)(ws@8.23.4)(zod@4.6.7))(ws@8.23.4))(@opentelemetry/api@1.9.1)(openai@7.71.0(@aws-sdk/credential-provider-node@3.973.2)(@smithy/signature-v4@5.7.6)(undici@7.30.2)(ws@8.23.4)(zod@4.6.7))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(ws@8.23.4)
       lodash:
         specifier: ^4.18.1
         version: 4.18.1
       openai:
         specifier: ^7
-        version: 7.71.0(@aws-sdk/credential-provider-node@3.973.2)(@smithy/signature-v4@5.7.6)(undici@7.30.2)(ws@8.23.0)(zod@4.6.7)
+        version: 7.71.0(@aws-sdk/credential-provider-node@3.973.2)(@smithy/signature-v4@5.7.6)(undici@7.30.2)(ws@8.23.4)(zod@4.6.7)
       page-metadata-parser:
         specifier: ^1.1.4
         version: 1.1.4
@@ -692,8 +692,8 @@ importers:
         specifier: npm:typescript@^7.0.2
         version: typescript@7.0.2
       axios:
-        specifier: ^1.21.0
-        version: 1.21.0(debug@4.4.3)
+        specifier: ^1.22.0
+        version: 1.22.0(debug@4.4.3)
       effect:
         specifier: ^3.22.1
         version: 3.22.1
@@ -832,13 +832,13 @@ importers:
         version: file:patches/ts-endpoint-core-0.1.0.tgz(fp-ts@2.16.11)
       '@ts-endpoint/react-admin':
         specifier: file:../../../patches/ts-endpoint-react-admin-0.1.0.tgz
-        version: file:patches/ts-endpoint-react-admin-0.1.0.tgz(axios@1.21.0(debug@4.4.3))(fp-ts@2.16.11)(react-admin@5.15.9(@mui/system@7.3.11(@emotion/react@11.14.0(@types/react@19.3.0)(react@19.3.1))(@emotion/styled@11.14.1(@emotion/react@11.14.0(@types/react@19.3.0)(react@19.3.1))(@types/react@19.3.0)(react@19.3.1))(@types/react@19.3.0)(react@19.3.1))(@mui/utils@7.3.11(@types/react@19.3.0)(react@19.3.1))(@types/react@19.3.0)(csstype@3.2.3)(react-dom@19.3.1(react@19.3.1))(react-is@19.2.8)(react@19.3.1))
+        version: file:patches/ts-endpoint-react-admin-0.1.0.tgz(axios@1.22.0(debug@4.4.3))(fp-ts@2.16.11)(react-admin@5.15.9(@mui/system@7.3.11(@emotion/react@11.14.0(@types/react@19.3.0)(react@19.3.1))(@emotion/styled@11.14.1(@emotion/react@11.14.0(@types/react@19.3.0)(react@19.3.1))(@types/react@19.3.0)(react@19.3.1))(@types/react@19.3.0)(react@19.3.1))(@mui/utils@7.3.11(@types/react@19.3.0)(react@19.3.1))(@types/react@19.3.0)(csstype@3.2.3)(react-dom@19.3.1(react@19.3.1))(react-is@19.2.8)(react@19.3.1))
       '@ts-endpoint/resource-client':
         specifier: file:../../../patches/ts-endpoint-resource-client-0.1.0.tgz
-        version: file:patches/ts-endpoint-resource-client-0.1.0.tgz(axios@1.21.0(debug@4.4.3))(fp-ts@2.16.11)
+        version: file:patches/ts-endpoint-resource-client-0.1.0.tgz(axios@1.22.0(debug@4.4.3))(fp-ts@2.16.11)
       '@ts-endpoint/tanstack-query':
         specifier: file:../../../patches/ts-endpoint-tanstack-query-0.1.0.tgz
-        version: file:patches/ts-endpoint-tanstack-query-0.1.0.tgz(axios@1.21.0(debug@4.4.3))(fp-ts@2.16.11)
+        version: file:patches/ts-endpoint-tanstack-query-0.1.0.tgz(axios@1.22.0(debug@4.4.3))(fp-ts@2.16.11)
       '@visx/axis':
         specifier: ^3.12.0
         version: 3.12.0(react@19.3.1)
@@ -1048,8 +1048,8 @@ importers:
         specifier: npm:typescript@^7.0.2
         version: typescript@7.0.2
       axios:
-        specifier: ^1.21.0
-        version: 1.21.0(debug@4.4.3)
+        specifier: ^1.22.0
+        version: 1.22.0(debug@4.4.3)
       effect:
         specifier: ^3.22.1
         version: 3.22.1
@@ -1064,7 +1064,7 @@ importers:
         version: 30.1.3(@noble/hashes@1.8.0)
       openai:
         specifier: ^7.71.0
-        version: 7.71.0(@aws-sdk/credential-provider-node@3.973.2)(@smithy/signature-v4@5.7.6)(undici@8.12.3)(ws@8.23.0)(zod@4.6.7)
+        version: 7.71.0(@aws-sdk/credential-provider-node@3.973.2)(@smithy/signature-v4@5.7.6)(undici@8.12.3)(ws@8.23.4)(zod@4.6.7)
       typescript:
         specifier: npm:@typescript/typescript6@^6.0.2
         version: '@typescript/typescript6@6.0.2'
@@ -1115,10 +1115,10 @@ importers:
         version: 16.3.3(@testing-library/dom@10.4.1)(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@ts-endpoint/react-admin':
         specifier: file:../../patches/ts-endpoint-react-admin-0.1.0.tgz
-        version: file:patches/ts-endpoint-react-admin-0.1.0.tgz(axios@1.21.0(debug@4.4.3))(fp-ts@2.16.11)(react-admin@5.15.9(@mui/system@7.3.11(@emotion/react@11.14.0(@types/react@19.3.0)(react@19.3.1))(@emotion/styled@11.14.1(@emotion/react@11.14.0(@types/react@19.3.0)(react@19.3.1))(@types/react@19.3.0)(react@19.3.1))(@types/react@19.3.0)(react@19.3.1))(@mui/utils@7.3.11(@types/react@19.3.0)(react@19.3.1))(@types/react@19.3.0)(csstype@3.2.3)(react-dom@19.3.1(react@19.3.1))(react-is@19.2.8)(react@19.3.1))
+        version: file:patches/ts-endpoint-react-admin-0.1.0.tgz(axios@1.22.0(debug@4.4.3))(fp-ts@2.16.11)(react-admin@5.15.9(@mui/system@7.3.11(@emotion/react@11.14.0(@types/react@19.3.0)(react@19.3.1))(@emotion/styled@11.14.1(@emotion/react@11.14.0(@types/react@19.3.0)(react@19.3.1))(@types/react@19.3.0)(react@19.3.1))(@types/react@19.3.0)(react@19.3.1))(@mui/utils@7.3.11(@types/react@19.3.0)(react@19.3.1))(@types/react@19.3.0)(csstype@3.2.3)(react-dom@19.3.1(react@19.3.1))(react-is@19.2.8)(react@19.3.1))
       '@ts-endpoint/resource-client':
         specifier: file:../../patches/ts-endpoint-resource-client-0.1.0.tgz
-        version: file:patches/ts-endpoint-resource-client-0.1.0.tgz(axios@1.21.0(debug@4.4.3))(fp-ts@2.16.11)
+        version: file:patches/ts-endpoint-resource-client-0.1.0.tgz(axios@1.22.0(debug@4.4.3))(fp-ts@2.16.11)
       cors:
         specifier: ^2.8.5
         version: 2.8.6
@@ -1227,16 +1227,16 @@ importers:
         version: 1.0.5(zod@4.6.7)
       '@langchain/anthropic':
         specifier: ^1.6.12
-        version: 1.6.12(@langchain/core@1.5.7(@opentelemetry/api@1.9.1)(openai@7.71.0(@aws-sdk/credential-provider-node@3.973.2)(@smithy/signature-v4@5.7.6)(undici@7.30.2)(ws@8.23.0)(zod@4.6.7))(ws@8.23.0))
+        version: 1.6.12(@langchain/core@1.5.7(@opentelemetry/api@1.9.1)(openai@7.71.0(@aws-sdk/credential-provider-node@3.973.2)(@smithy/signature-v4@5.7.6)(undici@7.30.2)(ws@8.23.4)(zod@4.6.7))(ws@8.23.4))
       '@langchain/mcp-adapters':
         specifier: ^2.0.3
-        version: 2.0.3(@langchain/core@1.5.7(@opentelemetry/api@1.9.1)(openai@7.71.0(@aws-sdk/credential-provider-node@3.973.2)(@smithy/signature-v4@5.7.6)(undici@7.30.2)(ws@8.23.0)(zod@4.6.7))(ws@8.23.0))(@langchain/langgraph@1.8.2(@langchain/core@1.5.7(@opentelemetry/api@1.9.1)(openai@7.71.0(@aws-sdk/credential-provider-node@3.973.2)(@smithy/signature-v4@5.7.6)(undici@7.30.2)(ws@8.23.0)(zod@4.6.7))(ws@8.23.0))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(zod@4.6.7))
+        version: 2.0.3(@langchain/core@1.5.7(@opentelemetry/api@1.9.1)(openai@7.71.0(@aws-sdk/credential-provider-node@3.973.2)(@smithy/signature-v4@5.7.6)(undici@7.30.2)(ws@8.23.4)(zod@4.6.7))(ws@8.23.4))(@langchain/langgraph@1.8.2(@langchain/core@1.5.7(@opentelemetry/api@1.9.1)(openai@7.71.0(@aws-sdk/credential-provider-node@3.973.2)(@smithy/signature-v4@5.7.6)(undici@7.30.2)(ws@8.23.4)(zod@4.6.7))(ws@8.23.4))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(zod@4.6.7))
       '@langchain/openai':
         specifier: ^1.9.1
-        version: 1.9.1(@aws-sdk/credential-provider-node@3.973.2)(@langchain/core@1.5.7(@opentelemetry/api@1.9.1)(openai@7.71.0(@aws-sdk/credential-provider-node@3.973.2)(@smithy/signature-v4@5.7.6)(undici@7.30.2)(ws@8.23.0)(zod@4.6.7))(ws@8.23.0))(@smithy/signature-v4@5.7.6)(undici@7.30.2)(ws@8.23.0)
+        version: 1.9.1(@aws-sdk/credential-provider-node@3.973.2)(@langchain/core@1.5.7(@opentelemetry/api@1.9.1)(openai@7.71.0(@aws-sdk/credential-provider-node@3.973.2)(@smithy/signature-v4@5.7.6)(undici@7.30.2)(ws@8.23.4)(zod@4.6.7))(ws@8.23.4))(@smithy/signature-v4@5.7.6)(undici@7.30.2)(ws@8.23.4)
       '@langchain/xai':
         specifier: ^1.5.13
-        version: 1.5.13(@aws-sdk/credential-provider-node@3.973.2)(@langchain/core@1.5.7(@opentelemetry/api@1.9.1)(openai@7.71.0(@aws-sdk/credential-provider-node@3.973.2)(@smithy/signature-v4@5.7.6)(undici@7.30.2)(ws@8.23.0)(zod@4.6.7))(ws@8.23.0))(@smithy/signature-v4@5.7.6)(undici@7.30.2)(ws@8.23.0)
+        version: 1.5.13(@aws-sdk/credential-provider-node@3.973.2)(@langchain/core@1.5.7(@opentelemetry/api@1.9.1)(openai@7.71.0(@aws-sdk/credential-provider-node@3.973.2)(@smithy/signature-v4@5.7.6)(undici@7.30.2)(ws@8.23.4)(zod@4.6.7))(ws@8.23.4))(@smithy/signature-v4@5.7.6)(undici@7.30.2)(ws@8.23.4)
       '@liexp/backend':
         specifier: workspace:*
         version: link:../../packages/@liexp/backend
@@ -1257,10 +1257,10 @@ importers:
         version: file:patches/ts-endpoint-express-0.1.0.tgz(express@5.2.1)(fp-ts@2.16.11)
       '@ts-endpoint/resource-client':
         specifier: file:../../patches/ts-endpoint-resource-client-0.1.0.tgz
-        version: file:patches/ts-endpoint-resource-client-0.1.0.tgz(axios@1.21.0(debug@4.4.3))(fp-ts@2.16.11)
+        version: file:patches/ts-endpoint-resource-client-0.1.0.tgz(axios@1.22.0(debug@4.4.3))(fp-ts@2.16.11)
       axios:
-        specifier: ^1.21.0
-        version: 1.21.0(debug@4.4.3)
+        specifier: ^1.22.0
+        version: 1.22.0(debug@4.4.3)
       brave-search:
         specifier: ^0.9.0
         version: 0.9.0(debug@4.4.3)
@@ -1281,7 +1281,7 @@ importers:
         version: 2.16.11
       langchain:
         specifier: ^1.6.14
-        version: 1.6.14(@langchain/core@1.5.7(@opentelemetry/api@1.9.1)(openai@7.71.0(@aws-sdk/credential-provider-node@3.973.2)(@smithy/signature-v4@5.7.6)(undici@7.30.2)(ws@8.23.0)(zod@4.6.7))(ws@8.23.0))(@opentelemetry/api@1.9.1)(openai@7.71.0(@aws-sdk/credential-provider-node@3.973.2)(@smithy/signature-v4@5.7.6)(undici@7.30.2)(ws@8.23.0)(zod@4.6.7))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(ws@8.23.0)
+        version: 1.6.14(@langchain/core@1.5.7(@opentelemetry/api@1.9.1)(openai@7.71.0(@aws-sdk/credential-provider-node@3.973.2)(@smithy/signature-v4@5.7.6)(undici@7.30.2)(ws@8.23.4)(zod@4.6.7))(ws@8.23.4))(@opentelemetry/api@1.9.1)(openai@7.71.0(@aws-sdk/credential-provider-node@3.973.2)(@smithy/signature-v4@5.7.6)(undici@7.30.2)(ws@8.23.4)(zod@4.6.7))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(ws@8.23.4)
       prompts:
         specifier: ^2.4.2
         version: 2.4.2
@@ -1354,13 +1354,13 @@ importers:
         version: 3.1197.0
       '@langchain/core':
         specifier: ^1.5.2
-        version: 1.5.7(@opentelemetry/api@1.9.1)(openai@7.71.0(@aws-sdk/credential-provider-node@3.973.2)(@smithy/signature-v4@5.7.6)(undici@7.30.2)(ws@8.23.0)(zod@4.6.7))(ws@8.23.0)
+        version: 1.5.7(@opentelemetry/api@1.9.1)(openai@7.71.0(@aws-sdk/credential-provider-node@3.973.2)(@smithy/signature-v4@5.7.6)(undici@7.30.2)(ws@8.23.4)(zod@4.6.7))(ws@8.23.4)
       '@langchain/langgraph':
         specifier: ^1.8.2
-        version: 1.8.2(@langchain/core@1.5.7(@opentelemetry/api@1.9.1)(openai@7.71.0(@aws-sdk/credential-provider-node@3.973.2)(@smithy/signature-v4@5.7.6)(undici@7.30.2)(ws@8.23.0)(zod@4.6.7))(ws@8.23.0))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(zod@4.6.7)
+        version: 1.8.2(@langchain/core@1.5.7(@opentelemetry/api@1.9.1)(openai@7.71.0(@aws-sdk/credential-provider-node@3.973.2)(@smithy/signature-v4@5.7.6)(undici@7.30.2)(ws@8.23.4)(zod@4.6.7))(ws@8.23.4))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(zod@4.6.7)
       '@langchain/mcp-adapters':
         specifier: ^2.0.3
-        version: 2.0.3(@langchain/core@1.5.7(@opentelemetry/api@1.9.1)(openai@7.71.0(@aws-sdk/credential-provider-node@3.973.2)(@smithy/signature-v4@5.7.6)(undici@7.30.2)(ws@8.23.0)(zod@4.6.7))(ws@8.23.0))(@langchain/langgraph@1.8.2(@langchain/core@1.5.7(@opentelemetry/api@1.9.1)(openai@7.71.0(@aws-sdk/credential-provider-node@3.973.2)(@smithy/signature-v4@5.7.6)(undici@7.30.2)(ws@8.23.0)(zod@4.6.7))(ws@8.23.0))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(zod@4.6.7))
+        version: 2.0.3(@langchain/core@1.5.7(@opentelemetry/api@1.9.1)(openai@7.71.0(@aws-sdk/credential-provider-node@3.973.2)(@smithy/signature-v4@5.7.6)(undici@7.30.2)(ws@8.23.4)(zod@4.6.7))(ws@8.23.4))(@langchain/langgraph@1.8.2(@langchain/core@1.5.7(@opentelemetry/api@1.9.1)(openai@7.71.0(@aws-sdk/credential-provider-node@3.973.2)(@smithy/signature-v4@5.7.6)(undici@7.30.2)(ws@8.23.4)(zod@4.6.7))(ws@8.23.4))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(zod@4.6.7))
       '@liexp/backend':
         specifier: workspace:*
         version: link:../../packages/@liexp/backend
@@ -1381,10 +1381,10 @@ importers:
         version: file:patches/ts-endpoint-core-0.1.0.tgz(fp-ts@2.16.11)
       '@ts-endpoint/resource-client':
         specifier: file:../../patches/ts-endpoint-resource-client-0.1.0.tgz
-        version: file:patches/ts-endpoint-resource-client-0.1.0.tgz(axios@1.21.0(debug@4.4.3))(fp-ts@2.16.11)
+        version: file:patches/ts-endpoint-resource-client-0.1.0.tgz(axios@1.22.0(debug@4.4.3))(fp-ts@2.16.11)
       axios:
-        specifier: ^1.21.0
-        version: 1.21.0(debug@4.4.3)
+        specifier: ^1.22.0
+        version: 1.22.0(debug@4.4.3)
       debug:
         specifier: ^4.4.0
         version: 4.4.3
@@ -1396,7 +1396,7 @@ importers:
         version: 2.16.11
       openai:
         specifier: ^7.71.0
-        version: 7.71.0(@aws-sdk/credential-provider-node@3.973.2)(@smithy/signature-v4@5.7.6)(undici@7.30.2)(ws@8.23.0)(zod@4.6.7)
+        version: 7.71.0(@aws-sdk/credential-provider-node@3.973.2)(@smithy/signature-v4@5.7.6)(undici@7.30.2)(ws@8.23.4)(zod@4.6.7)
       pdfjs-dist:
         specifier: ^6.5.438
         version: 6.5.438
@@ -1459,8 +1459,8 @@ importers:
         specifier: file:../../patches/ts-endpoint-express-0.1.0.tgz
         version: file:patches/ts-endpoint-express-0.1.0.tgz(express@5.2.1)(fp-ts@2.16.11)
       axios:
-        specifier: ^1.21.0
-        version: 1.21.0(debug@4.4.3)
+        specifier: ^1.22.0
+        version: 1.22.0(debug@4.4.3)
       body-parser:
         specifier: ^2.4.0
         version: 2.4.0
@@ -1641,7 +1641,7 @@ importers:
         version: 5.109.0(@types/react@19.3.0)(react@19.3.1)
       '@ts-endpoint/react-admin':
         specifier: file:../../patches/ts-endpoint-react-admin-0.1.0.tgz
-        version: file:patches/ts-endpoint-react-admin-0.1.0.tgz(axios@1.21.0(debug@4.4.3))(fp-ts@2.16.11)(react-admin@5.15.9(@mui/system@7.3.11(@emotion/react@11.14.0(@types/react@19.3.0)(react@19.3.1))(@emotion/styled@11.14.1(@emotion/react@11.14.0(@types/react@19.3.0)(react@19.3.1))(@types/react@19.3.0)(react@19.3.1))(@types/react@19.3.0)(react@19.3.1))(@mui/utils@7.3.11(@types/react@19.3.0)(react@19.3.1))(@types/react@19.3.0)(csstype@3.2.3)(react-dom@19.3.1(react@19.3.1))(react-is@19.2.8)(react@19.3.1))
+        version: file:patches/ts-endpoint-react-admin-0.1.0.tgz(axios@1.22.0(debug@4.4.3))(fp-ts@2.16.11)(react-admin@5.15.9(@mui/system@7.3.11(@emotion/react@11.14.0(@types/react@19.3.0)(react@19.3.1))(@emotion/styled@11.14.1(@emotion/react@11.14.0(@types/react@19.3.0)(react@19.3.1))(@types/react@19.3.0)(react@19.3.1))(@types/react@19.3.0)(react@19.3.1))(@mui/utils@7.3.11(@types/react@19.3.0)(react@19.3.1))(@types/react@19.3.0)(csstype@3.2.3)(react-dom@19.3.1(react@19.3.1))(react-is@19.2.8)(react@19.3.1))
       '@visx/gradient':
         specifier: ^3.12.0
         version: 3.12.0(react@19.3.1)
@@ -1649,8 +1649,8 @@ importers:
         specifier: ^3.12.0
         version: 3.12.0(react@19.3.1)
       axios:
-        specifier: ^1.21.0
-        version: 1.21.0(debug@4.4.3)
+        specifier: ^1.22.0
+        version: 1.22.0(debug@4.4.3)
       d3:
         specifier: ^7.9.2
         version: 7.9.2
@@ -1744,13 +1744,13 @@ importers:
         version: 5.109.0(@types/react@19.3.0)(react@19.3.1)
       '@ts-endpoint/react-admin':
         specifier: file:../../patches/ts-endpoint-react-admin-0.1.0.tgz
-        version: file:patches/ts-endpoint-react-admin-0.1.0.tgz(axios@1.21.0(debug@4.4.3))(fp-ts@2.16.11)(react-admin@5.15.9(@mui/system@7.3.11(@emotion/react@11.14.0(@types/react@19.3.0)(react@19.3.1))(@emotion/styled@11.14.1(@emotion/react@11.14.0(@types/react@19.3.0)(react@19.3.1))(@types/react@19.3.0)(react@19.3.1))(@types/react@19.3.0)(react@19.3.1))(@mui/utils@7.3.11(@types/react@19.3.0)(react@19.3.1))(@types/react@19.3.0)(csstype@3.2.3)(react-dom@19.3.1(react@19.3.1))(react-is@19.2.8)(react@19.3.1))
+        version: file:patches/ts-endpoint-react-admin-0.1.0.tgz(axios@1.22.0(debug@4.4.3))(fp-ts@2.16.11)(react-admin@5.15.9(@mui/system@7.3.11(@emotion/react@11.14.0(@types/react@19.3.0)(react@19.3.1))(@emotion/styled@11.14.1(@emotion/react@11.14.0(@types/react@19.3.0)(react@19.3.1))(@types/react@19.3.0)(react@19.3.1))(@types/react@19.3.0)(react@19.3.1))(@mui/utils@7.3.11(@types/react@19.3.0)(react@19.3.1))(@types/react@19.3.0)(csstype@3.2.3)(react-dom@19.3.1(react@19.3.1))(react-is@19.2.8)(react@19.3.1))
       '@ts-endpoint/resource-client':
         specifier: file:../../patches/ts-endpoint-resource-client-0.1.0.tgz
-        version: file:patches/ts-endpoint-resource-client-0.1.0.tgz(axios@1.21.0(debug@4.4.3))(fp-ts@2.16.11)
+        version: file:patches/ts-endpoint-resource-client-0.1.0.tgz(axios@1.22.0(debug@4.4.3))(fp-ts@2.16.11)
       '@ts-endpoint/tanstack-query':
         specifier: file:../../patches/ts-endpoint-tanstack-query-0.1.0.tgz
-        version: file:patches/ts-endpoint-tanstack-query-0.1.0.tgz(axios@1.21.0(debug@4.4.3))(fp-ts@2.16.11)
+        version: file:patches/ts-endpoint-tanstack-query-0.1.0.tgz(axios@1.22.0(debug@4.4.3))(fp-ts@2.16.11)
       date-fns:
         specifier: ^4.4.0
         version: 4.4.0
@@ -1864,8 +1864,8 @@ importers:
         specifier: file:../../patches/ts-endpoint-core-0.1.0.tgz
         version: file:patches/ts-endpoint-core-0.1.0.tgz(fp-ts@2.16.11)
       axios:
-        specifier: ^1.21.0
-        version: 1.21.0(debug@4.4.3)
+        specifier: ^1.22.0
+        version: 1.22.0(debug@4.4.3)
       cronstrue:
         specifier: ^3.14.0
         version: 3.14.0
@@ -6375,8 +6375,8 @@ packages:
   aws4@1.13.2:
     resolution: {integrity: sha512-lHe62zvbTB5eEABUVi/AwVh0ZKY9rMMDhmm+eeyuuUQbQ3+J+fONVQOZyj+DdrvD4BY33uYniyRJ4UJIaSKAfw==}
 
-  axios@1.21.0:
-    resolution: {integrity: sha512-YCzXMB53Q9PZBsh7yN7wtapit4WepwcHS2fP8QhGsBxSz5YtgYobV7GGlWlAJi+RxfU77GQTQi2DSLUma42EYA==}
+  axios@1.22.0:
+    resolution: {integrity: sha512-lVasoE0YvI6ep7jo1dAsukB7lV6VO7uqQZv03ylIc4g7Y2Vamnl0Fim+EBPgp24gUPgqbDXRAMvynAW4KK119g==}
 
   axobject-query@4.1.0:
     resolution: {integrity: sha512-qIj0G9wZbMGNLjLmg1PT6v2mE9AH2zlnADJD/2tC6E00hgmhUOfEB6greHPAfLRSufHqROIUTkw6E+M3lH0PTQ==}
@@ -7662,8 +7662,8 @@ packages:
     resolution: {integrity: sha512-XxwI8EOhVQgWp6iDL+3b0r86f4d6AX6zSU55HfB4ydCEuXLXc5FcYeOu+nnGftS4TEju/11rt4KJPTMgbfmv4A==}
     engines: {node: '>=10.13.0'}
 
-  glob@14.0.7:
-    resolution: {integrity: sha512-ob8P0VbyEjcLG2ycNYmzYhZj65kkcN5b7tt5moGhTq3rkXtuU8MB+i0GIzPtLnSHVF2DkK4M+nQRojDvsOGVJw==}
+  glob@14.0.9:
+    resolution: {integrity: sha512-b/6Wnp44YaDWEjgsUduPeOq2X/1/ZvhRpSOwKI5+QpCtLKGpCydMXuQDcmiqFOVosTOoI+g7vXwZrmpz9bU9Lw==}
     engines: {node: 18 || 20 || >=22}
 
   global-directory@5.0.0:
@@ -7733,8 +7733,8 @@ packages:
   hoist-non-react-statics@3.3.2:
     resolution: {integrity: sha512-/gGivxi8JPKWNm/W0jSmzcMPpfpPLc3dY/6GxhX2hQ9iGj3aDfklV4ET7NjKpSinLpJ5vafa9iiGIEZg10SfBw==}
 
-  hono@4.13.18:
-    resolution: {integrity: sha512-H9q/E1XizaWstJxUW881dmLxEj+t/TrGGnyxINkm4+sK0qUwsMtFdo2BWI9Vs3cIS19MU6b6iCijoUoEf4f3DA==}
+  hono@4.13.28:
+    resolution: {integrity: sha512-LasKPaq2ZPkVTAOZj374th7lD1UXJx3Pl6dBmGzMi1KAoLd9JIiRABP8mlA3oKKF5JQmVD3EtBMUjVY6CtCwtw==}
     engines: {node: '>=16.9.0'}
 
   hookified@1.15.1:
@@ -9154,10 +9154,6 @@ packages:
   proxy-addr@2.0.8:
     resolution: {integrity: sha512-5nnx0yGyVUcY6t9RnWcARWtwT9F1D8O9rt08htPvnd49W1IgZtmLkhu9WfMzQj1cFxjHIO6connUNVW5k7AVyQ==}
     engines: {node: '>= 0.10'}
-
-  proxy-from-env@2.1.0:
-    resolution: {integrity: sha512-cJ+oHTW1VAEa8cJslgmUZrc+sjRKgAKl3Zyse6+PV38hZe/V6Z14TbCuXcan9F9ghlz4QrFr2c92TNF82UkYHA==}
-    engines: {node: '>=10'}
 
   punycode@2.3.1:
     resolution: {integrity: sha512-vYt7UD1U9Wg6138shLtLOvdAu+8DsC/ilFtEVHcH+wydcSpNE20AfSOduf6MkRFahL5FY7X1oU7nKVZFtfq8Fg==}
@@ -10630,8 +10626,8 @@ packages:
   wrappy@1.0.2:
     resolution: {integrity: sha512-l4Sp/DRseor9wL6EvV2+TuQn63dMkPjZ/sp9XkghTEbV9KlPS1xUsZ3u7/IQO4wxtcFB4bgpQPRcR3QCvezPcQ==}
 
-  ws@8.23.0:
-    resolution: {integrity: sha512-wCkmX8QMOrKjgO8HW2WyDbTSGeqkocxgDzS9iR79rEAexty6/2qzilx3Ag8Tqf9ykop3irLKle0MtVn5qjVnoQ==}
+  ws@8.23.4:
+    resolution: {integrity: sha512-fCvBW950sCPQdxt9hnxMvBNfEuoVX+yoX47AfFV1lrNkH2UVa51ek9M44MbNYqJ8yL6akB3JNdzSYGjeDv3DMw==}
     engines: {node: '>=10.0.0'}
     peerDependencies:
       bufferutil: ^4.0.1
@@ -11896,9 +11892,9 @@ snapshots:
       prosemirror-transform: 1.12.2
       prosemirror-view: 1.42.6
 
-  '@hono/node-server@2.1.6(hono@4.13.18)':
+  '@hono/node-server@2.1.6(hono@4.13.28)':
     dependencies:
-      hono: 4.13.18
+      hono: 4.13.28
 
   '@humanfs/core@0.19.2':
     dependencies:
@@ -12091,18 +12087,18 @@ snapshots:
 
   '@keyv/serialize@1.1.1': {}
 
-  '@langchain/anthropic@1.6.12(@langchain/core@1.5.7(@opentelemetry/api@1.9.1)(openai@7.71.0(@aws-sdk/credential-provider-node@3.973.2)(@smithy/signature-v4@5.7.6)(undici@7.30.2)(ws@8.23.0)(zod@4.6.7))(ws@8.23.0))':
+  '@langchain/anthropic@1.6.12(@langchain/core@1.5.7(@opentelemetry/api@1.9.1)(openai@7.71.0(@aws-sdk/credential-provider-node@3.973.2)(@smithy/signature-v4@5.7.6)(undici@7.30.2)(ws@8.23.4)(zod@4.6.7))(ws@8.23.4))':
     dependencies:
       '@anthropic-ai/sdk': 1.25.0(zod@4.6.7)
-      '@langchain/core': 1.5.7(@opentelemetry/api@1.9.1)(openai@7.71.0(@aws-sdk/credential-provider-node@3.973.2)(@smithy/signature-v4@5.7.6)(undici@7.30.2)(ws@8.23.0)(zod@4.6.7))(ws@8.23.0)
+      '@langchain/core': 1.5.7(@opentelemetry/api@1.9.1)(openai@7.71.0(@aws-sdk/credential-provider-node@3.973.2)(@smithy/signature-v4@5.7.6)(undici@7.30.2)(ws@8.23.4)(zod@4.6.7))(ws@8.23.4)
       zod: 4.6.7
 
-  '@langchain/core@1.5.7(@opentelemetry/api@1.9.1)(openai@7.71.0(@aws-sdk/credential-provider-node@3.973.2)(@smithy/signature-v4@5.7.6)(undici@7.30.2)(ws@8.23.0)(zod@4.6.7))(ws@8.23.0)':
+  '@langchain/core@1.5.7(@opentelemetry/api@1.9.1)(openai@7.71.0(@aws-sdk/credential-provider-node@3.973.2)(@smithy/signature-v4@5.7.6)(undici@7.30.2)(ws@8.23.4)(zod@4.6.7))(ws@8.23.4)':
     dependencies:
       '@cfworker/json-schema': 4.1.6
       '@standard-schema/spec': 1.1.0
       js-tiktoken: 1.0.21
-      langsmith: 0.11.8(@opentelemetry/api@1.9.1)(openai@7.71.0(@aws-sdk/credential-provider-node@3.973.2)(@smithy/signature-v4@5.7.6)(undici@7.30.2)(ws@8.23.0)(zod@4.6.7))(ws@8.23.0)
+      langsmith: 0.11.8(@opentelemetry/api@1.9.1)(openai@7.71.0(@aws-sdk/credential-provider-node@3.973.2)(@smithy/signature-v4@5.7.6)(undici@7.30.2)(ws@8.23.4)(zod@4.6.7))(ws@8.23.4)
       mustache: 4.2.0
       p-queue: 6.6.2
       zod: 4.6.7
@@ -12113,13 +12109,13 @@ snapshots:
       - openai
       - ws
 
-  '@langchain/langgraph-checkpoint@1.2.3(@langchain/core@1.5.7(@opentelemetry/api@1.9.1)(openai@7.71.0(@aws-sdk/credential-provider-node@3.973.2)(@smithy/signature-v4@5.7.6)(undici@7.30.2)(ws@8.23.0)(zod@4.6.7))(ws@8.23.0))':
+  '@langchain/langgraph-checkpoint@1.2.3(@langchain/core@1.5.7(@opentelemetry/api@1.9.1)(openai@7.71.0(@aws-sdk/credential-provider-node@3.973.2)(@smithy/signature-v4@5.7.6)(undici@7.30.2)(ws@8.23.4)(zod@4.6.7))(ws@8.23.4))':
     dependencies:
-      '@langchain/core': 1.5.7(@opentelemetry/api@1.9.1)(openai@7.71.0(@aws-sdk/credential-provider-node@3.973.2)(@smithy/signature-v4@5.7.6)(undici@7.30.2)(ws@8.23.0)(zod@4.6.7))(ws@8.23.0)
+      '@langchain/core': 1.5.7(@opentelemetry/api@1.9.1)(openai@7.71.0(@aws-sdk/credential-provider-node@3.973.2)(@smithy/signature-v4@5.7.6)(undici@7.30.2)(ws@8.23.4)(zod@4.6.7))(ws@8.23.4)
 
-  '@langchain/langgraph-sdk@1.18.3(@langchain/core@1.5.7(@opentelemetry/api@1.9.1)(openai@7.71.0(@aws-sdk/credential-provider-node@3.973.2)(@smithy/signature-v4@5.7.6)(undici@7.30.2)(ws@8.23.0)(zod@4.6.7))(ws@8.23.0))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
+  '@langchain/langgraph-sdk@1.18.3(@langchain/core@1.5.7(@opentelemetry/api@1.9.1)(openai@7.71.0(@aws-sdk/credential-provider-node@3.973.2)(@smithy/signature-v4@5.7.6)(undici@7.30.2)(ws@8.23.4)(zod@4.6.7))(ws@8.23.4))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
     dependencies:
-      '@langchain/core': 1.5.7(@opentelemetry/api@1.9.1)(openai@7.71.0(@aws-sdk/credential-provider-node@3.973.2)(@smithy/signature-v4@5.7.6)(undici@7.30.2)(ws@8.23.0)(zod@4.6.7))(ws@8.23.0)
+      '@langchain/core': 1.5.7(@opentelemetry/api@1.9.1)(openai@7.71.0(@aws-sdk/credential-provider-node@3.973.2)(@smithy/signature-v4@5.7.6)(undici@7.30.2)(ws@8.23.4)(zod@4.6.7))(ws@8.23.4)
       '@langchain/protocol': 0.0.21
       '@types/json-schema': 7.0.15
       p-queue: 9.3.3
@@ -12128,11 +12124,11 @@ snapshots:
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
 
-  '@langchain/langgraph@1.8.2(@langchain/core@1.5.7(@opentelemetry/api@1.9.1)(openai@7.71.0(@aws-sdk/credential-provider-node@3.973.2)(@smithy/signature-v4@5.7.6)(undici@7.30.2)(ws@8.23.0)(zod@4.6.7))(ws@8.23.0))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(zod@4.6.7)':
+  '@langchain/langgraph@1.8.2(@langchain/core@1.5.7(@opentelemetry/api@1.9.1)(openai@7.71.0(@aws-sdk/credential-provider-node@3.973.2)(@smithy/signature-v4@5.7.6)(undici@7.30.2)(ws@8.23.4)(zod@4.6.7))(ws@8.23.4))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(zod@4.6.7)':
     dependencies:
-      '@langchain/core': 1.5.7(@opentelemetry/api@1.9.1)(openai@7.71.0(@aws-sdk/credential-provider-node@3.973.2)(@smithy/signature-v4@5.7.6)(undici@7.30.2)(ws@8.23.0)(zod@4.6.7))(ws@8.23.0)
-      '@langchain/langgraph-checkpoint': 1.2.3(@langchain/core@1.5.7(@opentelemetry/api@1.9.1)(openai@7.71.0(@aws-sdk/credential-provider-node@3.973.2)(@smithy/signature-v4@5.7.6)(undici@7.30.2)(ws@8.23.0)(zod@4.6.7))(ws@8.23.0))
-      '@langchain/langgraph-sdk': 1.18.3(@langchain/core@1.5.7(@opentelemetry/api@1.9.1)(openai@7.71.0(@aws-sdk/credential-provider-node@3.973.2)(@smithy/signature-v4@5.7.6)(undici@7.30.2)(ws@8.23.0)(zod@4.6.7))(ws@8.23.0))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      '@langchain/core': 1.5.7(@opentelemetry/api@1.9.1)(openai@7.71.0(@aws-sdk/credential-provider-node@3.973.2)(@smithy/signature-v4@5.7.6)(undici@7.30.2)(ws@8.23.4)(zod@4.6.7))(ws@8.23.4)
+      '@langchain/langgraph-checkpoint': 1.2.3(@langchain/core@1.5.7(@opentelemetry/api@1.9.1)(openai@7.71.0(@aws-sdk/credential-provider-node@3.973.2)(@smithy/signature-v4@5.7.6)(undici@7.30.2)(ws@8.23.4)(zod@4.6.7))(ws@8.23.4))
+      '@langchain/langgraph-sdk': 1.18.3(@langchain/core@1.5.7(@opentelemetry/api@1.9.1)(openai@7.71.0(@aws-sdk/credential-provider-node@3.973.2)(@smithy/signature-v4@5.7.6)(undici@7.30.2)(ws@8.23.4)(zod@4.6.7))(ws@8.23.4))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@langchain/protocol': 0.0.21
       '@standard-schema/spec': 1.1.0
       zod: 4.6.7
@@ -12140,19 +12136,19 @@ snapshots:
       - react
       - react-dom
 
-  '@langchain/mcp-adapters@2.0.3(@langchain/core@1.5.7(@opentelemetry/api@1.9.1)(openai@7.71.0(@aws-sdk/credential-provider-node@3.973.2)(@smithy/signature-v4@5.7.6)(undici@7.30.2)(ws@8.23.0)(zod@4.6.7))(ws@8.23.0))(@langchain/langgraph@1.8.2(@langchain/core@1.5.7(@opentelemetry/api@1.9.1)(openai@7.71.0(@aws-sdk/credential-provider-node@3.973.2)(@smithy/signature-v4@5.7.6)(undici@7.30.2)(ws@8.23.0)(zod@4.6.7))(ws@8.23.0))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(zod@4.6.7))':
+  '@langchain/mcp-adapters@2.0.3(@langchain/core@1.5.7(@opentelemetry/api@1.9.1)(openai@7.71.0(@aws-sdk/credential-provider-node@3.973.2)(@smithy/signature-v4@5.7.6)(undici@7.30.2)(ws@8.23.4)(zod@4.6.7))(ws@8.23.4))(@langchain/langgraph@1.8.2(@langchain/core@1.5.7(@opentelemetry/api@1.9.1)(openai@7.71.0(@aws-sdk/credential-provider-node@3.973.2)(@smithy/signature-v4@5.7.6)(undici@7.30.2)(ws@8.23.4)(zod@4.6.7))(ws@8.23.4))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(zod@4.6.7))':
     dependencies:
-      '@langchain/core': 1.5.7(@opentelemetry/api@1.9.1)(openai@7.71.0(@aws-sdk/credential-provider-node@3.973.2)(@smithy/signature-v4@5.7.6)(undici@7.30.2)(ws@8.23.0)(zod@4.6.7))(ws@8.23.0)
-      '@langchain/langgraph': 1.8.2(@langchain/core@1.5.7(@opentelemetry/api@1.9.1)(openai@7.71.0(@aws-sdk/credential-provider-node@3.973.2)(@smithy/signature-v4@5.7.6)(undici@7.30.2)(ws@8.23.0)(zod@4.6.7))(ws@8.23.0))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(zod@4.6.7)
+      '@langchain/core': 1.5.7(@opentelemetry/api@1.9.1)(openai@7.71.0(@aws-sdk/credential-provider-node@3.973.2)(@smithy/signature-v4@5.7.6)(undici@7.30.2)(ws@8.23.4)(zod@4.6.7))(ws@8.23.4)
+      '@langchain/langgraph': 1.8.2(@langchain/core@1.5.7(@opentelemetry/api@1.9.1)(openai@7.71.0(@aws-sdk/credential-provider-node@3.973.2)(@smithy/signature-v4@5.7.6)(undici@7.30.2)(ws@8.23.4)(zod@4.6.7))(ws@8.23.4))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(zod@4.6.7)
       '@modelcontextprotocol/client': 2.4.0
       '@modelcontextprotocol/core': 2.4.0
       zod: 4.6.7
 
-  '@langchain/openai@1.9.1(@aws-sdk/credential-provider-node@3.973.2)(@langchain/core@1.5.7(@opentelemetry/api@1.9.1)(openai@7.71.0(@aws-sdk/credential-provider-node@3.973.2)(@smithy/signature-v4@5.7.6)(undici@7.30.2)(ws@8.23.0)(zod@4.6.7))(ws@8.23.0))(@smithy/signature-v4@5.7.6)(undici@7.30.2)(ws@8.23.0)':
+  '@langchain/openai@1.9.1(@aws-sdk/credential-provider-node@3.973.2)(@langchain/core@1.5.7(@opentelemetry/api@1.9.1)(openai@7.71.0(@aws-sdk/credential-provider-node@3.973.2)(@smithy/signature-v4@5.7.6)(undici@7.30.2)(ws@8.23.4)(zod@4.6.7))(ws@8.23.4))(@smithy/signature-v4@5.7.6)(undici@7.30.2)(ws@8.23.4)':
     dependencies:
-      '@langchain/core': 1.5.7(@opentelemetry/api@1.9.1)(openai@7.71.0(@aws-sdk/credential-provider-node@3.973.2)(@smithy/signature-v4@5.7.6)(undici@7.30.2)(ws@8.23.0)(zod@4.6.7))(ws@8.23.0)
+      '@langchain/core': 1.5.7(@opentelemetry/api@1.9.1)(openai@7.71.0(@aws-sdk/credential-provider-node@3.973.2)(@smithy/signature-v4@5.7.6)(undici@7.30.2)(ws@8.23.4)(zod@4.6.7))(ws@8.23.4)
       js-tiktoken: 1.0.21
-      openai: 7.71.0(@aws-sdk/credential-provider-node@3.973.2)(@smithy/signature-v4@5.7.6)(undici@7.30.2)(ws@8.23.0)(zod@4.6.7)
+      openai: 7.71.0(@aws-sdk/credential-provider-node@3.973.2)(@smithy/signature-v4@5.7.6)(undici@7.30.2)(ws@8.23.4)(zod@4.6.7)
       zod: 4.6.7
     transitivePeerDependencies:
       - '@aws-sdk/credential-provider-node'
@@ -12164,10 +12160,10 @@ snapshots:
 
   '@langchain/protocol@0.0.21': {}
 
-  '@langchain/xai@1.5.13(@aws-sdk/credential-provider-node@3.973.2)(@langchain/core@1.5.7(@opentelemetry/api@1.9.1)(openai@7.71.0(@aws-sdk/credential-provider-node@3.973.2)(@smithy/signature-v4@5.7.6)(undici@7.30.2)(ws@8.23.0)(zod@4.6.7))(ws@8.23.0))(@smithy/signature-v4@5.7.6)(undici@7.30.2)(ws@8.23.0)':
+  '@langchain/xai@1.5.13(@aws-sdk/credential-provider-node@3.973.2)(@langchain/core@1.5.7(@opentelemetry/api@1.9.1)(openai@7.71.0(@aws-sdk/credential-provider-node@3.973.2)(@smithy/signature-v4@5.7.6)(undici@7.30.2)(ws@8.23.4)(zod@4.6.7))(ws@8.23.4))(@smithy/signature-v4@5.7.6)(undici@7.30.2)(ws@8.23.4)':
     dependencies:
-      '@langchain/core': 1.5.7(@opentelemetry/api@1.9.1)(openai@7.71.0(@aws-sdk/credential-provider-node@3.973.2)(@smithy/signature-v4@5.7.6)(undici@7.30.2)(ws@8.23.0)(zod@4.6.7))(ws@8.23.0)
-      '@langchain/openai': 1.9.1(@aws-sdk/credential-provider-node@3.973.2)(@langchain/core@1.5.7(@opentelemetry/api@1.9.1)(openai@7.71.0(@aws-sdk/credential-provider-node@3.973.2)(@smithy/signature-v4@5.7.6)(undici@7.30.2)(ws@8.23.0)(zod@4.6.7))(ws@8.23.0))(@smithy/signature-v4@5.7.6)(undici@7.30.2)(ws@8.23.0)
+      '@langchain/core': 1.5.7(@opentelemetry/api@1.9.1)(openai@7.71.0(@aws-sdk/credential-provider-node@3.973.2)(@smithy/signature-v4@5.7.6)(undici@7.30.2)(ws@8.23.4)(zod@4.6.7))(ws@8.23.4)
+      '@langchain/openai': 1.9.1(@aws-sdk/credential-provider-node@3.973.2)(@langchain/core@1.5.7(@opentelemetry/api@1.9.1)(openai@7.71.0(@aws-sdk/credential-provider-node@3.973.2)(@smithy/signature-v4@5.7.6)(undici@7.30.2)(ws@8.23.4)(zod@4.6.7))(ws@8.23.4))(@smithy/signature-v4@5.7.6)(undici@7.30.2)(ws@8.23.4)
     transitivePeerDependencies:
       - '@aws-sdk/credential-provider-node'
       - '@smithy/hash-node'
@@ -12252,7 +12248,7 @@ snapshots:
 
   '@modelcontextprotocol/sdk@1.32.2(@cfworker/json-schema@4.1.6)(zod@4.6.7)':
     dependencies:
-      '@hono/node-server': 2.1.6(hono@4.13.18)
+      '@hono/node-server': 2.1.6(hono@4.13.28)
       ajv: 8.20.0
       ajv-formats: 3.0.1
       content-type: 1.0.5
@@ -12262,7 +12258,7 @@ snapshots:
       eventsource-parser: 3.1.1
       express: 5.2.1
       express-rate-limit: 8.7.5(express@5.2.1)
-      hono: 4.13.18
+      hono: 4.13.28
       jose: 6.2.10
       json-schema-typed: 8.0.2
       pkce-challenge: 5.0.1
@@ -13682,7 +13678,7 @@ snapshots:
   '@sentry/bundler-plugins@11.29.0':
     dependencies:
       '@sentry/core': 11.29.0
-      glob: 14.0.7
+      glob: 14.0.9
       magic-string: 1.4.5
       oxc-parser: 0.152.0
       sentry: 0.50.0
@@ -14090,24 +14086,24 @@ snapshots:
       '@ts-endpoint/core': file:patches/ts-endpoint-core-0.1.0.tgz(fp-ts@2.16.11)
       fp-ts: 2.16.11
 
-  '@ts-endpoint/react-admin@file:patches/ts-endpoint-react-admin-0.1.0.tgz(axios@1.21.0(debug@4.4.3))(fp-ts@2.16.11)(react-admin@5.15.9(@mui/system@7.3.11(@emotion/react@11.14.0(@types/react@19.3.0)(react@19.3.1))(@emotion/styled@11.14.1(@emotion/react@11.14.0(@types/react@19.3.0)(react@19.3.1))(@types/react@19.3.0)(react@19.3.1))(@types/react@19.3.0)(react@19.3.1))(@mui/utils@7.3.11(@types/react@19.3.0)(react@19.3.1))(@types/react@19.3.0)(csstype@3.2.3)(react-dom@19.3.1(react@19.3.1))(react-is@19.2.8)(react@19.3.1))':
+  '@ts-endpoint/react-admin@file:patches/ts-endpoint-react-admin-0.1.0.tgz(axios@1.22.0(debug@4.4.3))(fp-ts@2.16.11)(react-admin@5.15.9(@mui/system@7.3.11(@emotion/react@11.14.0(@types/react@19.3.0)(react@19.3.1))(@emotion/styled@11.14.1(@emotion/react@11.14.0(@types/react@19.3.0)(react@19.3.1))(@types/react@19.3.0)(react@19.3.1))(@types/react@19.3.0)(react@19.3.1))(@mui/utils@7.3.11(@types/react@19.3.0)(react@19.3.1))(@types/react@19.3.0)(csstype@3.2.3)(react-dom@19.3.1(react@19.3.1))(react-is@19.2.8)(react@19.3.1))':
     dependencies:
       '@ts-endpoint/core': file:patches/ts-endpoint-core-0.1.0.tgz(fp-ts@2.16.11)
-      axios: 1.21.0(debug@4.4.3)
+      axios: 1.22.0(debug@4.4.3)
       fp-ts: 2.16.11
       react-admin: 5.15.9(@mui/system@7.3.11(@emotion/react@11.14.0(@types/react@19.3.0)(react@19.3.1))(@emotion/styled@11.14.1(@emotion/react@11.14.0(@types/react@19.3.0)(react@19.3.1))(@types/react@19.3.0)(react@19.3.1))(@types/react@19.3.0)(react@19.3.1))(@mui/utils@7.3.11(@types/react@19.3.0)(react@19.3.1))(@types/react@19.3.0)(csstype@3.2.3)(react-dom@19.3.1(react@19.3.1))(react-is@19.2.8)(react@19.3.1)
 
-  '@ts-endpoint/resource-client@file:patches/ts-endpoint-resource-client-0.1.0.tgz(axios@1.21.0(debug@4.4.3))(fp-ts@2.16.11)':
+  '@ts-endpoint/resource-client@file:patches/ts-endpoint-resource-client-0.1.0.tgz(axios@1.22.0(debug@4.4.3))(fp-ts@2.16.11)':
     dependencies:
       '@ts-endpoint/core': file:patches/ts-endpoint-core-0.1.0.tgz(fp-ts@2.16.11)
       '@ts-endpoint/http-client': file:patches/ts-endpoint-http-client-0.1.0.tgz(fp-ts@2.16.11)
-      axios: 1.21.0(debug@4.4.3)
+      axios: 1.22.0(debug@4.4.3)
       fp-ts: 2.16.11
 
-  '@ts-endpoint/tanstack-query@file:patches/ts-endpoint-tanstack-query-0.1.0.tgz(axios@1.21.0(debug@4.4.3))(fp-ts@2.16.11)':
+  '@ts-endpoint/tanstack-query@file:patches/ts-endpoint-tanstack-query-0.1.0.tgz(axios@1.22.0(debug@4.4.3))(fp-ts@2.16.11)':
     dependencies:
       '@ts-endpoint/core': file:patches/ts-endpoint-core-0.1.0.tgz(fp-ts@2.16.11)
-      '@ts-endpoint/resource-client': file:patches/ts-endpoint-resource-client-0.1.0.tgz(axios@1.21.0(debug@4.4.3))(fp-ts@2.16.11)
+      '@ts-endpoint/resource-client': file:patches/ts-endpoint-resource-client-0.1.0.tgz(axios@1.22.0(debug@4.4.3))(fp-ts@2.16.11)
       fp-ts: 2.16.11
     transitivePeerDependencies:
       - axios
@@ -15164,12 +15160,11 @@ snapshots:
 
   aws4@1.13.2: {}
 
-  axios@1.21.0(debug@4.4.3):
+  axios@1.22.0(debug@4.4.3):
     dependencies:
       follow-redirects: 1.16.2(debug@4.4.3)
       form-data: 4.0.6
       https-proxy-agent: 5.0.1
-      proxy-from-env: 2.1.0
     transitivePeerDependencies:
       - debug
       - supports-color
@@ -15244,7 +15239,7 @@ snapshots:
 
   brave-search@0.9.0(debug@4.4.3):
     dependencies:
-      axios: 1.21.0(debug@4.4.3)
+      axios: 1.22.0(debug@4.4.3)
     transitivePeerDependencies:
       - debug
       - supports-color
@@ -16584,7 +16579,7 @@ snapshots:
     dependencies:
       is-glob: 4.0.3
 
-  glob@14.0.7:
+  glob@14.0.9:
     dependencies:
       minimatch: 11.0.12
       minipass: 7.1.3
@@ -16669,7 +16664,7 @@ snapshots:
     dependencies:
       react-is: 16.13.1
 
-  hono@4.13.18: {}
+  hono@4.13.28: {}
 
   hookified@1.15.1: {}
 
@@ -17185,12 +17180,12 @@ snapshots:
     transitivePeerDependencies:
       - '@clack/prompts'
 
-  langchain@1.6.14(@langchain/core@1.5.7(@opentelemetry/api@1.9.1)(openai@7.71.0(@aws-sdk/credential-provider-node@3.973.2)(@smithy/signature-v4@5.7.6)(undici@7.30.2)(ws@8.23.0)(zod@4.6.7))(ws@8.23.0))(@opentelemetry/api@1.9.1)(openai@7.71.0(@aws-sdk/credential-provider-node@3.973.2)(@smithy/signature-v4@5.7.6)(undici@7.30.2)(ws@8.23.0)(zod@4.6.7))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(ws@8.23.0):
+  langchain@1.6.14(@langchain/core@1.5.7(@opentelemetry/api@1.9.1)(openai@7.71.0(@aws-sdk/credential-provider-node@3.973.2)(@smithy/signature-v4@5.7.6)(undici@7.30.2)(ws@8.23.4)(zod@4.6.7))(ws@8.23.4))(@opentelemetry/api@1.9.1)(openai@7.71.0(@aws-sdk/credential-provider-node@3.973.2)(@smithy/signature-v4@5.7.6)(undici@7.30.2)(ws@8.23.4)(zod@4.6.7))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(ws@8.23.4):
     dependencies:
-      '@langchain/core': 1.5.7(@opentelemetry/api@1.9.1)(openai@7.71.0(@aws-sdk/credential-provider-node@3.973.2)(@smithy/signature-v4@5.7.6)(undici@7.30.2)(ws@8.23.0)(zod@4.6.7))(ws@8.23.0)
-      '@langchain/langgraph': 1.8.2(@langchain/core@1.5.7(@opentelemetry/api@1.9.1)(openai@7.71.0(@aws-sdk/credential-provider-node@3.973.2)(@smithy/signature-v4@5.7.6)(undici@7.30.2)(ws@8.23.0)(zod@4.6.7))(ws@8.23.0))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(zod@4.6.7)
-      '@langchain/langgraph-checkpoint': 1.2.3(@langchain/core@1.5.7(@opentelemetry/api@1.9.1)(openai@7.71.0(@aws-sdk/credential-provider-node@3.973.2)(@smithy/signature-v4@5.7.6)(undici@7.30.2)(ws@8.23.0)(zod@4.6.7))(ws@8.23.0))
-      langsmith: 0.11.8(@opentelemetry/api@1.9.1)(openai@7.71.0(@aws-sdk/credential-provider-node@3.973.2)(@smithy/signature-v4@5.7.6)(undici@7.30.2)(ws@8.23.0)(zod@4.6.7))(ws@8.23.0)
+      '@langchain/core': 1.5.7(@opentelemetry/api@1.9.1)(openai@7.71.0(@aws-sdk/credential-provider-node@3.973.2)(@smithy/signature-v4@5.7.6)(undici@7.30.2)(ws@8.23.4)(zod@4.6.7))(ws@8.23.4)
+      '@langchain/langgraph': 1.8.2(@langchain/core@1.5.7(@opentelemetry/api@1.9.1)(openai@7.71.0(@aws-sdk/credential-provider-node@3.973.2)(@smithy/signature-v4@5.7.6)(undici@7.30.2)(ws@8.23.4)(zod@4.6.7))(ws@8.23.4))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(zod@4.6.7)
+      '@langchain/langgraph-checkpoint': 1.2.3(@langchain/core@1.5.7(@opentelemetry/api@1.9.1)(openai@7.71.0(@aws-sdk/credential-provider-node@3.973.2)(@smithy/signature-v4@5.7.6)(undici@7.30.2)(ws@8.23.4)(zod@4.6.7))(ws@8.23.4))
+      langsmith: 0.11.8(@opentelemetry/api@1.9.1)(openai@7.71.0(@aws-sdk/credential-provider-node@3.973.2)(@smithy/signature-v4@5.7.6)(undici@7.30.2)(ws@8.23.4)(zod@4.6.7))(ws@8.23.4)
       zod: 4.6.7
     transitivePeerDependencies:
       - '@opentelemetry/api'
@@ -17201,13 +17196,13 @@ snapshots:
       - react-dom
       - ws
 
-  langsmith@0.11.8(@opentelemetry/api@1.9.1)(openai@7.71.0(@aws-sdk/credential-provider-node@3.973.2)(@smithy/signature-v4@5.7.6)(undici@7.30.2)(ws@8.23.0)(zod@4.6.7))(ws@8.23.0):
+  langsmith@0.11.8(@opentelemetry/api@1.9.1)(openai@7.71.0(@aws-sdk/credential-provider-node@3.973.2)(@smithy/signature-v4@5.7.6)(undici@7.30.2)(ws@8.23.4)(zod@4.6.7))(ws@8.23.4):
     dependencies:
       p-queue: 6.6.2
     optionalDependencies:
       '@opentelemetry/api': 1.9.1
-      openai: 7.71.0(@aws-sdk/credential-provider-node@3.973.2)(@smithy/signature-v4@5.7.6)(undici@7.30.2)(ws@8.23.0)(zod@4.6.7)
-      ws: 8.23.0
+      openai: 7.71.0(@aws-sdk/credential-provider-node@3.973.2)(@smithy/signature-v4@5.7.6)(undici@7.30.2)(ws@8.23.4)(zod@4.6.7)
+      ws: 8.23.4
 
   lazy-cache@0.2.7: {}
 
@@ -17920,20 +17915,20 @@ snapshots:
     dependencies:
       wrappy: 1.0.2
 
-  openai@7.71.0(@aws-sdk/credential-provider-node@3.973.2)(@smithy/signature-v4@5.7.6)(undici@7.30.2)(ws@8.23.0)(zod@4.6.7):
+  openai@7.71.0(@aws-sdk/credential-provider-node@3.973.2)(@smithy/signature-v4@5.7.6)(undici@7.30.2)(ws@8.23.4)(zod@4.6.7):
     optionalDependencies:
       '@aws-sdk/credential-provider-node': 3.973.2
       '@smithy/signature-v4': 5.7.6
       undici: 7.30.2
-      ws: 8.23.0
+      ws: 8.23.4
       zod: 4.6.7
 
-  openai@7.71.0(@aws-sdk/credential-provider-node@3.973.2)(@smithy/signature-v4@5.7.6)(undici@8.12.3)(ws@8.23.0)(zod@4.6.7):
+  openai@7.71.0(@aws-sdk/credential-provider-node@3.973.2)(@smithy/signature-v4@5.7.6)(undici@8.12.3)(ws@8.23.4)(zod@4.6.7):
     optionalDependencies:
       '@aws-sdk/credential-provider-node': 3.973.2
       '@smithy/signature-v4': 5.7.6
       undici: 8.12.3
-      ws: 8.23.0
+      ws: 8.23.4
       zod: 4.6.7
 
   optionator@0.9.4:
@@ -18352,8 +18347,6 @@ snapshots:
       forwarded: 0.2.0
       ipaddr.js: 1.9.1
 
-  proxy-from-env@2.1.0: {}
-
   punycode@2.3.1: {}
 
   puppeteer-core@25.17.0:
@@ -18363,7 +18356,7 @@ snapshots:
       devtools-protocol: 0.0.1717327
       typed-query-selector: 2.12.4
       webdriver-bidi-protocol: 1.0.2
-      ws: 8.23.0
+      ws: 8.23.4
     transitivePeerDependencies:
       - bufferutil
       - proxy-agent
@@ -18977,11 +18970,11 @@ snapshots:
 
   rimraf@2.7.1:
     dependencies:
-      glob: 14.0.7
+      glob: 14.0.9
 
   rimraf@3.0.2:
     dependencies:
-      glob: 14.0.7
+      glob: 14.0.9
 
   robust-predicates@3.0.2: {}
 
@@ -20128,7 +20121,7 @@ snapshots:
 
   wrappy@1.0.2: {}
 
-  ws@8.23.0: {}
+  ws@8.23.4: {}
 
   xml-name-validator@5.0.0: {}
 
