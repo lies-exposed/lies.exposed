@@ -57,6 +57,16 @@
 - Optional fields: `Schema.OptionFromNullishToNull` / `Schema.OptionFromUndefinedOr` so flows receive fp-ts-compatible Options (plain values crash flows reading `_tag`).
 - Handler `extra` is the SDK `RequestHandlerExtra` — use `extra?.authInfo?.extra?.userId` for creator attribution.
 
+## Seeders
+
+- Seeders are for PG-table reference data only (e.g. `nations.seeder.ts`); content data (events, actors, groups, media, links) is ingested through the API/MCP tools into the DB.
+- Seeder pattern: find-or-create by unique field; repair pass merges missing ManyToMany join rows (union), never replaces. ManyToMany relations assigned as entity instances, not UUID arrays.
+
+## Actor vs Group
+
+- Actor = individual person (fullName, unique username, nationalities, bornOn/diedOn). Group = organizational container (name, required 6-char hex color, `kind` Public|Private, members via GroupMemberEntity join with startDate/endDate).
+- EventV2Entity actors/groups live in the payload JSON (`owners`/`authors`), NOT join tables — no event_actors/event_groups tables exist.
+
 ## Commit Conventions
 
 Format: `<type>(<scope>): <description>`.

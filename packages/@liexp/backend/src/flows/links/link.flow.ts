@@ -40,11 +40,28 @@ export const fromURL =
     const urll = sanitizeURL(url);
 
     if (isPDFURL(urll)) {
-      return TE.left(
-        ServerError.of([
-          `URL "${urll}" points to a PDF file. PDFs should be uploaded as Media, not Links.`,
-        ]),
-      );
+      // PDF URLs become links too: there is no page metadata to fetch, so
+      // derive title/description from the URL and leave the image empty.
+      const filename = urll.split("/").pop() ?? urll;
+      const pdfLink: LinkEntity & { image: MediaEntity | null } = {
+        id: uuid(),
+        title: defaults?.title ?? filename,
+        status: Link.DRAFT.literals[0],
+        url: urll,
+        description: defaults?.description ?? `PDF document: ${filename}`,
+        publishDate: null,
+        image: null,
+        createdAt: new Date(),
+        updatedAt: new Date(),
+        creator,
+        provider: null,
+        events: [],
+        keywords: [],
+        socialPosts: [],
+        stories: [],
+        deletedAt: null,
+      };
+      return TE.right(pdfLink);
     }
 
     return pipe(

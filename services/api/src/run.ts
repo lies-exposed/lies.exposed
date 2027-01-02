@@ -29,6 +29,8 @@ const run = (): Promise<void> => {
     TE.apS("ctx", loadContext("server")),
     TE.chainFirst(({ ctx }) => TE.fromIOEither(initSentry(ctx.env.SENTRY_DSN))),
     TE.bind("app", ({ ctx }) => TE.right(makeApp(ctx))),
+    // Seeders are for PG-table reference data only; content data (events,
+    // actors, groups, media, links) is ingested through the API/MCP tools.
     TE.chainFirst(({ ctx }) => seedNations(ctx)),
     TE.chainFirst(({ ctx }) => ensureConfigFoldersExist(ctx)),
     TE.mapLeft(ControllerError.report),
