@@ -6,11 +6,19 @@
  */
 
 import path from "path";
-import { type StructuredToolInterface } from "@langchain/core/tools";
+import {
+  type StructuredTool,
+  type StructuredToolInterface,
+} from "@langchain/core/tools";
 import { MemorySaver } from "@langchain/langgraph";
 import { type MCPAdapter } from "@langchain/mcp-adapters";
 import { fp, pipe } from "@liexp/core/lib/fp/index.js";
-import type { AgentType, AIConfig } from "@liexp/io/lib/http/Chat.js";
+import type {
+  AgentType,
+  AIConfig,
+  ToolSource,
+  ToolsResponse,
+} from "@liexp/io/lib/http/Chat.js";
 import { type TaskEither } from "fp-ts/lib/TaskEither.js";
 import { createAgent as createReactAgent, type ReactAgent } from "langchain";
 import { type BraveProviderContext } from "../../context/brave.context.js";
@@ -35,6 +43,12 @@ import {
 import { createWebScrapingTool } from "./tools/webScraping.tools.js";
 
 export type Agent = ReactAgent;
+
+/** Read a tool's origin tag; locally defined tools default to "builtin". */
+const toolSource = (tool: StructuredToolInterface): ToolSource => {
+  const source = (tool as StructuredTool).metadata?.source;
+  return source === "mcp" || source === "hub" ? source : "builtin";
+};
 
 /**
  * Configuration override for creating an agent with custom provider settings
@@ -200,7 +214,12 @@ export const GetAgentFactory =
   ): ((
     agentType?: AgentType,
     override?: ProviderConfigOverride,
-  ) => TaskEither<ServerError, Agent>) => {
+  ) => TaskEither<ServerError, Agent>) & {
+    /** List the tools bound to an agent type (default "auto"). */
+    listTools: (
+      agentType?: AgentType,
+    ) => TaskEither<ServerError, ToolsResponse>;
+  } => {
     // Per-agent-type caches for tools and system prompts
     const toolsCache = new Map<AgentType, StructuredToolInterface[]>();
     const toolsTaskCache = new Map<
@@ -294,6 +313,13 @@ export const GetAgentFactory =
                   });
                   if (loaded.ok) {
                     mcpTools = loaded.tools;
+                    // Tag the origin so the /chat/tools listing can group by source
+                    for (const t of mcpTools) {
+                      (t as StructuredTool).metadata = {
+                        ...(t as StructuredTool).metadata,
+                        source: "mcp",
+                      };
+                    }
                     mcpLoadState = "ok";
                     mcpRetryCooldownUntil = 0;
                     ctx.logger.info.log("Loaded %d MCP tools", mcpTools.length);
@@ -473,7 +499,13 @@ export const GetAgentFactory =
      * read-only variant (web + skills, no MCP) selected explicitly by the user.
      * Domain workflows live in skills (loaded on demand), not the base prompt.
      */
-    return (agentType?: AgentType, override?: ProviderConfigOverride) => {
+    const factory: (
+      agentType?: AgentType,
+      override?: ProviderConfigOverride,
+    ) => TaskEither<ServerError, Agent> = (
+      agentType?: AgentType,
+      override?: ProviderConfigOverride,
+    ) => {
       const type: AgentType = agentType ?? "auto";
       const key = agentCacheKey(type, override);
 
@@ -492,4 +524,41 @@ export const GetAgentFactory =
         }),
       );
     };
+
+    /**
+     * List the tools bound to an agent type (default "auto"). Reuses the
+     * per-type tools cache, so the listing always matches the tool set the
+     * compiled agent was built with (MCP tools included when healthy).
+     */
+    const listTools = (
+      agentType?: AgentType,
+    ): TaskEither<ServerError, ToolsResponse> => {
+      const type: AgentType = agentType ?? "auto";
+      if (!(type in AGENT_CONFIGS)) {
+        return fp.TE.left(
+          ServerError.fromUnknown(
+            new Error(
+              `Unknown agent type "${type}" — expected one of: ${Object.keys(
+                AGENT_CONFIGS,
+              ).join(", ")}`,
+            ),
+          ),
+        );
+      }
+      return pipe(
+        getOrInitializeTools(type),
+        fp.TE.map((tools) => ({
+          tools: tools.map((tool) => ({
+            name: tool.name,
+            description: tool.description ?? "",
+            source: toolSource(tool),
+          })),
+          count: tools.length,
+          mcpDegraded: degradedToolTypes.has(type),
+          timestamp: new Date().toISOString(),
+        })),
+      );
+    };
+
+    return Object.assign(factory, { listTools });
   };

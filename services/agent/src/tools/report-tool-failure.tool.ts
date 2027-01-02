@@ -258,7 +258,7 @@ export const createReportToolFailureTool = (
     });
   };
 
-  return tool(
+  const reportTool = tool(
     async (
       {
         tool: toolName,
@@ -423,4 +423,7 @@ ${signature}`;
       schema: effectToZodObject(ReportToolFailureInput.fields),
     },
   );
+  // Tag the origin so the /chat/tools listing reports it as a hub tool
+  reportTool.metadata = { ...reportTool.metadata, source: "hub" };
+  return reportTool;
 };

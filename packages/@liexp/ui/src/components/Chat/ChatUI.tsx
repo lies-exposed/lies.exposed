@@ -26,6 +26,7 @@ import { ProviderSelector, type AIProvider } from "./ProviderSelector.js";
 import { StreamingMessage } from "./StreamingMessage.js";
 import { SystemMessage } from "./SystemMessage.js";
 import { ToolMessage } from "./ToolMessage.js";
+import { ToolsPanel } from "./ToolsPanel.js";
 import { WelcomeMessage } from "./WelcomeMessage.js";
 import { useStickToBottom } from "./useStickToBottom.js";
 
@@ -278,6 +279,13 @@ export interface ChatUIProps {
     onModelChange: (model: string) => void;
     getAuthToken?: () => string | null;
   };
+  /** Tools panel configuration (lists every tool the agent has available) */
+  toolsPanel?: {
+    toolsUrl?: string;
+    agent?: AgentType | null;
+    getAuthToken?: () => string | null;
+    refreshIntervalMs?: number;
+  };
   /** Last used provider information */
   usedProvider?: {
     provider: string;
@@ -355,6 +363,7 @@ export const ChatUI: React.FC<ChatUIProps> = ({
   streamingMessage,
   agentSelector,
   providerSelector,
+  toolsPanel,
   usedProvider,
   conversations,
   onSelectConversation,
@@ -546,6 +555,16 @@ export const ChatUI: React.FC<ChatUIProps> = ({
         conversations={conversations}
         onSelectConversation={
           hasConversationControls ? handleSelectConversation : undefined
+        }
+        headerExtra={
+          toolsPanel ? (
+            <ToolsPanel
+              toolsUrl={toolsPanel.toolsUrl}
+              agent={toolsPanel.agent}
+              getAuthToken={toolsPanel.getAuthToken}
+              refreshIntervalMs={toolsPanel.refreshIntervalMs}
+            />
+          ) : undefined
         }
         activeConversationId={activeConversationId}
         onNewConversation={onNewConversation}
@@ -770,6 +789,16 @@ export const ChatUI: React.FC<ChatUIProps> = ({
               isCompacting={isCompacting}
               conversations={conversations}
               onSelectConversation={onSelectConversation}
+              headerExtra={
+                toolsPanel ? (
+                  <ToolsPanel
+                    toolsUrl={toolsPanel.toolsUrl}
+                    agent={toolsPanel.agent}
+                    getAuthToken={toolsPanel.getAuthToken}
+                    refreshIntervalMs={toolsPanel.refreshIntervalMs}
+                  />
+                ) : undefined
+              }
               activeConversationId={activeConversationId}
               onNewConversation={onNewConversation}
               onDeleteConversation={onDeleteConversation}

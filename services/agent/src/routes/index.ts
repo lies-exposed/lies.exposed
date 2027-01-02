@@ -8,6 +8,7 @@ import {
   MakeSendChatMessageStreamRoute,
   MakeListProvidersRoute,
   MakeListAgentsRoute,
+  MakeListToolsRoute,
   MakeCompactConversationRoute,
 } from "./chat/chat.controller.js";
 import { type AgentContext } from "#context/context.type.js";
@@ -31,6 +32,9 @@ export const createRoutes = (ctx: AgentContext) => {
 
   // Agent routes
   MakeListAgentsRoute(router, ctx);
+
+  // Tools route (lists every tool bound to the agent)
+  MakeListToolsRoute(router, ctx);
 
   // Health check
   router.get("/healthcheck", (_req, res) => {

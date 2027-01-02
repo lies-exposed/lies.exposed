@@ -379,3 +379,38 @@ export const ProvidersResponse = Schema.Struct({
 });
 
 export type ProvidersResponse = typeof ProvidersResponse.Type;
+
+// Tool source: where a bound agent tool originates
+export const ToolSource = Schema.Literal("mcp", "hub", "builtin").annotations({
+  title: "ToolSource",
+  description:
+    "Origin of an agent tool: an MCP server, the MCPHub group connection, or a locally defined tool",
+});
+
+export type ToolSource = typeof ToolSource.Type;
+
+// Single tool bound to an agent
+export const ToolInfo = Schema.Struct({
+  name: Schema.String,
+  description: Schema.String,
+  source: ToolSource,
+}).annotations({
+  title: "ToolInfo",
+  description: "A tool the agent factory binds to an agent",
+});
+
+export type ToolInfo = typeof ToolInfo.Type;
+
+// Tool list response (GET /chat/tools)
+export const ToolsResponse = Schema.Struct({
+  tools: Schema.Array(ToolInfo),
+  count: Schema.Number,
+  /** True while the MCP tool load is degraded (MCP tools omitted from the set) */
+  mcpDegraded: Schema.Boolean,
+  timestamp: Schema.String,
+}).annotations({
+  title: "ToolsResponse",
+  description: "Response containing the tools bound to an agent",
+});
+
+export type ToolsResponse = typeof ToolsResponse.Type;
