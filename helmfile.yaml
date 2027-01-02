@@ -20,6 +20,8 @@ helmDefaults:
   kubeContext: home-server
   takeOwnership: true # upgrade.sh passes --take-ownership
   syncArgs:
+    - "--server-side=true" # helm 4.3.3: force-conflicts requires SSA on; "auto"
+    # would inherit client-side from the original install.
     - "--force-conflicts" # helm 4 server-side apply; home-lab precedent.
     # syncArgs, not args: `args` also reaches the helm-diff plugin, which
     # rejects --force-conflicts and breaks `helmfile diff`.
