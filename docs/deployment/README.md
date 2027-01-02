@@ -45,10 +45,11 @@ helm upgrade --install lies-exposed ./helm
 
 Each service requires environment configuration:
 
-- `.env` - Main environment variables (dev)
-- `.env.prod` - Production environment variables (tracked; non-secret defaults
-  and placeholders only — real credentials go in local uncommitted edits or
-  cluster Secrets)
+- `.env.example` - Tracked template with placeholder values (copy to create a
+  real env file)
+- `.env` - Main environment variables (dev, tracked)
+- `.env.prod` - Production environment variables (gitignored, per-machine;
+  real credentials stay out of git — created from the `.env.example` template)
 - `.env.server` - Server-specific (for services with proxy)
 
 The Helm deploy scripts copy the prod env files into `helm/config/env/`

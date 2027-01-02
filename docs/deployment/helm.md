@@ -87,9 +87,10 @@ deploy scripts (`scripts/helm/install.sh`, `scripts/helm/upgrade.sh`) copy into
 # Chart defaults (tracked)
 values.yaml
 
-# Environment config (tracked per service, staged into helm/config/env/)
-services/<service>/.env        # dev
-services/<service>/.env.prod   # prod
+# Environment config (staged into helm/config/env/ at deploy time)
+services/<service>/.env.example   # tracked template (placeholder values)
+services/<service>/.env           # dev (tracked)
+services/<service>/.env.prod      # prod (gitignored, per-machine)
 ```
 
 ### Common Overrides
