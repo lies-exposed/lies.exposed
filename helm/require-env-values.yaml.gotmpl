@@ -1,0 +1,19 @@
+{{- /*
+Fail the render when the prod environment's gitignored values.prod.yaml is
+missing. Listed FIRST in the release's `values:` list in helmfile.yaml.
+
+The release uses `missingFileHandler: Warn` because the `default` environment
+has no values.default.yaml, so `Error` would break every non-prod render. Warn
+also let a prod deploy from a checkout without values.prod.yaml (gitignored,
+never cloned) render chart defaults and roll them out — this guard is Error for
+prod only, and covers direct `helmfile -e prod sync|apply|template` calls, not
+just deploy.sh.
+
+Path convention: values.prod.yaml sits next to this file (helm/), and isFile
+resolves relative to THIS file's dir, not the helmfile dir or cwd.
+*/ -}}
+{{- if eq .Environment.Name "prod" }}
+{{- if not (isFile "values.prod.yaml") }}
+{{- fail (printf "release %q: helm/values.prod.yaml is missing (gitignored, not in a fresh clone). Restore it before deploying; rendering without it rolls out chart defaults." .Release.Name) }}
+{{- end }}
+{{- end }}
